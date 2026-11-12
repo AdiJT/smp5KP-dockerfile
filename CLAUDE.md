@@ -1,47 +1,60 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# Proyek KP: Web Profile & Service System SMPN 5 Kota Kupang
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+## Konteks
+Laporan Kerja Praktek (Prodi Ilmu Komputer, Universitas Nusa Cendana). Sistem informasi profil, publikasi, dan layanan administrasi berbasis web untuk SMPN 5 Kupang. Detail lengkap ada di `docs/laporan-kp.md` (baca bagian 3.3 Analisis Sistem Baru dan bagian 7 sebelum membuat fitur).
 
-## Prerequisites
+## Tentang pengguna (PENTING)
+- Pemula total di PHP dan Laravel. Waktu pengerjaan terbatas.
+- Selalu berbahasa Indonesia. Jelaskan singkat apa yang dibuat dan kenapa, supaya bisa dipahami dan dijelaskan di Bab IV laporan.
+- Kerjakan satu fitur sampai jalan, lalu commit. Jangan membuat banyak modul setengah jadi.
+- Beri perintah terminal lengkap (Windows PowerShell). Jangan pakai tanda `< >` di perintah.
 
-Verify that PHP and Composer are available:
+## Stack dan lingkungan
+- Laravel (versi di `composer.json`) + MySQL, Blade + Tailwind CSS (tanpa React/Vue).
+- Windows + Laragon. Folder proyek: `D:\laragon\www\web-smpn5`. Database: `smpn5_db` (user root, tanpa password).
+- Auth admin memakai Laravel Breeze (Blade), sudah terpasang. Registrasi publik HARUS dimatikan.
+- Timezone `Asia/Makassar`. Git sudah terhubung ke GitHub (repo private).
 
-```sh
-php -v
-composer -V
-```
+## Status saat ini
+- Selesai: install Laravel, Breeze, koneksi MySQL, git remote.
+- Belum: semua migration, CMS, halaman publik, 4 layanan.
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+## Arsitektur
+Dua antarmuka: halaman publik dan panel admin (`/admin`, dilindungi middleware `auth`). Hanya admin/operator yang punya akun (satu peran dulu). Pengunjung TIDAK login.
 
-macOS:
+### Modul CMS (admin)
+Profil sekolah (sejarah, visi misi, struktur organisasi, kepala sekolah), guru & staf, fasilitas & galeri, berita, prestasi, pengumuman (termasuk info SPMB + tautan portal resmi Dinas).
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
+### 4 layanan (pola sama)
+Form publik, dapat `kode_unik`, admin verifikasi, pengunjung cek status lewat kode.
+1. Kunjungan/Tamu: kolom `jenis_kunjungan` (siapkan opsi "perpustakaan").
+2. Lomba: admin buat lomba, peserta daftar + upload (PDF/JPG/PNG, maks 5MB), status Diterima/Revisi/Ditolak, input juara manual.
+3. Reservasi Sarana: admin cek bentrok MANUAL (tanpa validasi otomatis). Yang disetujui tampil di kalender publik.
+4. Kegiatan Sekolah: ada kuota; kuota berkurang saat status peserta dikonfirmasi.
 
-Windows PowerShell:
+### Usulan tabel (sesuaikan dengan ERD di laporan)
+users, profil_sekolah, guru_staf, fasilitas, galeri, berita, prestasi, pengumuman, kunjungan, lomba, pendaftaran_lomba, sarana, reservasi_sarana, kegiatan, pendaftaran_kegiatan.
+Tabel layanan: `kode_unik` (unique), `status`, `catatan_admin`, `setuju_data_pribadi`, timestamps.
 
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
+## Aturan keamanan (wajib)
+- `kode_unik` acak dan panjang (contoh `KJG-8F3K29XQ`), BUKAN ID berurutan. Cek status dibatasi `throttle`.
+- Form publik: `throttle` + honeypot, validasi lewat Form Request.
+- Upload: validasi ekstensi dan MIME, maks 5MB, hanya PDF/JPG/PNG. Simpan di `storage/app/private` dengan nama acak. Admin mengunduh lewat controller, bukan URL publik.
+- Kuota kegiatan: pakai `DB::transaction` + `lockForUpdate()`.
+- Data pribadi (termasuk siswa di bawah umur): kumpulkan seperlunya, ada checkbox persetujuan, hanya admin yang bisa melihat (UU PDP No. 27/2022).
+- Jangan commit `.env`.
 
-Linux:
+## Batasan sistem (jangan dibuat)
+Tanpa notifikasi email/WhatsApp, tanpa QR/e-ticket, tanpa auto-booking/anti-bentrok otomatis. SPMB hanya publikasi info dan tautan, bukan pendaftaran.
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
+## Urutan pengerjaan
+1. Semua migration + model + relasi, seeder admin awal, matikan register.
+2. Layout `publik` dan `admin` (Blade + Tailwind).
+3. CMS + halaman publik: Berita, lalu Prestasi, Pengumuman/SPMB, Guru & Staf, Fasilitas & Galeri, Profil.
+4. Layanan: Kunjungan, lalu Kegiatan, Lomba, Reservasi (+ kalender).
+5. Validasi, throttle, responsif HP, uji black-box (catat kasus uji untuk Bab IV).
+6. Deploy dan serah terima (hosting belum diputuskan sekolah).
 
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+## Konvensi
+- Nama tabel, model, route, dan view dalam bahasa Indonesia, konsisten dengan ERD.
+- Pesan commit ringkas dalam bahasa Indonesia. Simpan screenshot dan potongan kode penting untuk Bab IV.
