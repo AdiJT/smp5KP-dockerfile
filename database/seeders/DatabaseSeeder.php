@@ -2,24 +2,20 @@
 
 namespace Database\Seeders;
 
+use App\Models\ProfilSekolah;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Admin awal (satu peran). GANTI password setelah login pertama.
+        User::updateOrCreate(
+            ['email' => 'admin@smpn5kupang.sch.id'],
+            ['name' => 'Admin SMPN 5', 'password' => 'ganti-password-ini']
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        ProfilSekolah::firstOrCreate([]); // satu baris profil, diedit lewat CMS
     }
 }
