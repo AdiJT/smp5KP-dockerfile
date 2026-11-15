@@ -1,6 +1,6 @@
 @extends('layouts.publik')
 
-@section('title', 'Guru &amp; Staf')
+@section('title', 'Guru & Staf')
 
 @section('content')
   <main>

@@ -1,6 +1,6 @@
 @extends('layouts.publik')
 
-@section('title', 'Dokumen &amp; Tautan')
+@section('title', 'Dokumen & Tautan')
 
 @section('content')
   <main>

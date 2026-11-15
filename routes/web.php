@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\BeritaController as AdminBeritaController;
+use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\BeritaPublikController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -7,12 +10,12 @@ use Illuminate\Support\Facades\Route;
 // Ganti satu per satu dengan controller saat backend fitur itu dibuat.
 
 // Halaman publik
-Route::view('/', 'publik.beranda')->name('beranda');
+Route::get('/', BerandaController::class)->name('beranda');
 Route::view('/profil', 'publik.profil')->name('profil');
 Route::view('/guru-staf', 'publik.guru-staf')->name('guru-staf');
 Route::view('/galeri', 'publik.galeri')->name('galeri');
-Route::view('/berita', 'publik.berita')->name('berita.index');
-Route::view('/berita/contoh', 'publik.berita-detail')->name('berita.show');
+Route::get('/berita', [BeritaPublikController::class, 'index'])->name('berita.index');
+Route::get('/berita/{berita:slug}', [BeritaPublikController::class, 'show'])->name('berita.show');
 Route::view('/prestasi/contoh', 'publik.prestasi-detail')->name('prestasi.show');
 Route::view('/spmb', 'publik.spmb')->name('spmb');
 Route::view('/dokumen', 'publik.dokumen')->name('dokumen');
@@ -29,7 +32,9 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::view('/', 'admin.dashboard')->name('dashboard');
 
     Route::name('admin.')->group(function () {
-        foreach (['profil', 'guru', 'berita', 'prestasi', 'galeri', 'spmb', 'dokumen',
+        Route::resource('berita', AdminBeritaController::class)->except('show')->parameters(['berita' => 'berita']);
+
+        foreach (['profil', 'guru', 'prestasi', 'galeri', 'spmb', 'dokumen',
             'kunjungan', 'lomba', 'reservasi', 'sarana', 'kegiatan', 'akun'] as $halaman) {
             Route::view($halaman, "admin.$halaman")->name($halaman);
         }

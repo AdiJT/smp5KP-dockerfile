@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Guru &amp; Staf')
-@section('judul', 'Guru &amp; Staf')
+@section('title', 'Guru & Staf')
+@section('judul', 'Guru & Staf')
 @section('subjudul', 'Kelola data tenaga pendidik dan kependidikan.')
 
 @section('content')

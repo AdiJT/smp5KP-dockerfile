@@ -96,27 +96,21 @@
           <a class="btn btn-text" href="{{ route('berita.index') }}">Lihat semua berita</a>
         </div>
         <div class="grid grid-3">
-          <article class="card news-card">
-            <div class="media ratio-16-9">Foto: Tim LCC</div>
-            <div class="meta"><span>12 Oktober 2026</span><span>&bull;</span><span>Prestasi</span></div>
-            <h3>SMPN 5 Kupang Raih Juara 1 Lomba Cerdas Cermat Tingkat Kota</h3>
-            <p>Tim LCC sekolah berhasil menyisihkan perwakilan dari 18 SMP di Kota Kupang.</p>
-            <a class="card-link" href="{{ route('berita.show') }}">Baca selengkapnya</a>
-          </article>
-          <article class="card news-card">
-            <div class="media ratio-16-9">Foto: SPMB</div>
-            <div class="meta"><span>8 Oktober 2026</span><span>&bull;</span><span>Pengumuman</span></div>
-            <h3>Informasi SPMB 2027/2028: Jadwal, Jalur, dan Persyaratan</h3>
-            <p>Pendaftaran melalui portal resmi Dinas Pendidikan Kota Kupang dengan empat jalur.</p>
-            <a class="card-link" href="{{ route('berita.show') }}">Baca selengkapnya</a>
-          </article>
-          <article class="card news-card">
-            <div class="media ratio-16-9">Foto: Workshop</div>
-            <div class="meta"><span>2 Oktober 2026</span><span>&bull;</span><span>Kegiatan</span></div>
-            <h3>Workshop Literasi Digital untuk Guru dan Siswa</h3>
-            <p>Pelatihan dua hari membahas pemanfaatan perpustakaan digital dan keamanan daring.</p>
-            <a class="card-link" href="{{ route('berita.show') }}">Baca selengkapnya</a>
-          </article>
+          @forelse ($berita as $b)
+            <article class="card news-card">
+              @if ($b->gambar)
+                <div class="media ratio-16-9 has-img"><img src="{{ $b->gambarUrl() }}" alt="{{ $b->judul }}" loading="lazy"></div>
+              @else
+                <div class="media ratio-16-9">{{ $b->kategori }}</div>
+              @endif
+              <div class="meta"><span>{{ $b->tanggal->translatedFormat('j F Y') }}</span><span>&bull;</span><span>{{ $b->kategori }}</span></div>
+              <h3>{{ $b->judul }}</h3>
+              @if ($b->ringkasan)<p>{{ $b->ringkasan }}</p>@endif
+              <a class="card-link" href="{{ route('berita.show', $b) }}">Baca selengkapnya</a>
+            </article>
+          @empty
+            <p class="muted">Belum ada berita.</p>
+          @endforelse
         </div>
       </div>
     </section>

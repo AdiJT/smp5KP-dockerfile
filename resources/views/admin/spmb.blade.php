@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Pengumuman &amp; SPMB')
-@section('judul', 'Pengumuman &amp; SPMB')
+@section('title', 'Pengumuman & SPMB')
+@section('judul', 'Pengumuman & SPMB')
 @section('subjudul', 'Kelola banner pengumuman dan informasi penerimaan murid baru.')
 
 @section('content')

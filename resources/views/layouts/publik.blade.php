@@ -14,7 +14,7 @@
     <div class="announce"><div class="container">
       <span class="badge badge-warning">Pengumuman</span>
       <span>Sumatif Akhir Semester (SAS) Ganjil dimulai 1 Desember 2026.</span>
-      <a href="{{ route('berita.show') }}">Selengkapnya</a>
+      <a href="{{ route('berita.index') }}">Selengkapnya</a>
     </div></div>
     <div class="container header-inner">
       <a class="brand" href="{{ route('beranda') }}">

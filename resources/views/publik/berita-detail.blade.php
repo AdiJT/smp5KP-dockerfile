@@ -1,75 +1,51 @@
 @extends('layouts.publik')
 
-@section('title', 'Juara 1 Lomba Cerdas Cermat')
+@section('title', $berita->judul)
 
 @section('content')
   <main>
     <section class="page-head">
       <div class="container">
-        <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><a href="{{ route('berita.index') }}">Berita</a><span>/</span><span>Prestasi</span></div>
+        <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><a href="{{ route('berita.index') }}">Berita</a><span>/</span><span>{{ $berita->kategori }}</span></div>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
         <article class="article">
-          <div class="row"><span class="badge badge-info">Prestasi</span><span class="tiny muted">12 Oktober 2026</span></div>
-          <h1 class="mt-16">SMPN 5 Kupang Raih Juara 1 Lomba Cerdas Cermat Tingkat Kota</h1>
-          <div class="row mt-16 tiny muted">
-            <span>oleh Humas SMPN 5 Kupang</span><span>&bull;</span><span>3 menit baca</span>
-          </div>
-          <div class="media ratio-16-9 mt-24">Foto: Tim LCC menerima piala</div>
-          <p class="tiny muted mt-8">Tim LCC SMPN 5 Kupang saat menerima piala di Kota Kupang.</p>
+          <div class="row"><span class="badge badge-info">{{ $berita->kategori }}</span><span class="tiny muted">{{ $berita->tanggal->translatedFormat('j F Y') }}</span></div>
+          <h1 class="mt-16">{{ $berita->judul }}</h1>
+          @if ($berita->penulis)
+            <div class="row mt-16 tiny muted"><span>oleh {{ $berita->penulis->name }}</span></div>
+          @endif
+          @if ($berita->gambar)
+            <div class="media ratio-16-9 has-img mt-24"><img src="{{ $berita->gambarUrl() }}" alt="{{ $berita->judul }}"></div>
+          @endif
 
-          <p>Tim Lomba Cerdas Cermat (LCC) SMP Negeri 5 Kota Kupang berhasil meraih juara pertama pada ajang LCC tingkat Kota Kupang yang digelar di Aula Dinas Pendidikan Kota Kupang, Sabtu (12/10).</p>
-          <p>Kemenangan ini diraih setelah tim melewati babak penyisihan, semifinal, dan final yang diikuti oleh 18 sekolah menengah pertama negeri dan swasta.</p>
-
-          <h2>Persiapan selama tiga bulan</h2>
-          <p>Persiapan dilakukan sejak Juli 2026. Tim berlatih dua kali seminggu dengan pendampingan guru Bahasa Indonesia, Matematika, dan IPA.</p>
-          <blockquote>&ldquo;Kemenangan ini adalah hasil kerja tim, bukan satu orang.&rdquo;</blockquote>
-          <p>Selain latihan materi, tim juga berlatih menjawab cepat dan menjaga ketenangan saat sesi rebutan.</p>
-          <ul>
-            <li>Babak penyisihan</li>
-            <li>Semifinal</li>
-            <li>Final</li>
-          </ul>
-
-          <div class="row mt-32">
-            <span class="tag">Prestasi</span>
-            <span class="tag">LCC</span>
-            <span class="tag">Kota Kupang</span>
-          </div>
-          <div class="row mt-24">
-            <span class="small muted">Bagikan:</span>
-            <a class="btn btn-outline btn-sm" href="#" data-soon="Bagikan ke WhatsApp">WhatsApp</a>
-            <a class="btn btn-outline btn-sm" href="#" data-soon="Bagikan ke Facebook">Facebook</a>
-            <button class="btn btn-outline btn-sm" type="button" data-soon="Salin tautan">Salin tautan</button>
-          </div>
+          @foreach ($berita->paragraf() as $p)
+            <p>{!! nl2br(e($p)) !!}</p>
+          @endforeach
         </article>
 
-        <div class="mt-32" style="max-width:960px;margin-left:auto;margin-right:auto">
-          <h2>Berita Terkait</h2>
-          <div class="grid grid-3 mt-24">
-            <article class="card news-card">
-              <div class="media ratio-16-9">Foto: SPMB</div>
-              <div class="meta"><span>8 Oktober 2026</span></div>
-              <h3>Informasi SPMB 2027/2028: Jadwal, Jalur, dan Persyaratan</h3>
-              <a class="card-link" href="{{ route('berita.show') }}">Baca selengkapnya</a>
-            </article>
-            <article class="card news-card">
-              <div class="media ratio-16-9">Foto: Workshop</div>
-              <div class="meta"><span>2 Oktober 2026</span></div>
-              <h3>Workshop Literasi Digital untuk Guru dan Siswa</h3>
-              <a class="card-link" href="{{ route('berita.show') }}">Baca selengkapnya</a>
-            </article>
-            <article class="card news-card">
-              <div class="media ratio-16-9">Foto: Olimpiade</div>
-              <div class="meta"><span>20 September 2026</span></div>
-              <h3>Siswa SMPN 5 Kupang Lolos Olimpiade Sains Tingkat Provinsi</h3>
-              <a class="card-link" href="{{ route('berita.show') }}">Baca selengkapnya</a>
-            </article>
+        @if ($terkait->isNotEmpty())
+          <div class="mt-32" style="max-width:960px;margin-left:auto;margin-right:auto">
+            <h2>Berita Lainnya</h2>
+            <div class="grid grid-3 mt-24">
+              @foreach ($terkait as $b)
+                <article class="card news-card">
+                  @if ($b->gambar)
+                    <div class="media ratio-16-9 has-img"><img src="{{ $b->gambarUrl() }}" alt="{{ $b->judul }}" loading="lazy"></div>
+                  @else
+                    <div class="media ratio-16-9">{{ $b->kategori }}</div>
+                  @endif
+                  <div class="meta"><span>{{ $b->tanggal->translatedFormat('j F Y') }}</span></div>
+                  <h3>{{ $b->judul }}</h3>
+                  <a class="card-link" href="{{ route('berita.show', $b) }}">Baca selengkapnya</a>
+                </article>
+              @endforeach
+            </div>
           </div>
-        </div>
+        @endif
       </div>
     </section>
   </main>

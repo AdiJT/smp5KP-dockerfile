@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Dokumen &amp; Tautan')
-@section('judul', 'Dokumen &amp; Tautan')
+@section('title', 'Dokumen & Tautan')
+@section('judul', 'Dokumen & Tautan')
 @section('subjudul', 'Kelola dokumen unduhan dan tautan layanan di halaman Akademik.')
 
 @section('content')

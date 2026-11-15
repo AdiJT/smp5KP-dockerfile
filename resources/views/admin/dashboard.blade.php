@@ -108,7 +108,7 @@
             <section class="card">
               <h3>Akses Cepat</h3>
               <div class="quick-grid mt-16">
-                <a class="btn btn-outline btn-block" href="{{ route('admin.berita') }}">Tulis Berita</a>
+                <a class="btn btn-outline btn-block" href="{{ route('admin.berita.create') }}">Tulis Berita</a>
                 <a class="btn btn-outline btn-block" href="{{ route('admin.kunjungan') }}">Verifikasi Kunjungan</a>
                 <a class="btn btn-outline btn-block" href="{{ route('admin.lomba') }}">Buat Lomba</a>
               </div>

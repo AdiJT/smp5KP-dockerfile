@@ -19,7 +19,9 @@ Laporan Kerja Praktek (Prodi Ilmu Komputer, Universitas Nusa Cendana). Sistem in
 
 ## Status saat ini
 - Selesai: install Laravel, Breeze, koneksi MySQL, git remote, frontend statis (16 halaman publik + 14 admin, `Route::view`, data contoh), database sesuai ERD (16 tabel + model), timezone `Asia/Makassar`, seeder admin dari `.env` (`ADMIN_PASSWORD`).
-- Belum: backend CMS, 4 layanan. Saat backend fitur dibuat, ganti `Route::view` jadi controller dan buang logika demo terkait di `app.js`.
+- CMS selesai: Berita (admin CRUD + gambar di disk `public`, publik daftar/detail/beranda). Pola untuk fitur berikutnya: controller `Admin\XController` + Form Request + view `admin/x/{index,form}` + tes; hapus blok demo terkait di `app.js`.
+- Berikutnya (urutan disepakati): Guru & Staf, Profil, Prestasi, Pengumuman, SPMB, Galeri/Fasilitas, Dokumen, lalu 4 layanan. Halaman yang belum dikerjakan masih `Route::view` (data contoh).
+- Setelah clone: jalankan `php artisan storage:link` agar gambar berita tampil.
 
 ## Arsitektur
 Dua antarmuka: halaman publik dan panel admin (`/admin`, dilindungi middleware `auth`). Hanya admin/operator yang punya akun (satu peran dulu). Pengunjung TIDAK login.
@@ -61,3 +63,14 @@ Tanpa notifikasi email/WhatsApp, tanpa QR/e-ticket, tanpa auto-booking/anti-bent
 ## Konvensi
 - Nama tabel, model, route, dan view dalam bahasa Indonesia, konsisten dengan ERD.
 - Pesan commit ringkas dalam bahasa Indonesia. Simpan screenshot dan potongan kode penting untuk Bab IV.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+Rules:
+- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
