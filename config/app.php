@@ -67,6 +67,10 @@ return [
 
     'timezone' => 'Asia/Makassar',
 
+    // Akun admin awal untuk db:seed. Lewat config supaya tetap terbaca setelah config:cache.
+    'admin_email' => env('ADMIN_EMAIL', 'admin@smpn5kupang.sch.id'),
+    'admin_password' => env('ADMIN_PASSWORD'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

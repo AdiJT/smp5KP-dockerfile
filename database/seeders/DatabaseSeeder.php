@@ -11,8 +11,8 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Password admin dibaca dari .env, tidak ditulis di kode (kode ini tersimpan di GitHub).
-        $email = env('ADMIN_EMAIL', 'admin@smpn5kupang.sch.id');
-        $password = env('ADMIN_PASSWORD');
+        $email = config('app.admin_email');
+        $password = config('app.admin_password');
 
         if (blank($password)) {
             $this->command->warn('ADMIN_PASSWORD kosong di .env, akun admin tidak dibuat.');

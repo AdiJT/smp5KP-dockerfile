@@ -11,15 +11,9 @@ class SeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function tearDown(): void
-    {
-        unset($_SERVER['ADMIN_PASSWORD'], $_ENV['ADMIN_PASSWORD']);
-        parent::tearDown();
-    }
-
     public function test_seeder_membuat_admin_dari_env(): void
     {
-        $_SERVER['ADMIN_PASSWORD'] = $_ENV['ADMIN_PASSWORD'] = 'rahasia-awal';
+        config(['app.admin_password' => 'rahasia-awal']);
 
         $this->seed();
 
@@ -30,7 +24,7 @@ class SeederTest extends TestCase
     public function test_seeding_ulang_tidak_menimpa_password_admin(): void
     {
         User::factory()->create(['email' => 'admin@smpn5kupang.sch.id', 'password' => 'sudah-diganti']);
-        $_SERVER['ADMIN_PASSWORD'] = $_ENV['ADMIN_PASSWORD'] = 'rahasia-awal';
+        config(['app.admin_password' => 'rahasia-awal']);
 
         $this->seed();
 
@@ -39,6 +33,7 @@ class SeederTest extends TestCase
 
     public function test_tanpa_password_admin_tidak_dibuat(): void
     {
+        config(['app.admin_password' => '']); // abaikan isi .env lokal
         $this->seed();
 
         $this->assertDatabaseCount('users', 0);
