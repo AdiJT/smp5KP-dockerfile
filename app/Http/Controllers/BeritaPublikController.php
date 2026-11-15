@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Berita;
+use App\Models\Prestasi;
 use Illuminate\Http\Request;
 
 class BeritaPublikController extends Controller
@@ -17,7 +18,9 @@ class BeritaPublikController extends Controller
         $jumlahKategori = Berita::where('status', 'terbit')
             ->selectRaw('kategori, count(*) as total')->groupBy('kategori')->pluck('total', 'kategori');
 
-        return view('publik.berita', compact('berita', 'jumlahKategori'));
+        $prestasi = Prestasi::terbaru()->get();
+
+        return view('publik.berita', compact('berita', 'jumlahKategori', 'prestasi'));
     }
 
     public function show(Berita $berita)

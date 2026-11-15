@@ -3,12 +3,14 @@
 use App\Http\Controllers\Admin\BeritaController as AdminBeritaController;
 use App\Http\Controllers\Admin\GaleriController as AdminGaleriController;
 use App\Http\Controllers\Admin\GuruController as AdminGuruController;
+use App\Http\Controllers\Admin\PrestasiController as AdminPrestasiController;
 use App\Http\Controllers\Admin\ProfilController as AdminProfilController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\BeritaPublikController;
 use App\Http\Controllers\GaleriPublikController;
 use App\Http\Controllers\GuruPublikController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PrestasiPublikController;
 use App\Http\Controllers\ProfilPublikController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,7 +24,7 @@ Route::get('/guru-staf', GuruPublikController::class)->name('guru-staf');
 Route::get('/galeri', GaleriPublikController::class)->name('galeri');
 Route::get('/berita', [BeritaPublikController::class, 'index'])->name('berita.index');
 Route::get('/berita/{berita:slug}', [BeritaPublikController::class, 'show'])->name('berita.show');
-Route::view('/prestasi/contoh', 'publik.prestasi-detail')->name('prestasi.show');
+Route::get('/prestasi/{prestasi}', PrestasiPublikController::class)->name('prestasi.show');
 Route::view('/spmb', 'publik.spmb')->name('spmb');
 Route::view('/dokumen', 'publik.dokumen')->name('dokumen');
 Route::view('/kunjungan', 'publik.kunjungan')->name('kunjungan.create');
@@ -42,9 +44,10 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         Route::put('profil', [AdminProfilController::class, 'update'])->name('profil.update');
         Route::resource('berita', AdminBeritaController::class)->except('show')->parameters(['berita' => 'berita']);
         Route::resource('guru', AdminGuruController::class)->except('show')->parameters(['guru' => 'guru']);
+        Route::resource('prestasi', AdminPrestasiController::class)->except('show')->parameters(['prestasi' => 'prestasi']);
         Route::resource('galeri', AdminGaleriController::class)->except('show')->parameters(['galeri' => 'galeri']);
 
-        foreach (['prestasi', 'spmb', 'dokumen',
+        foreach (['spmb', 'dokumen',
             'kunjungan', 'lomba', 'reservasi', 'sarana', 'kegiatan', 'akun'] as $halaman) {
             Route::view($halaman, "admin.$halaman")->name($halaman);
         }

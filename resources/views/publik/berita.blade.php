@@ -68,53 +68,32 @@
         </div>
 
         <div id="panel-prestasi" data-panel hidden>
-          <div class="filters">
-            <div class="chips" aria-label="Filter tahun prestasi">
-              <button class="chip active" type="button" data-pr-year="semua">Semua tahun</button>
-              <button class="chip" type="button" data-pr-year="2026">2026</button>
-              <button class="chip" type="button" data-pr-year="2025">2025</button>
-              <button class="chip" type="button" data-pr-year="2024">2024</button>
+          @if ($prestasi->isEmpty())
+            <div class="card center" style="padding:40px"><h3>Belum ada prestasi</h3></div>
+          @else
+            <div class="filters">
+              <div class="chips" aria-label="Filter tahun prestasi">
+                <button class="chip active" type="button" data-pr-year="semua">Semua tahun</button>
+                @foreach ($prestasi->pluck('tahun')->unique() as $tahun)
+                  <button class="chip" type="button" data-pr-year="{{ $tahun }}">{{ $tahun }}</button>
+                @endforeach
+              </div>
+              <div class="chips" aria-label="Filter tingkat prestasi">
+                <button class="chip active" type="button" data-pr-level="semua">Semua tingkat</button>
+                @foreach (\App\Models\Prestasi::TINGKAT as $nilai => $label)
+                  <button class="chip" type="button" data-pr-level="{{ $nilai }}">{{ $label }}</button>
+                @endforeach
+              </div>
             </div>
-            <div class="chips" aria-label="Filter tingkat prestasi">
-              <button class="chip active" type="button" data-pr-level="semua">Semua tingkat</button>
-              <button class="chip" type="button" data-pr-level="kecamatan">Kecamatan</button>
-              <button class="chip" type="button" data-pr-level="kota">Kota</button>
-              <button class="chip" type="button" data-pr-level="provinsi">Provinsi</button>
-              <button class="chip" type="button" data-pr-level="nasional">Nasional</button>
+            <div class="card" style="padding:0">
+              @foreach ($prestasi as $p)
+                <a class="agenda-item" href="{{ route('prestasi.show', $p) }}" data-pr data-year="{{ $p->tahun }}" data-level="{{ $p->tingkat }}" style="padding:16px 20px;color:inherit">
+                  <div class="date-block"><strong>{{ $p->tahun }}</strong><span>{{ $p->namaTingkat() }}</span></div>
+                  <div><h3>{{ $p->nama_prestasi }}</h3><p class="small muted">{{ $p->peraih }}</p></div>
+                </a>
+              @endforeach
             </div>
-          </div>
-          <div class="card" style="padding:0">
-            <a class="agenda-item" href="{{ route('prestasi.show') }}" data-pr data-year="2026" data-level="kota" style="padding:16px 20px;color:inherit">
-              <div class="date-block"><strong>1</strong><span>Okt</span></div>
-              <div><h3>Juara 1 Lomba Cerdas Cermat Tingkat Kota</h3><p class="small muted">Tim LCC &mdash; Kota Kupang</p></div>
-              <span class="badge badge-success" style="margin-left:auto">Juara 1</span>
-            </a>
-            <a class="agenda-item" href="{{ route('prestasi.show') }}" data-pr data-year="2026" data-level="provinsi" style="padding:16px 20px;color:inherit">
-              <div class="date-block"><strong>20</strong><span>Sep</span></div>
-              <div><h3>Lolos Olimpiade Sains Tingkat Provinsi</h3><p class="small muted">Matematika dan IPA &mdash; Provinsi NTT</p></div>
-              <span class="badge badge-info" style="margin-left:auto">Finalis</span>
-            </a>
-            <a class="agenda-item" href="{{ route('prestasi.show') }}" data-pr data-year="2026" data-level="kota" style="padding:16px 20px;color:inherit">
-              <div class="date-block"><strong>14</strong><span>Agt</span></div>
-              <div><h3>Juara 2 Lomba Puisi Bulan Bahasa</h3><p class="small muted">Elisabeth R. Peni &mdash; Kota Kupang</p></div>
-              <span class="badge badge-success" style="margin-left:auto">Juara 2</span>
-            </a>
-            <a class="agenda-item" href="{{ route('prestasi.show') }}" data-pr data-year="2026" data-level="kecamatan" style="padding:16px 20px;color:inherit">
-              <div class="date-block"><strong>5</strong><span>Mei</span></div>
-              <div><h3>Juara 3 Turnamen Bola Voli Pelajar</h3><p class="small muted">Tim Putra &mdash; Kecamatan</p></div>
-              <span class="badge badge-success" style="margin-left:auto">Juara 3</span>
-            </a>
-            <a class="agenda-item" href="{{ route('prestasi.show') }}" data-pr data-year="2025" data-level="provinsi" style="padding:16px 20px;color:inherit">
-              <div class="date-block"><strong>18</strong><span>Nov</span></div>
-              <div><h3>Juara 2 Olimpiade Matematika Provinsi</h3><p class="small muted">Yosef A. Manu &mdash; Provinsi NTT</p></div>
-              <span class="badge badge-success" style="margin-left:auto">Juara 2</span>
-            </a>
-            <a class="agenda-item" href="{{ route('prestasi.show') }}" data-pr data-year="2024" data-level="nasional" style="padding:16px 20px;color:inherit">
-              <div class="date-block"><strong>9</strong><span>Sep</span></div>
-              <div><h3>Finalis Festival Robotik Pelajar Nasional</h3><p class="small muted">Tim Robotik &mdash; Nasional</p></div>
-              <span class="badge badge-info" style="margin-left:auto">Finalis</span>
-            </a>
-          </div>
+          @endif
         </div>
       </div>
     </section>

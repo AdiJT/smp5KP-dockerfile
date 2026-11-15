@@ -24,7 +24,7 @@
         <a class="{{ $menu('admin.profil') }}" href="{{ route('admin.profil') }}">Profil Sekolah</a>
         <a class="{{ $menu('admin.guru.*') }}" href="{{ route('admin.guru.index') }}">Guru &amp; Staf</a>
         <a class="{{ $menu('admin.berita.*') }}" href="{{ route('admin.berita.index') }}">Berita</a>
-        <a class="{{ $menu('admin.prestasi') }}" href="{{ route('admin.prestasi') }}">Prestasi</a>
+        <a class="{{ $menu('admin.prestasi.*') }}" href="{{ route('admin.prestasi.index') }}">Prestasi</a>
         <a class="{{ $menu('admin.galeri.*') }}" href="{{ route('admin.galeri.index') }}">Galeri</a>
         <a class="{{ $menu('admin.spmb') }}" href="{{ route('admin.spmb') }}">Pengumuman &amp; SPMB</a>
         <a class="{{ $menu('admin.dokumen') }}" href="{{ route('admin.dokumen') }}">Dokumen &amp; Tautan</a>

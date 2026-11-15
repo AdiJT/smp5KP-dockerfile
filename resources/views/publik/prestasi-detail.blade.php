@@ -1,34 +1,31 @@
 @extends('layouts.publik')
 
-@section('title', 'Juara 1 Lomba Cerdas Cermat')
+@section('title', $prestasi->nama_prestasi)
 
 @section('content')
   <main>
     <section class="page-head">
       <div class="container">
-        <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><a href="{{ route('berita.index') }}#prestasi">Prestasi</a><span>/</span><span>Juara 1 LCC</span></div>
-        <div class="row"><span class="badge badge-success">Juara 1</span><span class="tiny muted">1 Oktober 2026 &bull; Tingkat Kota</span></div>
-        <h1 class="mt-16">Juara 1 Lomba Cerdas Cermat Tingkat Kota</h1>
-        <p class="lead">Tim LCC SMP Negeri 5 Kota Kupang menyisihkan perwakilan dari 18 SMP setelah melalui tiga babak.</p>
+        <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><a href="{{ route('berita.index') }}#prestasi">Prestasi</a><span>/</span><span>{{ $prestasi->nama_prestasi }}</span></div>
+        <div class="row"><span class="badge badge-success">{{ $prestasi->namaTingkat() }}</span><span class="tiny muted">{{ $prestasi->tahun }}</span></div>
+        <h1 class="mt-16">{{ $prestasi->nama_prestasi }}</h1>
+        <p class="lead">{{ $prestasi->peraih }}</p>
       </div>
     </section>
 
     <section class="section">
       <div class="container split-form">
         <article>
-          <div class="media ratio-16-9">Foto: Tim LCC</div>
-          <div class="mt-24" style="display:grid;gap:16px">
-            <p>Tim LCC SMP Negeri 5 Kota Kupang meraih juara pertama pada Lomba Cerdas Cermat tingkat Kota Kupang yang digelar di Aula Dinas Pendidikan. Kompetisi diikuti oleh 18 sekolah dan berlangsung dalam tiga babak: penyisihan, semifinal, dan final.</p>
-            <p>Pada babak final, tim sekolah berhasil menjawab seluruh soal rebutan dengan tepat setelah unggul pada sesi soal wajib. Persiapan dilakukan selama dua bulan dengan latihan rutin dua kali seminggu.</p>
-            <p>Kepala sekolah menyampaikan apresiasi kepada siswa dan guru pembimbing. Prestasi ini menjadi motivasi untuk terus meningkatkan budaya literasi dan belajar aktif di sekolah.</p>
-          </div>
-
-          <h2 class="mt-32" style="font-size:22px">Anggota Tim</h2>
-          <div class="grid grid-3 mt-16">
-            <div class="card"><h3>Maria Goreti</h3><p class="small muted">Kelas IX A</p></div>
-            <div class="card"><h3>Yohanes Tefa</h3><p class="small muted">Kelas IX B</p></div>
-            <div class="card"><h3>Elisabeth R. Peni</h3><p class="small muted">Kelas IX C</p></div>
-          </div>
+          @if ($prestasi->foto)
+            <div class="media ratio-16-9 has-img"><img src="{{ $prestasi->fotoUrl() }}" alt="{{ $prestasi->nama_prestasi }}"></div>
+          @endif
+          @if (filled($prestasi->deskripsi))
+            <div class="mt-24" style="display:grid;gap:16px">
+              @foreach (preg_split('/\R{2,}/', trim($prestasi->deskripsi)) as $p)
+                <p>{!! nl2br(e($p)) !!}</p>
+              @endforeach
+            </div>
+          @endif
 
           <div class="row mt-32">
             <a class="btn btn-outline" href="{{ route('berita.index') }}#prestasi">Kembali ke Prestasi</a>
@@ -40,21 +37,21 @@
           <section class="card">
             <h3>Detail Prestasi</h3>
             <dl class="inline mt-16">
-              <div><dt>Tingkat</dt><dd>Kota Kupang</dd></div>
-              <div><dt>Tanggal</dt><dd>1 Oktober 2026</dd></div>
-              <div><dt>Penyelenggara</dt><dd>Dinas Pendidikan Kota Kupang</dd></div>
-              <div><dt>Pembimbing</dt><dd>Yuliana B. Lada, S.Pd.</dd></div>
-              <div><dt>Status</dt><dd><span class="badge badge-success">Publish</span></dd></div>
+              <div><dt>Siswa / Tim</dt><dd>{{ $prestasi->peraih }}</dd></div>
+              <div><dt>Tingkat</dt><dd>{{ $prestasi->namaTingkat() }}</dd></div>
+              <div><dt>Tahun</dt><dd>{{ $prestasi->tahun }}</dd></div>
             </dl>
           </section>
-          <section class="card">
-            <h3>Prestasi Terkait</h3>
-            <div class="stack mt-16">
-              <a class="card-link" href="{{ route('berita.index') }}#prestasi">Lolos Olimpiade Sains Tingkat Provinsi</a>
-              <a class="card-link" href="{{ route('berita.index') }}#prestasi">Juara 2 Lomba Puisi Bulan Bahasa</a>
-              <a class="card-link" href="{{ route('berita.index') }}#prestasi">Juara 3 Turnamen Bola Voli Pelajar</a>
-            </div>
-          </section>
+          @if ($terkait->isNotEmpty())
+            <section class="card">
+              <h3>Prestasi Lainnya</h3>
+              <div class="stack mt-16">
+                @foreach ($terkait as $t)
+                  <a class="card-link" href="{{ route('prestasi.show', $t) }}">{{ $t->nama_prestasi }}</a>
+                @endforeach
+              </div>
+            </section>
+          @endif
         </aside>
       </div>
     </section>
