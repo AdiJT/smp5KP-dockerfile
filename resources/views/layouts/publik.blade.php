@@ -32,8 +32,7 @@
             <a href="{{ route('galeri') }}">Galeri</a>
           </div>
         </details>
-        <a class="{{ $aktif('berita.*', 'prestasi.*') }}" href="{{ route('berita.index') }}">Berita</a>
-        <a href="{{ route('berita.index') }}#prestasi">Prestasi</a>
+        <a class="{{ $aktif('berita.*', 'prestasi.*') }}" href="{{ route('berita.index') }}">Berita &amp; Prestasi</a>
         <a class="{{ $aktif('spmb') }}" href="{{ route('spmb') }}">SPMB</a>
         <details class="nav-drop">
           <summary class="{{ $aktif('dokumen') }}">Akademik <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -67,8 +66,7 @@
       <a href="{{ route('profil') }}">Profil Sekolah</a>
       <a href="{{ route('guru-staf') }}">Guru &amp; Staf</a>
       <a href="{{ route('galeri') }}">Galeri</a>
-      <a href="{{ route('berita.index') }}">Berita</a>
-      <a href="{{ route('berita.index') }}#prestasi">Prestasi</a>
+      <a href="{{ route('berita.index') }}">Berita &amp; Prestasi</a>
       <a href="{{ route('spmb') }}">SPMB</a>
       <a href="{{ route('dokumen') }}">Dokumen &amp; Tautan</a>
       <a href="{{ route('kunjungan.create') }}">Kunjungan Tamu</a>
@@ -96,8 +94,7 @@
           <div class="footer-title">Tautan Cepat</div>
           <div class="footer-links">
             <a href="{{ route('profil') }}">Profil</a>
-            <a href="{{ route('berita.index') }}">Berita</a>
-            <a href="{{ route('berita.index') }}#prestasi">Prestasi</a>
+            <a href="{{ route('berita.index') }}">Berita &amp; Prestasi</a>
             <a href="{{ route('galeri') }}">Galeri</a>
             <a href="{{ route('spmb') }}">Informasi SPMB</a>
             <a href="{{ route('dokumen') }}">Dokumen &amp; Tautan</a>
