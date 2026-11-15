@@ -11,11 +11,13 @@
 <body>
   @php($aktif = fn (...$nama) => request()->routeIs(...$nama) ? 'active' : '')
   <header class="site-header">
+    @if ($banner)
     <div class="announce"><div class="container">
       <span class="badge badge-warning">Pengumuman</span>
-      <span>Sumatif Akhir Semester (SAS) Ganjil dimulai 1 Desember 2026.</span>
-      <a href="{{ route('berita.index') }}">Selengkapnya</a>
+      <span>{{ $banner->teks }}</span>
+      @if ($banner->tautan)<a href="{{ $banner->tautan }}">Selengkapnya</a>@endif
     </div></div>
+    @endif
     <div class="container header-inner">
       <a class="brand" href="{{ route('beranda') }}">
         <img class="crest" src="{{ asset('assets/img/logo.png') }}" alt="Logo SMP Negeri 5 Kota Kupang">

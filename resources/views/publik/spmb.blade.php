@@ -1,19 +1,25 @@
 @extends('layouts.publik')
 
-@section('title', 'Informasi SPMB 2027/2028')
+@section('title', $spmb ? 'Informasi SPMB '.$spmb->tahun_ajaran : 'Informasi SPMB')
 
 @section('content')
   <main>
     <section class="page-head">
       <div class="container">
         <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><span>SPMB</span></div>
-        <h1>SPMB 2027/2028</h1>
-        <p class="lead">Sistem Penerimaan Murid Baru (SPMB, sebelumnya PPDB) SMP Negeri 5 Kota Kupang. Pendaftaran dilakukan melalui portal resmi Dinas Pendidikan Kota Kupang; halaman ini merangkum jadwal, jalur, dan persyaratannya.</p>
-        <div class="row mt-24">
-          <span class="badge badge-warning">Segera dibuka</span>
-          <span class="tiny muted">Juni 2027 &bull; Kuota contoh 256 murid</span>
-          <a class="btn btn-primary btn-sm" href="#" data-soon="Portal SPMB Dinas Pendidikan Kota Kupang">Buka Portal SPMB Resmi</a>
-        </div>
+        <h1>SPMB{{ $spmb ? ' '.$spmb->tahun_ajaran : '' }}</h1>
+        <p class="lead">Sistem Penerimaan Murid Baru (SPMB, sebelumnya PPDB) {{ $profil->nama_sekolah }}. Pendaftaran dilakukan melalui portal resmi Dinas Pendidikan Kota Kupang; halaman ini merangkum jadwal, jalur, dan persyaratannya.</p>
+        @if ($spmb)
+          <div class="row mt-24">
+            <span class="badge {{ $spmb->status === 'dibuka' ? 'badge-success' : ($spmb->status === 'ditutup' ? 'badge-neutral' : 'badge-warning') }}">{{ $spmb->namaStatus() }}</span>
+            @if ($spmb->kuota)<span class="tiny muted">Kuota {{ $spmb->kuota }} murid</span>@endif
+            @if ($spmb->link_portal)
+              <a class="btn btn-primary btn-sm" href="{{ $spmb->link_portal }}" target="_blank" rel="noopener">Buka Portal SPMB Resmi</a>
+            @else
+              <span class="tiny muted">Tautan portal resmi belum diumumkan.</span>
+            @endif
+          </div>
+        @endif
       </div>
     </section>
 
@@ -21,53 +27,49 @@
       <div class="container split-form">
         <div class="stack-24">
           <div class="note-box note-warning" style="margin-top:0">Website sekolah <strong>tidak menerima pendaftaran SPMB</strong>. Seluruh pendaftaran, seleksi, dan pengumuman hasil mengikuti sistem resmi Dinas Pendidikan Kota Kupang.</div>
-          <section class="card" style="padding:0">
-            <div class="panel-head"><h2>Jadwal SPMB</h2><span class="badge badge-neutral">Tahun Ajaran 2027/2028 &bull; data contoh</span></div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Tahap</th><th>Tanggal</th><th>Keterangan</th></tr></thead>
-                <tbody>
-                  <tr><td data-label="Tahap">Pengumuman dan sosialisasi</td><td data-label="Tanggal">20&ndash;31 Mei 2027</td><td data-label="Keterangan">Informasi jalur dan kuota</td></tr>
-                  <tr><td data-label="Tahap">Pendaftaran daring</td><td data-label="Tanggal">1&ndash;12 Juni 2027</td><td data-label="Keterangan">Melalui portal SPMB Dinas Pendidikan Kota Kupang</td></tr>
-                  <tr><td data-label="Tahap">Verifikasi berkas</td><td data-label="Tanggal">13&ndash;20 Juni 2027</td><td data-label="Keterangan">Di sekolah, sesuai jadwal per jalur</td></tr>
-                  <tr><td data-label="Tahap">Pengumuman hasil</td><td data-label="Tanggal">25 Juni 2027</td><td data-label="Keterangan">Diumumkan di portal dan papan sekolah</td></tr>
-                  <tr><td data-label="Tahap">Daftar ulang</td><td data-label="Tanggal">26&ndash;30 Juni 2027</td><td data-label="Keterangan">Membawa berkas asli</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+
+          @if (! $spmb)
+            <div class="card center" style="padding:40px"><h3>Informasi SPMB belum tersedia</h3><p class="small muted mt-8">Informasi akan diumumkan di sini.</p></div>
+          @else
+            <section class="card" style="padding:0">
+              <div class="panel-head"><h2>Jadwal SPMB</h2><span class="badge badge-neutral">Tahun Ajaran {{ $spmb->tahun_ajaran }}</span></div>
+              @if ($spmb->jadwal->isEmpty())
+                <p class="small muted" style="padding:16px 20px">Jadwal belum diumumkan.</p>
+              @else
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Tahap</th><th>Tanggal</th><th>Keterangan</th></tr></thead>
+                    <tbody>
+                      @foreach ($spmb->jadwal as $j)
+                        <tr><td data-label="Tahap">{{ $j->tahap }}</td><td data-label="Tanggal">{{ $j->rentang() }}</td><td data-label="Keterangan">{{ $j->keterangan }}</td></tr>
+                      @endforeach
+                    </tbody>
+                  </table>
+                </div>
+              @endif
+            </section>
+
+            @if ($spmb->daftarSyarat())
+              <section class="card">
+                <h2 style="font-size:20px">Persyaratan Umum</h2>
+                <ul class="small muted mt-16" style="padding-left:20px; display:grid; gap:8px">
+                  @foreach ($spmb->daftarSyarat() as $syarat)
+                    <li>{{ $syarat }}</li>
+                  @endforeach
+                </ul>
+              </section>
+            @endif
+          @endif
 
           <section class="card">
             <h2 style="font-size:20px">Jalur Pendaftaran</h2>
+            <p class="small muted mt-8">Jalur yang berlaku dan besar kuotanya mengikuti petunjuk teknis Dinas Pendidikan setiap tahun.</p>
             <div class="grid grid-2 mt-24">
-              <div>
-                <h3>Jalur Domisili</h3>
-                <p class="small muted">Untuk calon murid yang berdomisili di wilayah yang ditetapkan Dinas (domisili minimal 1 tahun). Kuota minimal 40%.</p>
-              </div>
-              <div>
-                <h3>Jalur Afirmasi</h3>
-                <p class="small muted">Untuk murid dari keluarga tidak mampu dan penyandang disabilitas. Kuota minimal 20%.</p>
-              </div>
-              <div>
-                <h3>Jalur Prestasi</h3>
-                <p class="small muted">Berdasarkan nilai rapor, prestasi akademik, atau non-akademik. Kuota mengikuti juknis Dinas.</p>
-              </div>
-              <div>
-                <h3>Jalur Mutasi</h3>
-                <p class="small muted">Untuk anak dari orang tua/wali yang pindah tugas, serta anak guru. Kuota maksimal 5%.</p>
-              </div>
+              <div><h3>Jalur Domisili</h3><p class="small muted">Untuk calon murid yang berdomisili di wilayah yang ditetapkan Dinas.</p></div>
+              <div><h3>Jalur Afirmasi</h3><p class="small muted">Untuk murid dari keluarga tidak mampu dan penyandang disabilitas.</p></div>
+              <div><h3>Jalur Prestasi</h3><p class="small muted">Berdasarkan nilai rapor, prestasi akademik, atau non-akademik.</p></div>
+              <div><h3>Jalur Mutasi</h3><p class="small muted">Untuk anak dari orang tua/wali yang pindah tugas, serta anak guru.</p></div>
             </div>
-          </section>
-
-          <section class="card">
-            <h2 style="font-size:20px">Persyaratan Umum</h2>
-            <ul class="small muted mt-16" style="padding-left:20px; display:grid; gap:8px">
-              <li>Fotokopi akta kelahiran dan Kartu Keluarga.</li>
-              <li>Fotokopi rapor kelas IV&ndash;VI atau ijazah SD.</li>
-              <li>Surat keterangan lulus dari SD/MI.</li>
-              <li>Pas foto berwarna ukuran 3&times;4 sebanyak dua lembar.</li>
-              <li>Berkas pendukung sesuai jalur (sertifikat prestasi, surat keterangan domisili, atau kartu bantuan sosial).</li>
-            </ul>
           </section>
 
           <section class="card">
@@ -84,19 +86,19 @@
         <aside class="stack-24">
           <section class="card">
             <h3>Butuh Bantuan?</h3>
-            <p class="small muted mt-8">Panitia SPMB sekolah siap membantu pada hari kerja, 08.00&ndash;14.00 WITA.</p>
-            <div class="stack mt-16">
-              <a class="btn btn-outline btn-block" href="#" data-soon="Kontak panitia SPMB">Hubungi Panitia</a>
-              <a class="btn btn-outline btn-block" href="#" data-soon="Unduh juknis SPMB">Unduh Juknis SPMB</a>
-            </div>
+            <p class="small muted mt-8">Hubungi sekolah pada hari kerja.</p>
+            <dl class="inline mt-16">
+              @if ($profil->telepon)<div><dt>Telepon</dt><dd>{{ $profil->telepon }}</dd></div>@endif
+              @if ($profil->email)<div><dt>Email</dt><dd>{{ $profil->email }}</dd></div>@endif
+            </dl>
+            <a class="btn btn-outline btn-block mt-16" href="{{ route('dokumen') }}">Dokumen &amp; Tautan</a>
           </section>
           <section class="card">
             <h3>Informasi Sekolah</h3>
             <dl class="inline mt-16">
-              <div><dt>NPSN</dt><dd>5030xxxx</dd></div>
-              <div><dt>Akreditasi</dt><dd>A</dd></div>
-              <div><dt>Alamat</dt><dd>Jl. Frans Seda, Kelapa Lima, Kota Kupang</dd></div>
-              <div><dt>Email</dt><dd>smpnegeri5kupang.80@gmail.com</dd></div>
+              @if ($profil->npsn)<div><dt>NPSN</dt><dd>{{ $profil->npsn }}</dd></div>@endif
+              @if ($profil->akreditasi)<div><dt>Akreditasi</dt><dd>{{ $profil->akreditasi }}</dd></div>@endif
+              @if ($profil->alamat)<div><dt>Alamat</dt><dd>{{ $profil->alamat }}</dd></div>@endif
             </dl>
           </section>
         </aside>

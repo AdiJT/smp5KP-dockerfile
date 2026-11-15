@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Pengumuman;
 use App\Models\ProfilSekolah;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -15,9 +17,14 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Nama bulan/hari pada tanggal (translatedFormat) berbahasa Indonesia, apa pun isi APP_LOCALE di .env.
+        Carbon::setLocale('id');
+
         // Data profil sekolah (alamat, email, kepala sekolah, ...) dibutuhkan footer, beranda, dan halaman profil.
-        View::composer(['layouts.publik', 'publik.beranda', 'publik.profil'], function ($view) {
+        View::composer(['layouts.publik', 'publik.beranda', 'publik.profil', 'publik.spmb'], function ($view) {
             $view->with('profil', ProfilSekolah::ambil());
         });
+
+        View::composer('layouts.publik', fn ($view) => $view->with('banner', Pengumuman::banner()));
     }
 }
