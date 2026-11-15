@@ -39,6 +39,17 @@ document.addEventListener('DOMContentLoaded', function () {
       menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
   }
+  // Dropdown menu utama: buka satu, tutup yang lain; klik di luar menu menutup semuanya.
+  var dropdowns = document.querySelectorAll('.nav-drop');
+  dropdowns.forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      if (d.open) dropdowns.forEach(function (o) { if (o !== d) o.open = false; });
+    });
+  });
+  document.addEventListener('click', function (e) {
+    dropdowns.forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+  });
+
   if (sideToggle && sidebar && overlay) {
     sideToggle.addEventListener('click', function () {
       sidebar.classList.add('open');
