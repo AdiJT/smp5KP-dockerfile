@@ -10,14 +10,17 @@ Laporan Kerja Praktek (Prodi Ilmu Komputer, Universitas Nusa Cendana). Sistem in
 - Beri perintah terminal lengkap (Windows PowerShell). Jangan pakai tanda `< >` di perintah.
 
 ## Stack dan lingkungan
-- Laravel (versi di `composer.json`) + MySQL, Blade + Tailwind CSS (tanpa React/Vue).
+- Laravel (versi di `composer.json`) + MySQL, Blade (tanpa React/Vue).
+- Tampilan memakai CSS prototipe apa adanya: `public/assets/style.css` + `public/assets/app.js` (tanpa Vite/npm). Tailwind hanya tersisa di halaman profil bawaan Breeze. Layout: `layouts/publik` dan `layouts/admin`.
+- Sumber prototipe HTML: `D:\Claude\smp5 clonning\prototype\html` (iterasi 3). Diagram: `D:\Claude\smp5 clonning\diagram`.
 - Windows + Laragon. Folder proyek: `D:\laragon\www\web-smpn5`. Database: `smpn5_db` (user root, tanpa password).
 - Auth admin memakai Laravel Breeze (Blade), sudah terpasang. Registrasi publik HARUS dimatikan.
 - Timezone `Asia/Makassar`. Git sudah terhubung ke GitHub (repo private).
 
 ## Status saat ini
-- Selesai: install Laravel, Breeze, koneksi MySQL, git remote.
-- Belum: semua migration, CMS, halaman publik, 4 layanan.
+- Selesai: install Laravel, Breeze, koneksi MySQL, git remote, migration + model awal, frontend statis (16 halaman publik + 14 admin, `Route::view`, data contoh).
+- Disepakati tapi belum dikerjakan (setelah frontend): revisi migration sesuai ERD (tambah `dokumen`, `spmb`, `jadwal_spmb`, kolom ERD; data orang tetap di tabel layanan; tanpa peran admin), timezone `Asia/Makassar`, seeder `firstOrCreate` + password dari `.env`, `.env.example` aman.
+- Belum: backend CMS, 4 layanan. Saat backend fitur dibuat, ganti `Route::view` jadi controller dan buang logika demo terkait di `app.js`.
 
 ## Arsitektur
 Dua antarmuka: halaman publik dan panel admin (`/admin`, dilindungi middleware `auth`). Hanya admin/operator yang punya akun (satu peran dulu). Pengunjung TIDAK login.
