@@ -5,76 +5,120 @@
 @section('subjudul', 'Kelola informasi umum sekolah.')
 
 @section('content')
-        <!-- shortcut: form statis, belum menyimpan; sambungkan ke backend saat Construction -->
+        @if (session('sukses'))
+          <div class="note-box note-info" role="status" style="margin:0 0 20px">{{ session('sukses') }}</div>
+        @endif
+
         <div class="admin-grid">
-          <form class="card">
+          <form class="card" method="POST" action="{{ route('admin.profil.update') }}" enctype="multipart/form-data">
+            @csrf @method('PUT')
             <h2 style="font-size:20px">Informasi Sekolah</h2>
-            <p class="small muted mt-8">Perubahan di sini akan tampil di halaman profil publik.</p>
+            <p class="small muted mt-8">Perubahan di sini akan tampil di halaman profil publik, beranda, dan footer.</p>
+
+            @if ($errors->any())
+              <div class="note-box note-danger" role="alert">Periksa kembali isian yang bertanda merah.</div>
+            @endif
 
             <div class="grid grid-2 mt-24">
-              <div class="field">
-                <label for="pNama">Nama Sekolah</label>
-                <input id="pNama" type="text" value="SMP Negeri 5 Kota Kupang">
+              <div class="field {{ $errors->has('nama_sekolah') ? 'invalid' : '' }}">
+                <label for="nama_sekolah">Nama Sekolah <span class="req">*</span></label>
+                <input id="nama_sekolah" name="nama_sekolah" type="text" maxlength="150" value="{{ old('nama_sekolah', $profil->nama_sekolah) }}" required>
+                <div class="error-text">{{ $errors->first('nama_sekolah') }}</div>
               </div>
-              <div class="field">
-                <label for="pNpsn">NPSN</label>
-                <input id="pNpsn" type="text" value="5030xxxx">
+              <div class="field {{ $errors->has('npsn') ? 'invalid' : '' }}">
+                <label for="npsn">NPSN</label>
+                <input id="npsn" name="npsn" type="text" maxlength="20" value="{{ old('npsn', $profil->npsn) }}">
+                <div class="error-text">{{ $errors->first('npsn') }}</div>
               </div>
-              <div class="field">
-                <label for="pAkreditasi">Akreditasi</label>
-                <input id="pAkreditasi" type="text" value="A">
+              <div class="field {{ $errors->has('akreditasi') ? 'invalid' : '' }}">
+                <label for="akreditasi">Akreditasi</label>
+                <input id="akreditasi" name="akreditasi" type="text" maxlength="30" value="{{ old('akreditasi', $profil->akreditasi) }}" placeholder="mis. A">
+                <div class="error-text">{{ $errors->first('akreditasi') }}</div>
               </div>
-              <div class="field">
-                <label for="pKepsek">Kepala Sekolah</label>
-                <input id="pKepsek" type="text" value="Nama Kepala Sekolah, M.Pd.">
+              <div class="field {{ $errors->has('nama_kepala_sekolah') ? 'invalid' : '' }}">
+                <label for="nama_kepala_sekolah">Kepala Sekolah</label>
+                <input id="nama_kepala_sekolah" name="nama_kepala_sekolah" type="text" maxlength="150" value="{{ old('nama_kepala_sekolah', $profil->nama_kepala_sekolah) }}">
+                <div class="error-text">{{ $errors->first('nama_kepala_sekolah') }}</div>
               </div>
             </div>
 
-            <div class="field">
-              <label for="pAlamat">Alamat</label>
-              <input id="pAlamat" type="text" value="Jl. Frans Seda, Kel. Kelapa Lima, Kec. Kelapa Lima, Kota Kupang, NTT 85228">
+            <div class="field {{ $errors->has('alamat') ? 'invalid' : '' }}">
+              <label for="alamat">Alamat</label>
+              <input id="alamat" name="alamat" type="text" maxlength="255" value="{{ old('alamat', $profil->alamat) }}">
+              <div class="error-text">{{ $errors->first('alamat') }}</div>
             </div>
             <div class="grid grid-2">
-              <div class="field">
-                <label for="pTelepon">Telepon</label>
-                <input id="pTelepon" type="text" value="" placeholder="Belum ada nomor resmi">
+              <div class="field {{ $errors->has('telepon') ? 'invalid' : '' }}">
+                <label for="telepon">Telepon</label>
+                <input id="telepon" name="telepon" type="text" maxlength="20" value="{{ old('telepon', $profil->telepon) }}" placeholder="Kosongkan jika belum ada nomor resmi">
+                <div class="error-text">{{ $errors->first('telepon') }}</div>
               </div>
-              <div class="field">
-                <label for="pEmail">Email</label>
-                <input id="pEmail" type="email" value="smpnegeri5kupang.80@gmail.com">
+              <div class="field {{ $errors->has('email') ? 'invalid' : '' }}">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" maxlength="150" value="{{ old('email', $profil->email) }}">
+                <div class="error-text">{{ $errors->first('email') }}</div>
               </div>
             </div>
 
-            <div class="field">
-              <label for="pVisi">Visi</label>
-              <textarea id="pVisi">Menghasilkan tamatan yang beriman dan bertakwa, berprestasi, terampil, dan berdaya saing tinggi serta berbudi pekerti yang luhur.</textarea>
+            <div class="field {{ $errors->has('sambutan') ? 'invalid' : '' }}">
+              <label for="sambutan">Sambutan Kepala Sekolah</label>
+              <textarea id="sambutan" name="sambutan" maxlength="2000">{{ old('sambutan', $profil->sambutan) }}</textarea>
+              <div class="hint">Tampil di beranda. Singkat saja, satu sampai tiga kalimat.</div>
+              <div class="error-text">{{ $errors->first('sambutan') }}</div>
             </div>
-            <div class="field">
-              <label for="pMisi">Misi</label>
-              <textarea id="pMisi" rows="8">Unggul dalam disiplin.
-Unggul dalam perolehan nilai US/UN.
-Unggul dalam perolehan nilai ulangan.
-Unggul dalam lomba kesenian dan olahraga prestasi.
-Unggul dalam kegiatan keagamaan dan sosial kemasyarakatan.
-Unggul dalam Lomba Cerdas Cermat / LAMOJARI.
-Unggul dalam LPIR/PIR.
-Unggul dalam 7K.</textarea>
+
+            <div class="field {{ $errors->has('foto_kepala_sekolah') ? 'invalid' : '' }}">
+              <label for="foto_kepala_sekolah">Foto Kepala Sekolah</label>
+              @if ($profil->foto_kepala_sekolah)
+                <img src="{{ $profil->urlFoto('foto_kepala_sekolah') }}" alt="Foto saat ini" style="max-width:120px;border-radius:8px">
+              @endif
+              <input id="foto_kepala_sekolah" name="foto_kepala_sekolah" type="file" accept=".jpg,.jpeg,.png">
+              <div class="hint">JPG atau PNG, maksimal 5 MB.</div>
+              <div class="error-text">{{ $errors->first('foto_kepala_sekolah') }}</div>
+            </div>
+
+            <div class="field {{ $errors->has('sejarah') ? 'invalid' : '' }}">
+              <label for="sejarah">Sejarah</label>
+              <textarea id="sejarah" name="sejarah" style="min-height:200px">{{ old('sejarah', $profil->sejarah) }}</textarea>
+              <div class="hint">Teks biasa. Beri satu baris kosong untuk paragraf baru.</div>
+              <div class="error-text">{{ $errors->first('sejarah') }}</div>
+            </div>
+            <div class="field {{ $errors->has('visi') ? 'invalid' : '' }}">
+              <label for="visi">Visi</label>
+              <textarea id="visi" name="visi" maxlength="1000">{{ old('visi', $profil->visi) }}</textarea>
+              <div class="error-text">{{ $errors->first('visi') }}</div>
+            </div>
+            <div class="field {{ $errors->has('misi') ? 'invalid' : '' }}">
+              <label for="misi">Misi</label>
+              <textarea id="misi" name="misi" rows="8">{{ old('misi', $profil->misi) }}</textarea>
+              <div class="hint">Satu baris satu butir misi. Nomor ditambahkan otomatis.</div>
+              <div class="error-text">{{ $errors->first('misi') }}</div>
+            </div>
+
+            <div class="field {{ $errors->has('struktur_organisasi') ? 'invalid' : '' }}">
+              <label for="struktur_organisasi">Gambar Struktur Organisasi</label>
+              @if ($profil->struktur_organisasi)
+                <img src="{{ $profil->urlFoto('struktur_organisasi') }}" alt="Struktur saat ini" style="max-width:280px;border-radius:8px">
+              @endif
+              <input id="struktur_organisasi" name="struktur_organisasi" type="file" accept=".jpg,.jpeg,.png">
+              <div class="hint">JPG atau PNG, maksimal 5 MB. Pilih file baru hanya jika ingin mengganti.</div>
+              <div class="error-text">{{ $errors->first('struktur_organisasi') }}</div>
             </div>
 
             <div class="form-actions">
-              <button class="btn btn-primary" type="button" data-toast="Profil disimpan (demo).">Simpan Perubahan</button>
+              <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
             </div>
           </form>
 
           <aside class="stack-24">
             <section class="card">
               <h3>Pratinjau Publik</h3>
-              <p class="small muted mt-8">Halaman profil menampilkan sejarah, visi/misi, struktur, dan fasilitas.</p>
-              <a class="btn btn-outline btn-block mt-16" href="{{ route('profil') }}">Lihat Halaman Profil</a>
+              <p class="small muted mt-8">Halaman profil menampilkan sejarah, visi dan misi, struktur organisasi, dan fasilitas.</p>
+              <a class="btn btn-outline btn-block mt-16" href="{{ route('profil') }}" target="_blank" rel="noopener">Lihat Halaman Profil</a>
             </section>
             <section class="card">
-              <h3>Status</h3>
-              <div class="row mt-16"><span class="badge badge-success">Tampil</span><span class="tiny muted">Terakhir diubah 3 Nov 2026</span></div>
+              <h3>Terakhir diubah</h3>
+              <p class="small muted mt-8">{{ $profil->updated_at ? $profil->updated_at->translatedFormat('j F Y, H.i') : 'Belum pernah disimpan' }}</p>
             </section>
           </aside>
         </div>

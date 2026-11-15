@@ -14,7 +14,9 @@
             <a class="btn btn-accent" href="{{ route('kunjungan.create') }}">Ajukan Layanan</a>
             <a class="btn btn-outline" href="{{ route('profil') }}">Lihat Profil Sekolah</a>
           </div>
-          <p class="trust">Akreditasi A &nbsp;&bull;&nbsp; NPSN 5030xxxx</p>
+          @if ($profil->akreditasi || $profil->npsn)
+          <p class="trust">{{ collect([$profil->akreditasi ? 'Akreditasi '.$profil->akreditasi : null, $profil->npsn ? 'NPSN '.$profil->npsn : null])->filter()->implode(' • ') }}</p>
+          @endif
         </div>
         <div class="hero-media">
           <div class="media ratio-4-3">
@@ -135,17 +137,21 @@
             </div>
           </div>
         </div>
+        @if (filled($profil->sambutan) || filled($profil->nama_kepala_sekolah))
         <div class="card">
           <div class="eyebrow">Sambutan Kepala Sekolah</div>
           <div class="row mt-16" style="align-items:flex-start">
-            <div class="portrait" style="width:72px;height:90px;aspect-ratio:auto;font-size:20px">KS</div>
+            @if ($profil->foto_kepala_sekolah)
+              <div class="portrait has-img" style="width:72px;height:90px;aspect-ratio:auto"><img src="{{ $profil->urlFoto('foto_kepala_sekolah') }}" alt="{{ $profil->nama_kepala_sekolah }}"></div>
+            @endif
             <div>
-              <p class="small">&ldquo;Kami membuka pintu bagi setiap siswa, orang tua, dan mitra untuk tumbuh bersama SMPN 5 Kupang.&rdquo;</p>
-              <div class="mt-16"><strong class="small">Nama Kepala Sekolah, M.Pd.</strong><div class="tiny muted">Kepala Sekolah</div></div>
+              @if (filled($profil->sambutan))<p class="small">&ldquo;{{ $profil->sambutan }}&rdquo;</p>@endif
+              @if (filled($profil->nama_kepala_sekolah))<div class="mt-16"><strong class="small">{{ $profil->nama_kepala_sekolah }}</strong><div class="tiny muted">Kepala Sekolah</div></div>@endif
             </div>
           </div>
           <a class="card-link" href="{{ route('profil') }}">Lihat profil sekolah</a>
         </div>
+        @endif
       </div>
     </section>
 

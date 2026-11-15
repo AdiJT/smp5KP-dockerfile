@@ -88,7 +88,7 @@
       <div class="footer-grid">
         <div>
           <a class="brand" href="{{ route('beranda') }}"><img class="crest" src="{{ asset('assets/img/logo.png') }}" alt="Logo SMP Negeri 5 Kota Kupang"><span><span class="brand-name">SMP Negeri 5 Kota Kupang</span><span class="brand-sub">Kota Kupang, Nusa Tenggara Timur</span></span></a>
-          <p class="small muted mt-16">Jl. Frans Seda, Kel. Kelapa Lima, Kec. Kelapa Lima, Kota Kupang, NTT 85228<br>smpnegeri5kupang.80@gmail.com<br>smpnegeri5kupang.sch.id</p>
+          <p class="small muted mt-16">{{ $profil->alamat }}@if ($profil->telepon)<br>Telp. {{ $profil->telepon }}@endif @if ($profil->email)<br>{{ $profil->email }}@endif<br>smpnegeri5kupang.sch.id</p>
         </div>
         <div>
           <div class="footer-title">Tautan Cepat</div>

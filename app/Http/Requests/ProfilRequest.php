@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class ProfilRequest extends FormRequest
+{
+    public function rules(): array
+    {
+        $gambar = ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:5120'];
+
+        return [
+            'nama_sekolah' => ['required', 'string', 'max:150'],
+            'npsn' => ['nullable', 'string', 'max:20'],
+            'akreditasi' => ['nullable', 'string', 'max:30'],
+            'nama_kepala_sekolah' => ['nullable', 'string', 'max:150'],
+            'sambutan' => ['nullable', 'string', 'max:2000'],
+            'sejarah' => ['nullable', 'string', 'max:20000'],
+            'visi' => ['nullable', 'string', 'max:1000'],
+            'misi' => ['nullable', 'string', 'max:5000'],
+            'alamat' => ['nullable', 'string', 'max:255'],
+            'telepon' => ['nullable', 'string', 'max:20'],
+            'email' => ['nullable', 'email', 'max:150'],
+            'foto_kepala_sekolah' => $gambar,
+            'struktur_organisasi' => $gambar,
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return ['npsn' => 'NPSN', 'foto_kepala_sekolah' => 'foto kepala sekolah', 'struktur_organisasi' => 'gambar struktur organisasi'];
+    }
+}

@@ -3,11 +3,13 @@
 use App\Http\Controllers\Admin\BeritaController as AdminBeritaController;
 use App\Http\Controllers\Admin\GaleriController as AdminGaleriController;
 use App\Http\Controllers\Admin\GuruController as AdminGuruController;
+use App\Http\Controllers\Admin\ProfilController as AdminProfilController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\BeritaPublikController;
 use App\Http\Controllers\GaleriPublikController;
 use App\Http\Controllers\GuruPublikController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfilPublikController;
 use Illuminate\Support\Facades\Route;
 
 // shortcut: semua halaman masih tampilan statis dari prototipe (Route::view).
@@ -15,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 
 // Halaman publik
 Route::get('/', BerandaController::class)->name('beranda');
-Route::view('/profil', 'publik.profil')->name('profil');
+Route::get('/profil', ProfilPublikController::class)->name('profil');
 Route::get('/guru-staf', GuruPublikController::class)->name('guru-staf');
 Route::get('/galeri', GaleriPublikController::class)->name('galeri');
 Route::get('/berita', [BeritaPublikController::class, 'index'])->name('berita.index');
@@ -36,11 +38,13 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::view('/', 'admin.dashboard')->name('dashboard');
 
     Route::name('admin.')->group(function () {
+        Route::get('profil', [AdminProfilController::class, 'edit'])->name('profil');
+        Route::put('profil', [AdminProfilController::class, 'update'])->name('profil.update');
         Route::resource('berita', AdminBeritaController::class)->except('show')->parameters(['berita' => 'berita']);
         Route::resource('guru', AdminGuruController::class)->except('show')->parameters(['guru' => 'guru']);
         Route::resource('galeri', AdminGaleriController::class)->except('show')->parameters(['galeri' => 'galeri']);
 
-        foreach (['profil', 'prestasi', 'spmb', 'dokumen',
+        foreach (['prestasi', 'spmb', 'dokumen',
             'kunjungan', 'lomba', 'reservasi', 'sarana', 'kegiatan', 'akun'] as $halaman) {
             Route::view($halaman, "admin.$halaman")->name($halaman);
         }

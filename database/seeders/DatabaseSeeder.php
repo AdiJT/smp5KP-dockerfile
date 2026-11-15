@@ -21,6 +21,10 @@ class DatabaseSeeder extends Seeder
             User::firstOrCreate(['email' => $email], ['name' => 'Admin SMPN 5', 'password' => $password]);
         }
 
-        ProfilSekolah::firstOrCreate([]); // satu baris profil, diedit lewat CMS
+        // Satu baris profil, diedit lewat CMS. Alamat dan email dari website sekolah saat ini.
+        ProfilSekolah::firstOrCreate([], [
+            'alamat' => 'Jl. Frans Seda, Kel. Kelapa Lima, Kec. Kelapa Lima, Kota Kupang, NTT 85228',
+            'email' => 'smpnegeri5kupang.80@gmail.com',
+        ]);
     }
 }

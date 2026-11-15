@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Concerns\MenyimpanFoto;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ProfilRequest;
+use App\Models\ProfilSekolah;
+
+class ProfilController extends Controller
+{
+    use MenyimpanFoto;
+
+    public function edit()
+    {
+        return view('admin.profil', ['profil' => ProfilSekolah::ambil()]);
+    }
+
+    public function update(ProfilRequest $request)
+    {
+        $profil = ProfilSekolah::firstOrCreate([]);
+        $data = $request->safe()->except(['foto_kepala_sekolah', 'struktur_organisasi']);
+
+        foreach (['foto_kepala_sekolah', 'struktur_organisasi'] as $kolom) {
+            if ($baru = $this->simpanFoto($request, $kolom, 'profil', $profil->{$kolom})) {
+                $data[$kolom] = $baru;
+            }
+        }
+
+        $profil->update($data);
+
+        return redirect()->route('admin.profil')->with('sukses', 'Profil sekolah disimpan.');
+    }
+}

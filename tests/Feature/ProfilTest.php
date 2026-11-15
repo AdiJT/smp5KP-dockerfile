@@ -1,0 +1,89 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Galeri;
+use App\Models\ProfilSekolah;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class ProfilTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function data(array $ubah = []): array
+    {
+        return array_merge([
+            'nama_sekolah' => 'SMP Negeri 5 Kota Kupang',
+            'npsn' => '50300001',
+            'akreditasi' => 'A',
+            'nama_kepala_sekolah' => 'Ibu Kepala, M.Pd.',
+            'sambutan' => 'Selamat datang di sekolah kami.',
+            'sejarah' => "Berdiri tahun 1985.\n\nTerus berkembang.",
+            'visi' => 'Unggul dan berakhlak.',
+            'misi' => "Disiplin.\nBerprestasi.\n\nBerakhlak.",
+            'alamat' => 'Jl. Contoh No. 1',
+            'email' => 'sekolah@example.com',
+        ], $ubah);
+    }
+
+    public function test_admin_wajib_login(): void
+    {
+        $this->get('/admin/profil')->assertRedirect('/login');
+        $this->put('/admin/profil', $this->data())->assertRedirect('/login');
+        $this->assertDatabaseCount('profil_sekolah', 0);
+    }
+
+    public function test_admin_menyimpan_profil_dan_tampil_di_publik(): void
+    {
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)->put('/admin/profil', $this->data())->assertRedirect('/admin/profil');
+        $this->actingAs($admin)->put('/admin/profil', $this->data(['visi' => 'Visi baru.'])); // simpan lagi = tetap satu baris
+
+        $this->assertDatabaseCount('profil_sekolah', 1);
+
+        $this->get('/profil')->assertOk()->assertSee('Berdiri tahun 1985.')->assertSee('Visi baru.')
+            ->assertSeeInOrder(['Disiplin.', 'Berprestasi.', 'Berakhlak.']);
+        $this->get('/')->assertOk()->assertSee('Akreditasi A')->assertSee('NPSN 50300001')->assertSee('Selamat datang di sekolah kami.');
+        $this->get('/galeri')->assertSee('Jl. Contoh No. 1')->assertSee('sekolah@example.com'); // footer
+    }
+
+    public function test_halaman_publik_tidak_error_saat_profil_kosong(): void
+    {
+        $this->get('/profil')->assertOk()->assertSee('belum diisi', false);
+        $this->get('/')->assertOk();
+    }
+
+    public function test_isi_profil_tidak_menjalankan_html(): void
+    {
+        ProfilSekolah::create($this->data(['sejarah' => '<script>alert(1)</script>', 'visi' => '<b>x</b>']));
+
+        $this->get('/profil')->assertDontSee('<script>alert(1)</script>', false)->assertDontSee('<b>x</b>', false);
+    }
+
+    public function test_email_tidak_valid_dan_gambar_salah_ditolak(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->put('/admin/profil', $this->data(['email' => 'bukan-email', 'struktur_organisasi' => UploadedFile::fake()->create('x.php', 5, 'text/x-php')]))
+            ->assertSessionHasErrors(['email', 'struktur_organisasi']);
+    }
+
+    public function test_upload_struktur_dan_fasilitas_tampil(): void
+    {
+        Storage::fake('public');
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==');
+        Galeri::create(['judul' => 'Perpustakaan Sekolah', 'kategori' => 'Fasilitas', 'foto' => 'galeri/a.png']);
+        Galeri::create(['judul' => 'Upacara Bendera', 'kategori' => 'Kegiatan', 'foto' => 'galeri/b.png']);
+
+        $this->actingAs(User::factory()->create())
+            ->put('/admin/profil', $this->data(['struktur_organisasi' => UploadedFile::fake()->createWithContent('bagan.png', $png)]));
+
+        $profil = ProfilSekolah::firstOrFail();
+        Storage::disk('public')->assertExists($profil->struktur_organisasi);
+        $this->get('/profil')->assertSee('Perpustakaan Sekolah')->assertDontSee('Upacara Bendera');
+    }
+}
