@@ -10,9 +10,10 @@ return new class extends Migration
     {
         Schema::create('sarana', function (Blueprint $table) {
             $table->id();
-            $table->string("nama");
-            $table->string("jenis")->nullable(); // ruang / alat
-            $table->text("keterangan")->nullable();
+            $table->string('nama_sarana');
+            $table->string('kategori'); // ruang, alat
+            $table->unsignedInteger('kapasitas')->nullable();
+            $table->string('status')->default('tersedia'); // tersedia, perbaikan
             $table->timestamps();
         });
     }

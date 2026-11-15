@@ -8,7 +8,7 @@ class Sarana extends Model
 {
     protected $table = 'sarana';
 
-    // Aman karena data selalu lewat Form Request (validated()), bukan request mentah.
+    // Hanya diisi admin lewat Form Request (validated()).
     protected $guarded = [];
 
     public function reservasi() { return $this->hasMany(ReservasiSarana::class); }

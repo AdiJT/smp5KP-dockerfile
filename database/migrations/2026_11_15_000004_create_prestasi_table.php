@@ -10,12 +10,12 @@ return new class extends Migration
     {
         Schema::create('prestasi', function (Blueprint $table) {
             $table->id();
-            $table->string("judul");
-            $table->string("nama_siswa")->nullable();
-            $table->string("tingkat")->nullable(); // kota, provinsi, nasional
-            $table->year("tahun")->nullable();
-            $table->text("deskripsi")->nullable();
-            $table->string("foto")->nullable();
+            $table->string('nama_prestasi');
+            $table->string('peraih'); // nama siswa / tim
+            $table->string('tingkat'); // kota, provinsi, nasional
+            $table->year('tahun');
+            $table->text('deskripsi')->nullable();
+            $table->string('foto')->nullable();
             $table->timestamps();
         });
     }

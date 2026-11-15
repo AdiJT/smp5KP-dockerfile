@@ -18,8 +18,7 @@ Laporan Kerja Praktek (Prodi Ilmu Komputer, Universitas Nusa Cendana). Sistem in
 - Timezone `Asia/Makassar`. Git sudah terhubung ke GitHub (repo private).
 
 ## Status saat ini
-- Selesai: install Laravel, Breeze, koneksi MySQL, git remote, migration + model awal, frontend statis (16 halaman publik + 14 admin, `Route::view`, data contoh).
-- Disepakati tapi belum dikerjakan (setelah frontend): revisi migration sesuai ERD (tambah `dokumen`, `spmb`, `jadwal_spmb`, kolom ERD; data orang tetap di tabel layanan; tanpa peran admin), timezone `Asia/Makassar`, seeder `firstOrCreate` + password dari `.env`, `.env.example` aman.
+- Selesai: install Laravel, Breeze, koneksi MySQL, git remote, frontend statis (16 halaman publik + 14 admin, `Route::view`, data contoh), database sesuai ERD (16 tabel + model), timezone `Asia/Makassar`, seeder admin dari `.env` (`ADMIN_PASSWORD`).
 - Belum: backend CMS, 4 layanan. Saat backend fitur dibuat, ganti `Route::view` jadi controller dan buang logika demo terkait di `app.js`.
 
 ## Arsitektur
@@ -35,9 +34,10 @@ Form publik, dapat `kode_unik`, admin verifikasi, pengunjung cek status lewat ko
 3. Reservasi Sarana: admin cek bentrok MANUAL (tanpa validasi otomatis). Yang disetujui tampil di kalender publik.
 4. Kegiatan Sekolah: ada kuota; kuota berkurang saat status peserta dikonfirmasi.
 
-### Usulan tabel (sesuaikan dengan ERD di laporan)
-users, profil_sekolah, guru_staf, fasilitas, galeri, berita, prestasi, pengumuman, kunjungan, lomba, pendaftaran_lomba, sarana, reservasi_sarana, kegiatan, pendaftaran_kegiatan.
-Tabel layanan: `kode_unik` (unique), `status`, `catatan_admin`, `setuju_data_pribadi`, timestamps.
+### Tabel (sudah dibuat, mengikuti ERD)
+users, profil_sekolah, guru_staf, berita, prestasi, galeri (fasilitas = kategori galeri), pengumuman (banner), dokumen, spmb, jadwal_spmb, kunjungan, lomba, pendaftaran_lomba, kegiatan, pendaftaran_kegiatan, sarana, reservasi_sarana.
+Tabel layanan: `kode_unik` (unique), `status`, catatan (`catatan_admin`; lomba: `catatan_panitia`), `setuju_data`, `diverifikasi_oleh` (FK users), timestamps. Data orang (nama, instansi, no_hp) disimpan langsung di tabel layanan (penyederhanaan entitas Peserta/Pengunjung/Pemohon di ERD).
+Model layanan memakai `$fillable` (status/kode/juara diisi lewat kode). Lomba/kegiatan/sarana `restrictOnDelete` selama ada pendaftar.
 
 ## Aturan keamanan (wajib)
 - `kode_unik` acak dan panjang (contoh `KJG-8F3K29XQ`), BUKAN ID berurutan. Cek status dibatasi `throttle`.

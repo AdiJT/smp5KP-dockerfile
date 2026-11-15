@@ -10,11 +10,16 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Admin awal (satu peran). GANTI password setelah login pertama.
-        User::updateOrCreate(
-            ['email' => 'admin@smpn5kupang.sch.id'],
-            ['name' => 'Admin SMPN 5', 'password' => 'ganti-password-ini']
-        );
+        // Password admin dibaca dari .env, tidak ditulis di kode (kode ini tersimpan di GitHub).
+        $email = env('ADMIN_EMAIL', 'admin@smpn5kupang.sch.id');
+        $password = env('ADMIN_PASSWORD');
+
+        if (blank($password)) {
+            $this->command->warn('ADMIN_PASSWORD kosong di .env, akun admin tidak dibuat.');
+        } else {
+            // firstOrCreate: kalau admin sudah ada, password-nya TIDAK ditimpa saat seeding ulang.
+            User::firstOrCreate(['email' => $email], ['name' => 'Admin SMPN 5', 'password' => $password]);
+        }
 
         ProfilSekolah::firstOrCreate([]); // satu baris profil, diedit lewat CMS
     }

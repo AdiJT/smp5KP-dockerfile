@@ -10,11 +10,13 @@ return new class extends Migration
     {
         Schema::create('kegiatan', function (Blueprint $table) {
             $table->id();
-            $table->string("nama");
-            $table->text("deskripsi")->nullable();
-            $table->dateTime("waktu_mulai");
-            $table->string("lokasi")->nullable();
-            $table->unsignedInteger("kuota");
+            $table->string('nama_kegiatan');
+            $table->text('deskripsi')->nullable();
+            $table->date('tanggal');
+            $table->time('jam_mulai')->nullable();
+            $table->time('jam_selesai')->nullable();
+            $table->string('lokasi');
+            $table->unsignedInteger('kuota');
             $table->timestamps();
         });
     }

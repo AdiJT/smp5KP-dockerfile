@@ -8,10 +8,10 @@ class Lomba extends Model
 {
     protected $table = 'lomba';
 
-    // Aman karena data selalu lewat Form Request (validated()), bukan request mentah.
+    // Hanya diisi admin lewat Form Request (validated()).
     protected $guarded = [];
 
-    protected $casts = ['deadline' => 'date'];
+    protected $casts = ['tanggal_buka' => 'date', 'deadline' => 'date'];
 
     public function pendaftaran() { return $this->hasMany(PendaftaranLomba::class); }
 }

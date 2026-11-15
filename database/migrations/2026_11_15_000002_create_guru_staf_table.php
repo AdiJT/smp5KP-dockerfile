@@ -10,11 +10,14 @@ return new class extends Migration
     {
         Schema::create('guru_staf', function (Blueprint $table) {
             $table->id();
-            $table->string("nama");
-            $table->string("jabatan");
-            $table->string("mata_pelajaran")->nullable();
-            $table->string("foto")->nullable();
-            $table->unsignedInteger("urutan")->default(0);
+            $table->string('nip', 30)->nullable();
+            $table->string('nama_guru');
+            $table->string('kategori'); // pimpinan, guru, staf
+            $table->string('jabatan');
+            $table->string('mapel')->nullable();
+            $table->string('foto')->nullable();
+            $table->boolean('aktif')->default(true);
+            $table->unsignedInteger('urutan')->default(0);
             $table->timestamps();
         });
     }

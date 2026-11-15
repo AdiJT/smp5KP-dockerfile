@@ -8,6 +8,8 @@ class GuruStaf extends Model
 {
     protected $table = 'guru_staf';
 
-    // Aman karena data selalu lewat Form Request (validated()), bukan request mentah.
+    // Hanya diisi admin lewat Form Request (validated()).
     protected $guarded = [];
+
+    protected $casts = ['aktif' => 'boolean'];
 }

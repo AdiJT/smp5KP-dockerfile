@@ -8,6 +8,6 @@ class ProfilSekolah extends Model
 {
     protected $table = 'profil_sekolah';
 
-    // Aman karena data selalu lewat Form Request (validated()), bukan request mentah.
+    // Hanya diisi admin lewat Form Request (validated()).
     protected $guarded = [];
 }

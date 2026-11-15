@@ -8,10 +8,10 @@ class Berita extends Model
 {
     protected $table = 'berita';
 
-    // Aman karena data selalu lewat Form Request (validated()), bukan request mentah.
+    // Hanya diisi admin lewat Form Request (validated()).
     protected $guarded = [];
 
-    protected $casts = ['terbit_at' => 'datetime'];
+    protected $casts = ['tanggal' => 'date'];
 
-    public function user() { return $this->belongsTo(User::class); }
+    public function penulis() { return $this->belongsTo(User::class, 'user_id'); }
 }

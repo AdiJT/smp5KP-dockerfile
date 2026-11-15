@@ -8,8 +8,8 @@ class Pengumuman extends Model
 {
     protected $table = 'pengumuman';
 
-    // Aman karena data selalu lewat Form Request (validated()), bukan request mentah.
+    // Hanya diisi admin lewat Form Request (validated()).
     protected $guarded = [];
 
-    protected $casts = ['terbit_at' => 'datetime', 'is_spmb' => 'boolean'];
+    protected $casts = ['tampil_sampai' => 'date', 'aktif' => 'boolean'];
 }

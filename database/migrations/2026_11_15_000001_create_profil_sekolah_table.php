@@ -10,17 +10,19 @@ return new class extends Migration
     {
         Schema::create('profil_sekolah', function (Blueprint $table) {
             $table->id();
-            $table->string("nama_sekolah")->default("SMPN 5 Kota Kupang");
-            $table->longText("sejarah")->nullable();
-            $table->text("visi")->nullable();
-            $table->longText("misi")->nullable();
-            $table->string("struktur_organisasi")->nullable(); // path gambar
-            $table->string("nama_kepala_sekolah")->nullable();
-            $table->string("foto_kepala_sekolah")->nullable();
-            $table->text("sambutan_kepala_sekolah")->nullable();
-            $table->string("alamat")->nullable();
-            $table->string("telepon")->nullable();
-            $table->string("email")->nullable();
+            $table->string('nama_sekolah')->default('SMP Negeri 5 Kota Kupang');
+            $table->string('npsn', 20)->nullable();
+            $table->string('akreditasi', 5)->nullable();
+            $table->string('nama_kepala_sekolah')->nullable();
+            $table->string('foto_kepala_sekolah')->nullable();
+            $table->text('sambutan')->nullable();
+            $table->longText('sejarah')->nullable();
+            $table->text('visi')->nullable();
+            $table->text('misi')->nullable();
+            $table->string('struktur_organisasi')->nullable(); // path gambar
+            $table->string('alamat')->nullable();
+            $table->string('telepon', 20)->nullable();
+            $table->string('email')->nullable();
             $table->timestamps();
         });
     }
