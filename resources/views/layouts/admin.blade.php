@@ -27,7 +27,7 @@
         <a class="{{ $menu('admin.prestasi.*') }}" href="{{ route('admin.prestasi.index') }}">Prestasi</a>
         <a class="{{ $menu('admin.galeri.*') }}" href="{{ route('admin.galeri.index') }}">Galeri</a>
         <a class="{{ $menu('admin.spmb') }}" href="{{ route('admin.spmb') }}">Pengumuman &amp; SPMB</a>
-        <a class="{{ $menu('admin.dokumen') }}" href="{{ route('admin.dokumen') }}">Dokumen &amp; Tautan</a>
+        <a class="{{ $menu('admin.dokumen.*') }}" href="{{ route('admin.dokumen.index') }}">Dokumen &amp; Tautan</a>
       </div>
       <div class="side-group">
         <div class="side-label">Layanan</div>

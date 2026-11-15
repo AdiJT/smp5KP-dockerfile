@@ -42,7 +42,6 @@
             <a href="{{ route('dokumen') }}#dokumen">Dokumen &amp; Kurikulum</a>
             <a href="{{ route('dokumen') }}#tautan">Learning Room</a>
             <a href="{{ route('dokumen') }}#tautan">English Day</a>
-            <a href="{{ route('dokumen') }}#media">Video &amp; Media</a>
           </div>
         </details>
         <details class="nav-drop">
