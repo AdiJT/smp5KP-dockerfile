@@ -19,8 +19,8 @@ Laporan Kerja Praktek (Prodi Ilmu Komputer, Universitas Nusa Cendana). Sistem in
 
 ## Status saat ini
 - Selesai: install Laravel, Breeze, koneksi MySQL, git remote, frontend statis (16 halaman publik + 14 admin, `Route::view`, data contoh), database sesuai ERD (16 tabel + model), timezone `Asia/Makassar`, seeder admin dari `.env` (`ADMIN_PASSWORD`).
-- CMS selesai: Berita (admin CRUD + gambar di disk `public`, publik daftar/detail/beranda). Pola untuk fitur berikutnya: controller `Admin\XController` + Form Request + view `admin/x/{index,form}` + tes; hapus blok demo terkait di `app.js`.
-- Berikutnya (urutan disepakati): Guru & Staf, Profil, Prestasi, Pengumuman, SPMB, Galeri/Fasilitas, Dokumen, lalu 4 layanan. Halaman yang belum dikerjakan masih `Route::view` (data contoh).
+- CMS selesai: Berita, Guru & Staf, Galeri (+ Fasilitas sebagai kategori galeri) — admin CRUD + foto di disk `public` (trait `Concerns/MenyimpanFoto`), halaman publik dari database. NIP guru hanya tampil di admin. Pola untuk fitur berikutnya: controller `Admin\XController` + Form Request + view `admin/x/{index,form}` + tes; hapus blok demo terkait di `app.js`.
+- Berikutnya: Profil, Prestasi, Pengumuman, SPMB, Dokumen, lalu 4 layanan. Halaman yang belum dikerjakan masih `Route::view` (data contoh).
 - Setelah clone: jalankan `php artisan storage:link` agar gambar berita tampil.
 
 ## Arsitektur

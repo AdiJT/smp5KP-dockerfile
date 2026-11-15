@@ -881,17 +881,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // Public gallery filter.
-  document.querySelectorAll('[data-gal-filter]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      document.querySelectorAll('[data-gal-filter]').forEach(function (b) { b.classList.toggle('active', b === btn); });
-      var cat = btn.dataset.galFilter;
-      document.querySelectorAll('[data-gal]').forEach(function (fig) {
-        fig.style.display = cat === 'semua' || fig.dataset.gal === cat ? '' : 'none';
-      });
-    });
-  });
-
   // Public prestasi filter (year + level).
   var prYear = 'semua';
   var prLevel = 'semua';

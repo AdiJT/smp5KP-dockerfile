@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\MenyimpanFoto;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BeritaRequest;
 use App\Models\Berita;
@@ -11,6 +12,8 @@ use Illuminate\Support\Str;
 
 class BeritaController extends Controller
 {
+    use MenyimpanFoto;
+
     public function index(Request $request)
     {
         $berita = Berita::with('penulis')
@@ -29,7 +32,8 @@ class BeritaController extends Controller
 
     public function store(BeritaRequest $request)
     {
-        $data = $this->simpanGambar($request, $request->safe()->except('gambar'));
+        $data = $request->safe()->except('gambar');
+        $data['gambar'] = $this->simpanFoto($request, 'gambar', 'berita');
         $data['slug'] = $this->slugUnik($data['judul']);
         $data['user_id'] = $request->user()->id;
 
@@ -45,8 +49,12 @@ class BeritaController extends Controller
 
     public function update(BeritaRequest $request, Berita $berita)
     {
-        // slug tidak berubah agar tautan lama tetap jalan
-        $berita->update($this->simpanGambar($request, $request->safe()->except('gambar'), $berita));
+        $data = $request->safe()->except('gambar');
+        if ($baru = $this->simpanFoto($request, 'gambar', 'berita', $berita->gambar)) {
+            $data['gambar'] = $baru;
+        }
+
+        $berita->update($data); // slug tidak berubah agar tautan lama tetap jalan
 
         return redirect()->route('admin.berita.index')->with('sukses', 'Berita diperbarui.');
     }
@@ -59,19 +67,6 @@ class BeritaController extends Controller
         $berita->delete();
 
         return redirect()->route('admin.berita.index')->with('sukses', 'Berita dihapus.');
-    }
-
-    /** Simpan gambar di disk public dengan nama acak; hapus gambar lama saat diganti. */
-    private function simpanGambar(BeritaRequest $request, array $data, ?Berita $lama = null): array
-    {
-        if ($request->hasFile('gambar')) {
-            if ($lama?->gambar) {
-                Storage::disk('public')->delete($lama->gambar);
-            }
-            $data['gambar'] = $request->file('gambar')->store('berita', 'public');
-        }
-
-        return $data;
     }
 
     private function slugUnik(string $judul): string
