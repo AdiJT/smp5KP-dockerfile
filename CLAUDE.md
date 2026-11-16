@@ -13,7 +13,8 @@ Laporan Kerja Praktek (Prodi Ilmu Komputer, Universitas Nusa Cendana). Sistem in
 - Laravel (versi di `composer.json`) + MySQL, Blade (tanpa React/Vue).
 - Tampilan memakai CSS prototipe apa adanya: `public/assets/style.css` + `public/assets/app.js` (tanpa Vite/npm). Tailwind hanya tersisa di halaman profil bawaan Breeze. Layout: `layouts/publik` dan `layouts/admin`.
 - Sumber prototipe HTML: `D:\Claude\smp5 clonning\prototype\html` (iterasi 3). Diagram: `D:\Claude\smp5 clonning\diagram`.
-- Windows + Laragon. Folder proyek: `D:\laragon\www\web-smpn5`. Database: `smpn5_db` (user root, tanpa password).
+- Windows + Laragon. Folder proyek: `D:\laragon\www\web-smpn5`. Database: `smpn5_db` di MySQL 8.4 milik Laragon (data di `D:\laragon\data\mysql-8.4`, port 3306, user root, tanpa password). Struktur tabel dibuat dari `database/migrations` (`php artisan migrate`).
+- PERHATIAN: ada layanan Windows `mysql` milik XAMPP (MariaDB, `C:\xampp`) yang menyala otomatis dan memakai port 3306 yang sama. Kalau ia hidup, MySQL Laragon gagal start atau aplikasi diam-diam tersambung ke database XAMPP yang terpisah. Matikan/nonaktifkan layanan itu saat memakai Laragon.
 - Auth admin memakai Laravel Breeze (Blade), sudah terpasang. Registrasi publik HARUS dimatikan.
 - Timezone `Asia/Makassar`. Git sudah terhubung ke GitHub (repo private).
 
