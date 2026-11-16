@@ -2,6 +2,8 @@
 
 @section('title', 'Reservasi Sarana')
 
+@section('demo', '1')
+
 @section('content')
   <main>
     <section class="page-head">

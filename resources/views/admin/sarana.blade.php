@@ -4,6 +4,8 @@
 @section('judul', 'Sarana')
 @section('subjudul', 'Kelola daftar sarana yang dapat direservasi.')
 
+@section('demo', '1')
+
 @section('content')
         <div class="spread" style="margin-bottom:24px">
           <div>

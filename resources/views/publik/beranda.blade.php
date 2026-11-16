@@ -117,28 +117,10 @@
       </div>
     </section>
 
+    @if (filled($profil->sambutan) || filled($profil->nama_kepala_sekolah))
     <section class="section" id="agenda">
-      <div class="container split">
-        <div>
-          <div class="eyebrow">Kalender Sekolah</div>
-          <h2 class="mt-8">Kegiatan &amp; Pemakaian Sarana</h2>
-          <div class="mt-16">
-            <div class="agenda-item">
-              <div class="date-block"><strong>25</strong><span>Nov</span></div>
-              <div><h3>Upacara Peringatan Hari Guru</h3><div class="row mt-8"><span class="badge badge-success">Kegiatan</span><span class="tiny muted">Aula Serbaguna</span></div></div>
-            </div>
-            <div class="agenda-item">
-              <div class="date-block"><strong>20</strong><span>Nov</span></div>
-              <div><h3>Peminjaman Aula &mdash; Rapat Komite Sekolah</h3><div class="row mt-8"><span class="badge badge-info">Pemakaian Sarana</span><span class="tiny muted">Aula Serbaguna</span></div></div>
-            </div>
-            <div class="agenda-item">
-              <div class="date-block"><strong>15</strong><span>Des</span></div>
-              <div><h3>Class Meeting Semester Ganjil</h3><div class="row mt-8"><span class="badge badge-success">Kegiatan</span><span class="tiny muted">Lapangan sekolah</span></div></div>
-            </div>
-          </div>
-        </div>
-        @if (filled($profil->sambutan) || filled($profil->nama_kepala_sekolah))
-        <div class="card">
+      <div class="container">
+        <div class="card" style="max-width:720px">
           <div class="eyebrow">Sambutan Kepala Sekolah</div>
           <div class="row mt-16" style="align-items:flex-start">
             @if ($profil->foto_kepala_sekolah)
@@ -151,9 +133,9 @@
           </div>
           <a class="card-link" href="{{ route('profil') }}">Lihat profil sekolah</a>
         </div>
-        @endif
       </div>
     </section>
+    @endif
 
     <section class="section-tight">
       <div class="container">

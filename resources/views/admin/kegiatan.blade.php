@@ -4,6 +4,8 @@
 @section('judul', 'Kegiatan Sekolah')
 @section('subjudul', 'Pantau kuota dan konfirmasi peserta kegiatan.')
 
+@section('demo', '1')
+
 @section('content')
         <section class="card" style="padding:0">
           <div class="panel-head">

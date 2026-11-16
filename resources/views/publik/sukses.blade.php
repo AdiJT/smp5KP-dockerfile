@@ -2,6 +2,8 @@
 
 @section('title', 'Pengajuan Berhasil')
 
+@section('demo', '1')
+
 @section('content')
   <main>
     <section class="section">

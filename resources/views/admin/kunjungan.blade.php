@@ -4,6 +4,8 @@
 @section('judul', 'Kunjungan Tamu')
 @section('subjudul', 'Verifikasi pengajuan kunjungan dan tentukan jadwal konfirmasi.')
 
+@section('demo', '1')
+
 @section('content')
         <div class="tabs" role="tablist" aria-label="Filter status kunjungan">
           <button class="tab active" type="button" data-filter="semua">Semua <span class="tab-count">24</span></button>

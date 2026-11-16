@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\BeritaController as AdminBeritaController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DokumenController as AdminDokumenController;
 use App\Http\Controllers\Admin\GaleriController as AdminGaleriController;
 use App\Http\Controllers\Admin\GuruController as AdminGuruController;
@@ -18,8 +19,8 @@ use App\Http\Controllers\ProfilPublikController;
 use App\Http\Controllers\SpmbPublikController;
 use Illuminate\Support\Facades\Route;
 
-// shortcut: semua halaman masih tampilan statis dari prototipe (Route::view).
-// Ganti satu per satu dengan controller saat backend fitur itu dibuat.
+// shortcut: halaman layanan (Kunjungan, Lomba, Reservasi, Kegiatan, Cek Status) masih prototipe statis (Route::view)
+// dan ditandai @section('demo'). Ganti dengan controller saat backend layanan dibuat.
 
 // Halaman publik
 Route::get('/', BerandaController::class)->name('beranda');
@@ -41,7 +42,7 @@ Route::view('/cek-status', 'publik.cek-status')->name('cek-status');
 
 // Panel admin (wajib login)
 Route::middleware('auth')->prefix('admin')->group(function () {
-    Route::view('/', 'admin.dashboard')->name('dashboard');
+    Route::get('/', DashboardController::class)->name('dashboard');
 
     Route::name('admin.')->group(function () {
         Route::get('profil', [AdminProfilController::class, 'edit'])->name('profil');

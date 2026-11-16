@@ -21,6 +21,7 @@ Laporan Kerja Praktek (Prodi Ilmu Komputer, Universitas Nusa Cendana). Sistem in
 - Selesai: install Laravel, Breeze, koneksi MySQL, git remote, frontend statis (16 halaman publik + 14 admin, `Route::view`, data contoh), database sesuai ERD (16 tabel + model), timezone `Asia/Makassar`, seeder admin dari `.env` (`ADMIN_PASSWORD`).
 - CMS selesai (semua modul konten): Berita, Guru & Staf, Galeri (+ Fasilitas sebagai kategori), Profil Sekolah (satu baris; dipakai footer/beranda/profil lewat view composer di `AppServiceProvider`), Prestasi, Pengumuman (banner) + SPMB + jadwal (satu halaman admin `/admin/spmb`), Dokumen & Tautan. Admin CRUD + foto/berkas di disk `public` (trait `Concerns/MenyimpanFoto`), halaman publik dari database. NIP guru hanya tampil di admin. Tanggal berbahasa Indonesia (`Carbon::setLocale('id')` di `AppServiceProvider`).
 - Pola fitur: controller `Admin\XController` + Form Request + view `admin/x/{index,form}` + tes; hapus blok demo terkait di `app.js`.
+- Halaman layanan prototipe (Kunjungan, Lomba, Reservasi, Kegiatan, Cek Status, sukses) ditandai `@section('demo', '1')` sehingga layout menampilkan pita "Prototipe tampilan". Hapus tanda itu saat layanan dibuat sungguhan. Dashboard admin memakai data asli (`Admin\DashboardController`); beranda tidak lagi punya kalender fiktif.
 - Berikutnya: 4 layanan (Kunjungan -> Kegiatan -> Lomba -> Reservasi), lalu validasi/throttle/honeypot, uji black-box, deploy. Halaman layanan masih `Route::view` (data contoh).
 - Setelah clone: jalankan `php artisan storage:link` agar gambar berita tampil.
 

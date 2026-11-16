@@ -2,6 +2,8 @@
 
 @section('title', 'Pendaftaran Kegiatan Sekolah')
 
+@section('demo', '1')
+
 @section('content')
   <main>
     <section class="page-head">

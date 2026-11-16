@@ -61,6 +61,9 @@
         </div>
       </header>
       <main class="admin-content">
+        @hasSection('demo')
+          <div class="note-box note-warning" role="note" style="margin:0 0 20px"><strong>Prototipe tampilan.</strong> Fitur ini belum menyimpan data: tabel, angka, dan tombol di halaman ini hanya contoh.</div>
+        @endif
         @yield('content')
       </main>
     </div>

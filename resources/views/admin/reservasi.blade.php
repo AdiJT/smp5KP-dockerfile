@@ -4,6 +4,8 @@
 @section('judul', 'Reservasi Sarana')
 @section('subjudul', 'Periksa ketersediaan sebelum menyetujui.')
 
+@section('demo', '1')
+
 @section('content')
         <div class="note-box note-info" style="margin-bottom:24px">Tidak ada pengecekan otomatis. Admin wajib memeriksa bentrok jadwal secara manual sebelum menyetujui.</div>
 

@@ -82,6 +82,9 @@
     </div>
   </header>
 
+  @hasSection('demo')
+  <div class="container"><div class="note-box note-warning" role="note" style="margin:16px 0 0"><strong>Prototipe tampilan.</strong> Fitur ini belum menyimpan data: formulir, kode, dan daftar di halaman ini hanya contoh.</div></div>
+  @endif
   @yield('content')
 
   <footer class="site-footer">
