@@ -2,8 +2,6 @@
 
 @section('title', 'Pendaftaran Lomba')
 
-@section('demo', '1')
-
 @section('content')
   <main>
     <section class="page-head">

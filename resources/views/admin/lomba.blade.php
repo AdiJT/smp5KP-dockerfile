@@ -4,8 +4,6 @@
 @section('judul', 'Pendaftaran Lomba')
 @section('subjudul', 'Verifikasi berkas dan tentukan hasil seleksi.')
 
-@section('demo', '1')
-
 @section('content')
         <div class="spread" style="margin-bottom:24px">
           <div>

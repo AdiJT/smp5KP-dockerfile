@@ -4,8 +4,6 @@
 @section('judul', 'Akun Admin')
 @section('subjudul', 'Kelola akses operator dan panitia lomba.')
 
-@section('demo', '1')
-
 @section('content')
         <div class="spread" style="margin-bottom:24px">
           <div>
