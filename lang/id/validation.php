@@ -6,12 +6,15 @@ return [
     'accepted' => ':Attribute wajib dicentang.',
     'after' => ':Attribute harus setelah :date.',
     'after_or_equal' => ':Attribute tidak boleh sebelum :date.',
+    'alpha_dash' => ':Attribute hanya boleh berisi huruf, angka, tanda hubung, dan garis bawah.',
+    'array' => ':Attribute tidak valid.',
     'before' => ':Attribute harus sebelum :date.',
     'between' => [
         'numeric' => ':Attribute harus antara :min dan :max.',
         'string' => ':Attribute harus antara :min dan :max karakter.',
     ],
     'boolean' => ':Attribute tidak valid.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
     'date' => ':Attribute bukan tanggal yang valid.',
     'email' => ':Attribute harus alamat email yang valid.',
     'file' => ':Attribute harus berupa berkas.',
@@ -24,6 +27,7 @@ return [
     ],
     'mimes' => ':Attribute harus berkas bertipe: :values.',
     'min' => [
+        'array' => 'Pilih minimal :min :attribute.',
         'numeric' => ':Attribute minimal :min.',
         'string' => ':Attribute minimal :min karakter.',
     ],
@@ -63,5 +67,9 @@ return [
         'jabatan' => 'jabatan',
         'email' => 'email',
         'password' => 'password',
+        'username' => 'username',
+        'name' => 'nama',
+        'peran' => 'role',
+        'login' => 'username atau email',
     ],
 ];

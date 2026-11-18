@@ -21,8 +21,8 @@
         <form method="POST" action="{{ route('login') }}" class="mt-24">
           @csrf
           <div class="field">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="Masukkan email" autocomplete="username" required autofocus>
+            <label for="login">Username atau Email</label>
+            <input id="login" name="login" type="text" value="{{ old('login') }}" placeholder="Masukkan username atau email" autocomplete="username" required autofocus>
           </div>
           <div class="field">
             <label for="password">Password</label>
@@ -30,12 +30,12 @@
           </div>
           <label class="check" style="font-size:13px"><input type="checkbox" name="remember"> Ingat saya</label>
           @if ($errors->any())
-            <div class="note-box note-danger mt-16" role="alert">Email atau password salah.</div>
+            <div class="note-box note-danger mt-16" role="alert">{{ $errors->first() }}</div>
           @endif
           <button class="btn btn-primary btn-block mt-16" type="submit">Masuk</button>
         </form>
 
-        <p class="tiny muted mt-16">Lupa password? Hubungi admin sekolah untuk reset.</p>
+        <p class="tiny muted mt-16">Lupa password? Hubungi operator sekolah untuk reset. Akun hanya dibuat oleh operator.</p>
         <a class="btn btn-text mt-16" href="{{ route('beranda') }}">&larr; Kembali ke situs sekolah</a>
       </div>
     </div>

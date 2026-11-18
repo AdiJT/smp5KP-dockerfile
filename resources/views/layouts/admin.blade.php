@@ -37,10 +37,12 @@
         <a class="{{ $menu('admin.sarana.*') }}" href="{{ route('admin.sarana.index') }}">Sarana</a>
         <a class="{{ $menu('admin.kegiatan.*') }}" href="{{ route('admin.kegiatan.index') }}">Kegiatan</a>
       </div>
+      @if (auth()->user()->adalahOperator())
       <div class="side-group">
         <div class="side-label">Sistem</div>
-        <a class="{{ $menu('admin.akun') }}" href="{{ route('admin.akun') }}">Akun Admin</a>
+        <a class="{{ $menu('admin.akun.*') }}" href="{{ route('admin.akun.index') }}">Kelola Akun</a>
       </div>
+      @endif
       <form class="side-bottom" method="POST" action="{{ route('logout') }}">
         @csrf
         <button class="side-link" type="submit" style="width:100%;border:0;background:none;cursor:pointer;font:inherit;text-align:left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg> Keluar</button>
@@ -56,7 +58,7 @@
           <a class="btn btn-text small" href="{{ route('beranda') }}">Lihat situs</a>
           <div class="user-chip">
             <span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
-            <span class="user-meta"><strong>{{ auth()->user()->name }}</strong><span>Admin</span></span>
+            <span class="user-meta"><strong>{{ auth()->user()->name }}</strong><span>{{ auth()->user()->namaPeran() }}</span></span>
           </div>
         </div>
       </header>

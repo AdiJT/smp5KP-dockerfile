@@ -1,0 +1,157 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class AkunTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function akunBaru(array $ubah = []): array
+    {
+        return array_merge(['name' => 'Maria Humas', 'username' => 'humas', 'email' => 'humas@sekolah.test',
+            'password' => 'rahasia123', 'password_confirmation' => 'rahasia123', 'peran' => ['berita', 'galeri'], 'aktif' => '1'], $ubah);
+    }
+
+    public function test_login_dengan_username_atau_email(): void
+    {
+        $u = User::factory()->create(['username' => 'humas', 'email' => 'humas@sekolah.test']);
+
+        $this->post('/login', ['login' => 'humas', 'password' => 'password'])->assertRedirect('/admin');
+        $this->assertAuthenticatedAs($u);
+        $this->post('/logout');
+
+        $this->post('/login', ['login' => 'humas@sekolah.test', 'password' => 'password'])->assertRedirect('/admin');
+        $this->assertAuthenticatedAs($u);
+    }
+
+    public function test_login_gagal_pesan_bahasa_indonesia(): void
+    {
+        User::factory()->create(['username' => 'humas']);
+
+        $this->post('/login', ['login' => 'humas', 'password' => 'salah'])
+            ->assertSessionHasErrors(['login' => 'Username/email atau password salah.']);
+        $this->assertGuest();
+    }
+
+    public function test_akun_nonaktif_tidak_bisa_login(): void
+    {
+        User::factory()->nonaktif()->create(['username' => 'lama']);
+
+        $this->post('/login', ['login' => 'lama', 'password' => 'password'])->assertSessionHasErrors('login');
+        $this->assertGuest();
+    }
+
+    public function test_akun_yang_dinonaktifkan_saat_login_langsung_dikeluarkan(): void
+    {
+        $u = User::factory()->peran('galeri')->create();
+        $this->actingAs($u)->get('/admin')->assertOk();
+
+        $u->forceFill(['aktif' => false])->save();
+        $this->actingAs($u)->get('/admin')->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
+    public function test_operator_membuat_akun_dengan_beberapa_role(): void
+    {
+        $operator = User::factory()->create();
+
+        $this->actingAs($operator)->post('/admin/akun', $this->akunBaru())->assertRedirect('/admin/akun');
+
+        $baru = User::where('username', 'humas')->firstOrFail();
+        $this->assertSame(['berita', 'galeri'], $baru->peran);
+        $this->assertTrue($baru->aktif);
+        $this->assertTrue(Hash::check('rahasia123', $baru->password));
+        $this->assertSame('Pengelola Berita & Prestasi, Pengelola Galeri', $baru->namaPeran());
+    }
+
+    public function test_validasi_akun(): void
+    {
+        $operator = User::factory()->create(['username' => 'operator']);
+
+        $this->actingAs($operator)->post('/admin/akun', $this->akunBaru([
+            'username' => 'operator', 'password_confirmation' => 'beda', 'peran' => [], 'email' => 'bukan-email',
+        ]))->assertSessionHasErrors(['username', 'password', 'peran', 'email']);
+        $this->actingAs($operator)->post('/admin/akun', $this->akunBaru(['peran' => ['dewa']]))->assertSessionHasErrors('peran.0');
+        $this->actingAs($operator)->post('/admin/akun', $this->akunBaru(['username' => 'ada spasi']))->assertSessionHasErrors('username');
+        $this->assertSame(1, User::count());
+    }
+
+    public function test_operator_mereset_password_dan_password_kosong_tidak_mengubah(): void
+    {
+        $operator = User::factory()->create();
+        $u = User::factory()->peran('galeri')->create(['username' => 'galeri1']);
+        $data = ['name' => $u->name, 'username' => 'galeri1', 'email' => $u->email, 'peran' => ['galeri'], 'aktif' => '1'];
+
+        $this->actingAs($operator)->put("/admin/akun/{$u->id}", $data + ['password' => '', 'password_confirmation' => '']);
+        $this->assertTrue(Hash::check('password', $u->fresh()->password));
+
+        $this->actingAs($operator)->put("/admin/akun/{$u->id}", $data + ['password' => 'baru12345', 'password_confirmation' => 'baru12345']);
+        $this->assertTrue(Hash::check('baru12345', $u->fresh()->password));
+    }
+
+    public function test_bukan_operator_tidak_bisa_kelola_akun(): void
+    {
+        $u = User::factory()->peran('berita', 'galeri')->create();
+
+        $this->actingAs($u)->get('/admin/akun')->assertForbidden();
+        $this->actingAs($u)->post('/admin/akun', $this->akunBaru(['username' => 'penyusup', 'email' => 'p@x.test', 'peran' => ['operator']]))->assertForbidden();
+        $this->actingAs($u)->put("/admin/akun/{$u->id}", ['name' => 'x', 'username' => 'x', 'email' => 'x@x.test', 'peran' => ['operator'], 'aktif' => '1'])->assertForbidden();
+
+        $this->assertSame(['berita', 'galeri'], $u->fresh()->peran);
+        $this->assertDatabaseMissing('users', ['username' => 'penyusup']);
+    }
+
+    public function test_operator_tidak_bisa_mengunci_dirinya_sendiri(): void
+    {
+        $operator = User::factory()->create(['username' => 'operator']);
+        User::factory()->create(); // operator lain ada
+        $data = ['name' => $operator->name, 'username' => 'operator', 'email' => $operator->email];
+
+        $this->actingAs($operator)->put("/admin/akun/{$operator->id}", $data + ['peran' => ['berita'], 'aktif' => '1'])->assertSessionHasErrors('peran');
+        $this->actingAs($operator)->put("/admin/akun/{$operator->id}", $data + ['peran' => ['operator']])->assertSessionHasErrors('peran'); // nonaktif
+
+        $this->assertTrue($operator->fresh()->adalahOperator());
+        $this->assertTrue($operator->fresh()->aktif);
+    }
+
+    public function test_harus_selalu_ada_operator_aktif(): void
+    {
+        $operatorA = User::factory()->create();
+        $operatorB = User::factory()->create();
+        $data = fn (User $u) => ['name' => $u->name, 'username' => $u->username, 'email' => $u->email, 'aktif' => '1'];
+
+        // B boleh diturunkan selama A masih operator aktif.
+        $this->actingAs($operatorA)->put("/admin/akun/{$operatorB->id}", $data($operatorB) + ['peran' => ['galeri']])->assertSessionHasNoErrors();
+        $this->assertFalse($operatorB->fresh()->adalahOperator());
+    }
+
+    public function test_halaman_breeze_lama_sudah_tidak_ada(): void
+    {
+        $u = User::factory()->create();
+
+        foreach (['/register', '/forgot-password', '/reset-password/token', '/verify-email', '/confirm-password'] as $uri) {
+            $this->get($uri)->assertNotFound();
+        }
+        $this->actingAs($u)->get('/profile')->assertNotFound();
+        $this->actingAs($u)->delete('/profile', ['password' => 'password'])->assertNotFound();
+        $this->assertDatabaseHas('users', ['id' => $u->id]);
+    }
+
+    public function test_halaman_kelola_akun_tampil_dan_role_di_header(): void
+    {
+        $operator = User::factory()->create(['name' => 'Operator Sekolah']);
+        $u = User::factory()->peran('kunjungan')->create();
+
+        $this->actingAs($operator)->get('/admin/akun')->assertOk()->assertSee($u->username)->assertSee('Pengelola Kunjungan');
+        $this->actingAs($operator)->get('/admin/akun/create')->assertOk();
+        $this->actingAs($operator)->get("/admin/akun/{$u->id}/edit")->assertOk();
+        $this->actingAs($operator)->get('/admin')->assertSee('Kelola Akun');
+
+        $this->actingAs($u)->get('/admin')->assertSee('Pengelola Kunjungan')->assertDontSee('Kelola Akun');
+    }
+}

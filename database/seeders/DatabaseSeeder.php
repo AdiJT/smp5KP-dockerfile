@@ -18,7 +18,10 @@ class DatabaseSeeder extends Seeder
             $this->command->warn('ADMIN_PASSWORD kosong di .env, akun admin tidak dibuat.');
         } else {
             // firstOrCreate: kalau admin sudah ada, password-nya TIDAK ditimpa saat seeding ulang.
-            User::firstOrCreate(['email' => $email], ['name' => 'Admin SMPN 5', 'password' => $password]);
+            $operator = User::firstOrCreate(['email' => $email], ['name' => 'Operator Sekolah', 'username' => 'operator', 'password' => $password]);
+            if ($operator->wasRecentlyCreated) {
+                $operator->forceFill(['peran' => ['operator'], 'aktif' => true])->save();
+            }
         }
 
         // Satu baris profil, diedit lewat CMS. Alamat dan email dari website sekolah saat ini.

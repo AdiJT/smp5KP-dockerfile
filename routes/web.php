@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AkunController as AdminAkunController;
 use App\Http\Controllers\Admin\BeritaController as AdminBeritaController;
 use App\Http\Controllers\Admin\DokumenController as AdminDokumenController;
 use App\Http\Controllers\Admin\GaleriController as AdminGaleriController;
@@ -21,14 +22,13 @@ use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\KunjunganController;
 use App\Http\Controllers\LombaController;
 use App\Http\Controllers\PengajuanController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PrestasiPublikController;
 use App\Http\Controllers\ProfilPublikController;
 use App\Http\Controllers\ReservasiController;
 use App\Http\Controllers\SpmbPublikController;
 use Illuminate\Support\Facades\Route;
 
-// shortcut: halaman admin Akun dan angka Dashboard masih tampilan statis prototipe (Route::view).
+// shortcut: angka di Dashboard admin masih tampilan statis prototipe (Route::view).
 
 // Halaman publik
 Route::get('/', BerandaController::class)->name('beranda');
@@ -56,7 +56,7 @@ Route::get('/cek-status', [PengajuanController::class, 'cekStatus'])->name('cek-
 Route::post('/cek-status', [PengajuanController::class, 'hasil'])->middleware('throttle:10,1,cek-status')->name('cek-status.hasil');
 
 // Panel admin (wajib login)
-Route::middleware('auth')->prefix('admin')->group(function () {
+Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
     Route::view('/', 'admin.dashboard')->name('dashboard');
 
     Route::name('admin.')->group(function () {
@@ -85,17 +85,10 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         Route::resource('reservasi', AdminReservasiController::class)->only(['index', 'show', 'update'])->parameters(['reservasi' => 'reservasi']);
         Route::resource('galeri', AdminGaleriController::class)->except('show')->parameters(['galeri' => 'galeri']);
 
-        foreach ([
-            'akun'] as $halaman) {
-            Route::view($halaman, "admin.$halaman")->name($halaman);
-        }
+        // Kelola Akun: khusus operator.
+        Route::resource('akun', AdminAkunController::class)->except(['show', 'destroy'])->parameters(['akun' => 'akun'])->middleware('peran:operator');
     });
 });
 
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
 
 require __DIR__.'/auth.php';

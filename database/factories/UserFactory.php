@@ -26,11 +26,25 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            'username' => str_replace('.', '_', fake()->unique()->userName()), // aturan username tidak membolehkan titik
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'peran' => ['operator'],
+            'aktif' => true,
         ];
+    }
+
+    /** Akun dengan role tertentu (bukan operator). */
+    public function peran(string ...$peran): static
+    {
+        return $this->state(fn () => ['peran' => $peran]);
+    }
+
+    public function nonaktif(): static
+    {
+        return $this->state(fn () => ['aktif' => false]);
     }
 
     /**

@@ -15,7 +15,7 @@ Laporan Kerja Praktek (Prodi Ilmu Komputer, Universitas Nusa Cendana). Sistem in
 - Sumber prototipe HTML: `D:\Claude\smp5 clonning\prototype\html` (iterasi 3). Diagram: `D:\Claude\smp5 clonning\diagram`.
 - Windows + Laragon. Folder proyek: `D:\laragon\www\web-smpn5`. Database: `smpn5_db` di MySQL 8.4 milik Laragon (data di `D:\laragon\data\mysql-8.4`, port 3306, user root, tanpa password). Struktur tabel dibuat dari `database/migrations` (`php artisan migrate`).
 - PERHATIAN: ada layanan Windows `mysql` milik XAMPP (MariaDB, `C:\xampp`) yang menyala otomatis dan memakai port 3306 yang sama. Kalau ia hidup, MySQL Laragon gagal start atau aplikasi diam-diam tersambung ke database XAMPP yang terpisah. Matikan/nonaktifkan layanan itu saat memakai Laragon.
-- Auth admin memakai Laravel Breeze (Blade), sudah terpasang. Registrasi publik HARUS dimatikan.
+- Auth: hanya login/logout bawaan Breeze (halaman profil, lupa password, verifikasi email sudah dihapus). Login dengan username ATAU email (satu kolom `login`). Registrasi publik mati; akun dibuat dan password di-reset HANYA oleh operator di Kelola Akun (`/admin/akun`). Akun tidak dihapus, cukup dinonaktifkan (`aktif`); middleware `aktif` mengeluarkan akun nonaktif.
 - Timezone `Asia/Makassar`. Git sudah terhubung ke GitHub (repo private).
 
 ## Status saat ini
@@ -27,7 +27,10 @@ Laporan Kerja Praktek (Prodi Ilmu Komputer, Universitas Nusa Cendana). Sistem in
 - Setelah clone: jalankan `php artisan storage:link` agar gambar berita tampil.
 
 ## Arsitektur
-Dua antarmuka: halaman publik dan panel admin (`/admin`, dilindungi middleware `auth`). Hanya admin/operator yang punya akun (satu peran dulu). Pengunjung TIDAK login.
+Dua antarmuka: halaman publik dan panel admin (`/admin`, middleware `auth` + `aktif`). Pengunjung TIDAK login.
+
+### Role akun (`users.peran`, JSON, boleh lebih dari satu)
+Daftar di `User::PERAN`: operator (akses penuh + Kelola Akun + Log), berita (Berita & Prestasi), galeri, spmb (SPMB + banner Pengumuman), akademik (Dokumen & Tautan), kunjungan, kegiatan, lomba, reservasi (Reservasi + Sarana). Profil Sekolah dan Guru & Staf hanya operator. Pembatasan di server lewat middleware `peran:nama` (`CekPeran`); operator selalu lolos. Pengaman: operator tidak bisa menghapus role Operator/menonaktifkan dirinya, dan harus selalu ada minimal satu operator aktif.
 
 ### Modul CMS (admin)
 Profil sekolah (sejarah, visi misi, struktur organisasi, kepala sekolah), guru & staf, fasilitas & galeri, berita, prestasi, pengumuman (termasuk info SPMB + tautan portal resmi Dinas).
