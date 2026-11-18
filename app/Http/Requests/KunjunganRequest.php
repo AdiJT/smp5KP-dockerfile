@@ -24,6 +24,8 @@ class KunjunganRequest extends FormRequest
             'no_hp' => ['required', 'regex:/^(\+62|62|0)8[0-9]{7,13}$/'],
             'tanggal' => ['required', 'date', 'after:today', 'before:+1 year'],
             'keperluan' => ['required', 'string', 'max:300'],
+            // Opsional. mimes memeriksa ISI berkas (bukan hanya ekstensi); maks 5 MB.
+            'surat' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'setuju' => ['accepted'],
             'setuju_data' => ['accepted'],
             'website' => ['prohibited'], // honeypot: kolom tersembunyi, hanya bot yang mengisinya
@@ -38,6 +40,8 @@ class KunjunganRequest extends FormRequest
             'setuju.accepted' => 'Centang pernyataan bahwa data yang diisi benar.',
             'setuju_data.accepted' => 'Persetujuan penggunaan data pribadi wajib dicentang.',
             'website.prohibited' => 'Pengajuan tidak dapat diproses.',
+            'surat.mimes' => 'Surat harus berupa PDF, JPG, atau PNG.',
+            'surat.max' => 'Berkas surat maksimal 5 MB.',
         ];
     }
 

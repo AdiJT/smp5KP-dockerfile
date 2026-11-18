@@ -31,6 +31,12 @@ trait PunyaKodeUnik
         return $kode;
     }
 
+    /** Pesan pengingat khusus layanan, tampil di halaman sukses dan Cek Status. */
+    public function pengingat(): ?string
+    {
+        return null;
+    }
+
     /** Catatan admin yang boleh dibaca pengaju di halaman Cek Status. */
     public function catatan(): ?string
     {

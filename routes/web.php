@@ -71,6 +71,7 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         Route::resource('guru', AdminGuruController::class)->except('show')->parameters(['guru' => 'guru']);
         Route::resource('prestasi', AdminPrestasiController::class)->except('show')->parameters(['prestasi' => 'prestasi']);
         Route::resource('dokumen', AdminDokumenController::class)->except('show')->parameters(['dokumen' => 'dokumen']);
+        Route::get('kunjungan/{kunjungan}/surat', [AdminKunjunganController::class, 'unduhSurat'])->name('kunjungan.surat');
         Route::resource('kunjungan', AdminKunjunganController::class)->only(['index', 'show', 'update'])->parameters(['kunjungan' => 'kunjungan']);
         Route::resource('kegiatan', AdminKegiatanController::class)->except('show')->parameters(['kegiatan' => 'kegiatan']);
         Route::get('kegiatan/{kegiatan}/peserta', [AdminKegiatanController::class, 'peserta'])->name('kegiatan.peserta');

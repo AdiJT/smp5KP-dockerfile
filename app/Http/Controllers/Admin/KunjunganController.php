@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\VerifikasiKunjunganRequest;
 use App\Models\Kunjungan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class KunjunganController extends Controller
 {
@@ -37,5 +38,13 @@ class KunjunganController extends Controller
         ])->save();
 
         return redirect()->route('admin.kunjungan.show', $kunjungan)->with('sukses', 'Verifikasi disimpan.');
+    }
+
+    /** Admin mengunduh surat lewat controller (wajib login); berkas tidak punya URL publik. */
+    public function unduhSurat(Kunjungan $kunjungan)
+    {
+        abort_unless($kunjungan->file_surat && Storage::disk('local')->exists($kunjungan->file_surat), 404);
+
+        return Storage::disk('local')->download($kunjungan->file_surat, $kunjungan->kode_unik.' - '.$kunjungan->nama_file_surat);
     }
 }

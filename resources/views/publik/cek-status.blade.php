@@ -74,6 +74,9 @@
                   <button class="btn btn-primary" type="submit">Kirim Perbaikan</button>
                 </form>
               @endif
+              @if ($pengajuan->pengingat())
+                <div class="note-box note-warning">{{ $pengajuan->pengingat() }}</div>
+              @endif
               <div class="note-box note-info">Tidak ada notifikasi otomatis. Simpan kode Anda dan cek halaman ini secara berkala.</div>
             </div>
           @endif

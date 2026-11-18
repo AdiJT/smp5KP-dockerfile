@@ -21,6 +21,13 @@
               <div><dt>Tanggal diajukan</dt><dd>{{ $kunjungan->tanggal->translatedFormat('j F Y') }}</dd></div>
               <div><dt>Keperluan</dt><dd>{{ $kunjungan->keperluan }}</dd></div>
               <div><dt>Dikirim</dt><dd>{{ $kunjungan->created_at->translatedFormat('j F Y, H.i') }} WITA</dd></div>
+              <div><dt>Surat resmi</dt><dd>
+                @if ($kunjungan->file_surat)
+                  <a href="{{ route('admin.kunjungan.surat', $kunjungan) }}">Unduh ({{ $kunjungan->nama_file_surat }})</a>
+                @else
+                  <span class="muted">Tidak diunggah. Minta surat asli saat pengunjung datang.</span>
+                @endif
+              </dd></div>
               @if ($kunjungan->verifikator)
                 <div><dt>Diverifikasi oleh</dt><dd>{{ $kunjungan->verifikator->name }}, {{ $kunjungan->updated_at->translatedFormat('j F Y, H.i') }}</dd></div>
               @endif

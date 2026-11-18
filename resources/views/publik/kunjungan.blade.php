@@ -14,7 +14,7 @@
 
     <section class="section">
       <div class="container split-form">
-        <form class="card" method="POST" action="{{ route('kunjungan.store') }}">
+        <form class="card" method="POST" action="{{ route('kunjungan.store') }}" enctype="multipart/form-data">
           @csrf
           @include('partials.honeypot')
           <h2 style="font-size:20px">Data Pengunjung</h2>
@@ -63,6 +63,13 @@
               <div class="spread"><div class="hint">Maksimal 300 karakter.</div><div class="hint" id="hitungKeperluan">0/300</div></div>
               <div class="error-text">{{ $errors->first('keperluan') }}</div>
             </div>
+            <div class="field {{ $errors->has('surat') ? 'invalid' : '' }}">
+              <label for="surat">Foto / Scan Surat Resmi <span class="tiny muted">(opsional)</span></label>
+              <input id="surat" name="surat" type="file" accept=".pdf,.jpg,.jpeg,.png">
+              <div class="hint">PDF, JPG, atau PNG, maksimal 5 MB. Hanya dilihat admin, membantu mempercepat verifikasi.</div>
+              <div class="error-text">{{ $errors->first('surat') }}</div>
+            </div>
+            <div class="note-box note-warning" style="margin:0 0 16px">{{ \App\Models\Kunjungan::PENGINGAT_SURAT }}</div>
             <div class="field {{ $errors->has('setuju') ? 'invalid' : '' }}">
               <div class="check">
                 <input id="setuju" name="setuju" type="checkbox" value="1" @checked(old('setuju')) required>

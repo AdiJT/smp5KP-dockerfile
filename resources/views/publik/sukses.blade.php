@@ -31,6 +31,9 @@
               </div>
               <button class="btn btn-outline" type="button" data-copy="kodeSukses">Salin kode</button>
             </div>
+            @if ($pengajuan->pengingat())
+              <div class="note-box note-warning">{{ $pengajuan->pengingat() }}</div>
+            @endif
             <div class="warning-strip">Simpan kode ini sekarang. Kode diperlukan untuk mengecek status dan tidak ditampilkan lagi setelah halaman ditutup. Tidak ada notifikasi email atau WhatsApp.</div>
 
             <dl class="summary mt-24">

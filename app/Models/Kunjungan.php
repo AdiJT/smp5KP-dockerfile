@@ -13,6 +13,11 @@ class Kunjungan extends Model
 
     public const NAMA_LAYANAN = 'Kunjungan Tamu';
 
+    /** Folder di disk 'local' (storage/app/private): tidak bisa dibuka lewat URL publik. */
+    public const FOLDER_SURAT = 'surat-kunjungan';
+
+    public const PENGINGAT_SURAT = 'Bawa surat resmi (asli) dari instansi Anda saat datang berkunjung ke sekolah.';
+
     public const JENIS = [
         'dinas' => 'Kunjungan dinas / instansi',
         'studi' => 'Studi banding / penelitian',
@@ -23,7 +28,7 @@ class Kunjungan extends Model
 
     protected $table = 'kunjungan';
 
-    // Hanya kolom isian pengunjung. status, kode_unik, catatan, diverifikasi_oleh diisi lewat kode.
+    // Hanya kolom isian pengunjung. status, kode_unik, file surat, catatan, diverifikasi_oleh diisi lewat kode.
     protected $fillable = ['nama', 'instansi', 'no_hp', 'jenis_kunjungan', 'tanggal', 'keperluan', 'setuju_data'];
 
     protected $casts = ['tanggal' => 'date', 'jadwal_konfirmasi' => 'datetime', 'setuju_data' => 'boolean'];
@@ -36,6 +41,11 @@ class Kunjungan extends Model
     public function namaJenis(): string
     {
         return self::JENIS[$this->jenis_kunjungan] ?? $this->jenis_kunjungan;
+    }
+
+    public function pengingat(): ?string
+    {
+        return self::PENGINGAT_SURAT;
     }
 
     /** Data yang aman ditampilkan di halaman sukses dan Cek Status (tanpa nomor HP). */
