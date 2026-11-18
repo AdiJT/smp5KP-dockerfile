@@ -261,53 +261,6 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('btnTerapkanReservasi').addEventListener('click', applyReservasi);
   }
 
-  // Admin: Lomba.
-  var lombaRow = null;
-  document.querySelectorAll('[data-lomba]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      lombaRow = document.getElementById(btn.dataset.row);
-      document.getElementById('lKode').textContent = btn.dataset.kode;
-      document.getElementById('lNama').textContent = btn.dataset.nama;
-      document.getElementById('lLomba').textContent = btn.dataset.lombaNama;
-      document.getElementById('lAsal').textContent = btn.dataset.asal;
-      document.getElementById('lKarya').textContent = btn.dataset.karya;
-      document.getElementById('lStatusSelect').value = btn.dataset.status;
-      document.getElementById('lCatatan').value = '';
-      document.getElementById('lCatatan').closest('.field').classList.remove('invalid');
-      document.getElementById('lJuara').value = '';
-      var badge = document.getElementById('lStatus');
-      badge.className = 'badge ' + statusBadge(btn.dataset.status);
-      badge.textContent = btn.dataset.status;
-      document.getElementById('lHint').textContent = 'Pilih status lalu simpan.';
-      openDrawer('drawerLomba');
-    });
-  });
-  var lStatusSelect = document.getElementById('lStatusSelect');
-  if (lStatusSelect) {
-    lStatusSelect.addEventListener('change', function () {
-      var badge = document.getElementById('lStatus');
-      badge.className = 'badge ' + statusBadge(lStatusSelect.value);
-      badge.textContent = lStatusSelect.value;
-      document.getElementById('lHint').textContent = (lStatusSelect.value === 'Revisi' || lStatusSelect.value === 'Ditolak') ? 'Catatan wajib diisi untuk status ini.' : 'Pilih status lalu simpan.';
-    });
-  }
-  var btnSimpanLomba = document.getElementById('btnSimpanLomba');
-  if (btnSimpanLomba) {
-    btnSimpanLomba.addEventListener('click', function () {
-      var status = lStatusSelect.value;
-      var catatan = document.getElementById('lCatatan');
-      var needNote = status === 'Revisi' || status === 'Ditolak';
-      if (needNote && !catatan.value.trim()) {
-        catatan.closest('.field').classList.add('invalid');
-        catatan.focus();
-        return;
-      }
-      setStatusBadge(lombaRow, status);
-      closeDrawers();
-      toast('Status lomba disimpan: ' + status + ' (demo).');
-    });
-  }
-
   // Admin: Reservasi.
   var resRow = null;
   var resPending = true;
@@ -512,37 +465,6 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   });
-
-  // Admin: create master lomba (in-memory).
-  var btnSimpanLombaBaru = document.getElementById('btnSimpanLombaBaru');
-  if (btnSimpanLombaBaru) {
-    btnSimpanLombaBaru.addEventListener('click', function () {
-      var nama = document.getElementById('lombaNamaBaru').value.trim();
-      var kuota = parseInt(document.getElementById('lombaKuotaBaru').value, 10);
-      var valid = true;
-      [['lombaNamaBaru', nama !== ''], ['lombaKuotaBaru', kuota > 0]].forEach(function (pair) {
-        var field = document.getElementById(pair[0]).closest('.field');
-        field.classList.toggle('invalid', !pair[1]);
-        if (!pair[1]) valid = false;
-      });
-      if (!valid) return;
-      var table = document.querySelector('#tabelLombaAktif tbody');
-      var row = document.createElement('tr');
-      row.innerHTML = '<td data-label="Nama Lomba"></td><td data-label="Kategori"></td><td data-label="Pendaftaran"></td><td data-label="Kuota"></td><td data-label="Status"><span class="badge badge-success">Dibuka</span></td><td data-label="Aksi"><div class="table-actions"><button class="btn btn-text btn-sm" type="button">Edit</button></div></td>';
-      row.cells[0].textContent = nama;
-      row.cells[1].textContent = document.getElementById('lombaKategoriBaru').value;
-      row.cells[2].textContent = formatTanggal(document.getElementById('lombaMulai').value) + ' – ' + formatTanggal(document.getElementById('lombaTutup').value);
-      row.cells[3].textContent = kuota + ' peserta';
-      row.querySelector('button').addEventListener('click', function () { toast('Edit lomba belum tersedia di prototipe ini.'); });
-      table.appendChild(row);
-      ['lombaNamaBaru', 'lombaKuotaBaru'].forEach(function (id) {
-        document.getElementById(id).value = '';
-        document.getElementById(id).closest('.field').classList.remove('invalid');
-      });
-      closeDrawers();
-      toast('Lomba dibuat (demo).');
-    });
-  }
 
   // Admin: delete account (in-memory).
   document.querySelectorAll('[data-hapus-akun]').forEach(function (btn) {

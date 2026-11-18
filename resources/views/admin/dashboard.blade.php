@@ -16,7 +16,7 @@
             <div class="icon-tile amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></div>
             <div class="stat-num">8</div>
             <div class="stat-label">Pendaftaran Lomba</div>
-            <a class="stat-link" href="{{ route('admin.lomba') }}">Lihat &rarr;</a>
+            <a class="stat-link" href="{{ route('admin.lomba.index') }}">Lihat &rarr;</a>
           </article>
           <article class="card stat-card">
             <div class="icon-tile blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4"/></svg></div>
@@ -58,7 +58,7 @@
                     <td data-label="Layanan">Lomba</td>
                     <td data-label="Tanggal">6 Nov 2026</td>
                     <td data-label="Status"><span class="badge badge-warning">Menunggu</span></td>
-                    <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.lomba') }}">Verifikasi</a></div></td>
+                    <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.lomba.index') }}">Verifikasi</a></div></td>
                   </tr>
                   <tr>
                     <td data-label="Kode"><span class="table-code">RSV-261102-9BHT</span></td>
@@ -110,7 +110,7 @@
               <div class="quick-grid mt-16">
                 <a class="btn btn-outline btn-block" href="{{ route('admin.berita.create') }}">Tulis Berita</a>
                 <a class="btn btn-outline btn-block" href="{{ route('admin.kunjungan.index') }}">Verifikasi Kunjungan</a>
-                <a class="btn btn-outline btn-block" href="{{ route('admin.lomba') }}">Buat Lomba</a>
+                <a class="btn btn-outline btn-block" href="{{ route('admin.lomba.index') }}">Buat Lomba</a>
               </div>
             </section>
           </aside>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\GaleriController as AdminGaleriController;
 use App\Http\Controllers\Admin\GuruController as AdminGuruController;
 use App\Http\Controllers\Admin\KegiatanController as AdminKegiatanController;
 use App\Http\Controllers\Admin\KunjunganController as AdminKunjunganController;
+use App\Http\Controllers\Admin\LombaController as AdminLombaController;
 use App\Http\Controllers\Admin\PrestasiController as AdminPrestasiController;
 use App\Http\Controllers\Admin\ProfilController as AdminProfilController;
 use App\Http\Controllers\Admin\SpmbController as AdminSpmbController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\GaleriPublikController;
 use App\Http\Controllers\GuruPublikController;
 use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\KunjunganController;
+use App\Http\Controllers\LombaController;
 use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PrestasiPublikController;
@@ -23,7 +25,7 @@ use App\Http\Controllers\ProfilPublikController;
 use App\Http\Controllers\SpmbPublikController;
 use Illuminate\Support\Facades\Route;
 
-// shortcut: layanan yang belum dibangun (Lomba, Reservasi) masih tampilan statis prototipe (Route::view).
+// shortcut: layanan yang belum dibangun (Reservasi) masih tampilan statis prototipe (Route::view).
 
 // Halaman publik
 Route::get('/', BerandaController::class)->name('beranda');
@@ -37,7 +39,9 @@ Route::get('/spmb', SpmbPublikController::class)->name('spmb');
 Route::get('/dokumen', DokumenPublikController::class)->name('dokumen');
 Route::get('/kunjungan', [KunjunganController::class, 'create'])->name('kunjungan.create');
 Route::post('/kunjungan', [KunjunganController::class, 'store'])->middleware('throttle:5,1')->name('kunjungan.store');
-Route::view('/lomba', 'publik.lomba')->name('lomba.index');
+Route::get('/lomba', [LombaController::class, 'index'])->name('lomba.index');
+Route::post('/lomba', [LombaController::class, 'store'])->middleware('throttle:5,1')->name('lomba.store');
+Route::post('/lomba/revisi', [LombaController::class, 'revisi'])->middleware('throttle:5,1')->name('lomba.revisi');
 Route::view('/reservasi', 'publik.reservasi')->name('reservasi.index');
 Route::get('/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan.index');
 Route::post('/kegiatan', [KegiatanController::class, 'store'])->middleware('throttle:5,1')->name('kegiatan.store');
@@ -66,10 +70,15 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         Route::resource('kegiatan', AdminKegiatanController::class)->except('show')->parameters(['kegiatan' => 'kegiatan']);
         Route::get('kegiatan/{kegiatan}/peserta', [AdminKegiatanController::class, 'peserta'])->name('kegiatan.peserta');
         Route::put('pendaftaran-kegiatan/{pendaftaran}', [AdminKegiatanController::class, 'verifikasi'])->name('pendaftaran-kegiatan.verifikasi');
+        Route::resource('lomba', AdminLombaController::class)->except('show')->parameters(['lomba' => 'lomba']);
+        Route::get('lomba/{lomba}/pendaftar', [AdminLombaController::class, 'pendaftar'])->name('lomba.pendaftar');
+        Route::get('pendaftaran-lomba/{pendaftaran}', [AdminLombaController::class, 'show'])->name('pendaftaran-lomba.show');
+        Route::put('pendaftaran-lomba/{pendaftaran}', [AdminLombaController::class, 'verifikasi'])->name('pendaftaran-lomba.verifikasi');
+        Route::get('pendaftaran-lomba/{pendaftaran}/unduh', [AdminLombaController::class, 'unduh'])->name('pendaftaran-lomba.unduh');
         Route::resource('galeri', AdminGaleriController::class)->except('show')->parameters(['galeri' => 'galeri']);
 
         foreach ([
-            'lomba', 'reservasi', 'sarana', 'akun'] as $halaman) {
+            'reservasi', 'sarana', 'akun'] as $halaman) {
             Route::view($halaman, "admin.$halaman")->name($halaman);
         }
     });

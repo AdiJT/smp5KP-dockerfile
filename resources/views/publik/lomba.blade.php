@@ -14,85 +14,92 @@
 
     <section class="section">
       <div class="container split-form">
-        <form class="card" id="formLomba" novalidate data-validate data-success="{{ route('pengajuan.sukses') }}" data-jenis="Pendaftaran Lomba" data-kode="LMB-261104-8QK2">
+        <form class="card" method="POST" action="{{ route('lomba.store') }}" enctype="multipart/form-data">
+          @csrf
+          @include('partials.honeypot')
           <h2 style="font-size:20px">Data Peserta</h2>
           <p class="small muted mt-8">Field bertanda <span class="req">*</span> wajib diisi.</p>
 
+          @if ($errors->any())
+            <div class="note-box note-danger" role="alert">Periksa kembali isian yang bertanda merah. Berkas perlu dipilih ulang.</div>
+          @endif
+
           <div class="mt-24">
-            <div class="field">
-              <label for="lomba">Pilih Lomba <span class="req">*</span></label>
-              <select id="lomba" name="lomba" required>
-                <option value="">Pilih lomba</option>
-                <option>Lomba Cerdas Cermat</option>
-                <option>Lomba Poster Digital</option>
-                <option>Lomba Puisi</option>
+            <div class="field {{ $errors->has('lomba_id') ? 'invalid' : '' }}">
+              <label for="lomba_id">Pilih Lomba <span class="req">*</span></label>
+              <select id="lomba_id" name="lomba_id" required @disabled($lomba->isEmpty())>
+                <option value="">{{ $lomba->isEmpty() ? 'Belum ada lomba yang dibuka' : 'Pilih lomba' }}</option>
+                @foreach ($lomba as $l)
+                  <option value="{{ $l->id }}" @selected((string) old('lomba_id') === (string) $l->id) @disabled($l->penuh())>
+                    {{ $l->nama_lomba }} ({{ $l->namaKategori() }}, tutup {{ $l->deadline->translatedFormat('j M Y') }}){{ $l->penuh() ? ' - kuota penuh' : '' }}
+                  </option>
+                @endforeach
               </select>
-              <div class="error-text">Pilih lomba yang ingin diikuti.</div>
+              <div class="error-text">{{ $errors->first('lomba_id') }}</div>
             </div>
-            <div class="field">
-              <label for="nama">Nama Peserta <span class="req">*</span></label>
-              <input id="nama" name="nama" type="text" placeholder="Contoh: Maria Goreti" required autocomplete="name">
-              <div class="error-text">Nama peserta wajib diisi.</div>
+            <div class="field {{ $errors->has('nama') ? 'invalid' : '' }}">
+              <label for="nama">Nama Peserta / Tim <span class="req">*</span></label>
+              <input id="nama" name="nama" type="text" maxlength="150" value="{{ old('nama') }}" placeholder="Contoh: Maria Goreti" required autocomplete="name">
+              <div class="error-text">{{ $errors->first('nama') }}</div>
             </div>
-            <div class="field">
-              <label for="asal">Asal Sekolah <span class="req">*</span></label>
-              <input id="asal" name="asal" type="text" placeholder="Contoh: SMP Negeri 5 Kota Kupang" required>
-              <div class="error-text">Asal sekolah wajib diisi.</div>
+            <div class="field {{ $errors->has('asal_instansi') ? 'invalid' : '' }}">
+              <label for="asal_instansi">Asal Sekolah <span class="req">*</span></label>
+              <input id="asal_instansi" name="asal_instansi" type="text" maxlength="150" value="{{ old('asal_instansi') }}" placeholder="Contoh: SMP Negeri 5 Kota Kupang" required>
+              <div class="error-text">{{ $errors->first('asal_instansi') }}</div>
             </div>
-            <div class="grid-2-sm">
-              <div class="field">
-                <label for="nis">NIS <span class="tiny muted">(opsional)</span></label>
-                <input id="nis" name="nis" type="text" placeholder="Diisi jika dari SMPN 5">
-              </div>
-              <div class="field">
-                <label for="kelas">Kelas <span class="tiny muted">(opsional)</span></label>
-                <input id="kelas" name="kelas" type="text" placeholder="Contoh: IX A">
-              </div>
+            <div class="field {{ $errors->has('no_hp') ? 'invalid' : '' }}">
+              <label for="no_hp">Nomor WhatsApp <span class="req">*</span></label>
+              <input id="no_hp" name="no_hp" type="tel" inputmode="tel" maxlength="20" value="{{ old('no_hp') }}" placeholder="08xx xxxx xxxx" required autocomplete="tel">
+              <div class="hint">Hanya dilihat panitia. 4 digit terakhirnya dipakai untuk unggah ulang bila diminta revisi.</div>
+              <div class="error-text">{{ $errors->first('no_hp') }}</div>
             </div>
-            <div class="field">
-              <label for="wa">Nomor WhatsApp <span class="req">*</span></label>
-              <input id="wa" name="wa" type="tel" inputmode="tel" placeholder="08xx xxxx xxxx" required autocomplete="tel">
-              <div class="error-text">Nomor WhatsApp wajib diisi.</div>
+            <div class="field {{ $errors->has('judul_karya') ? 'invalid' : '' }}">
+              <label for="judul_karya">Judul Karya <span class="req">*</span></label>
+              <input id="judul_karya" name="judul_karya" type="text" maxlength="200" value="{{ old('judul_karya') }}" placeholder="Contoh: Literasi di Sekolah Kami" required>
+              <div class="error-text">{{ $errors->first('judul_karya') }}</div>
             </div>
-            <div class="field">
-              <label for="email">Email <span class="tiny muted">(opsional)</span></label>
-              <input id="email" name="email" type="email" placeholder="nama@sekolah.sch.id" autocomplete="email">
-            </div>
-            <div class="field">
-              <label for="karya">Judul Karya <span class="req">*</span></label>
-              <input id="karya" name="karya" type="text" placeholder="Contoh: Literasi di Sekolah Kami" required>
-              <div class="error-text">Judul karya wajib diisi.</div>
-            </div>
-            <div class="field">
+            <div class="field {{ $errors->has('berkas') ? 'invalid' : '' }}">
               <label for="berkas">Berkas Karya <span class="req">*</span></label>
               <input id="berkas" name="berkas" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
-              <div class="hint">PDF, JPG, atau PNG, maksimal 5 MB.</div>
-              <div class="error-text">Berkas karya wajib diunggah.</div>
+              <div class="hint">PDF, JPG, atau PNG, maksimal 5 MB. Hanya panitia yang dapat membuka berkas ini.</div>
+              <div class="error-text">{{ $errors->first('berkas') }}</div>
             </div>
-            <div class="field">
+            <div class="field {{ $errors->has('setuju') ? 'invalid' : '' }}">
               <div class="check">
-                <input id="setuju" name="setuju" type="checkbox" required>
+                <input id="setuju" name="setuju" type="checkbox" value="1" @checked(old('setuju')) required>
                 <label for="setuju">Saya menyatakan karya ini milik saya dan data yang diisi benar.</label>
               </div>
-              <div class="error-text">Centang pernyataan sebelum mengirim.</div>
+              <div class="error-text">{{ $errors->first('setuju') }}</div>
             </div>
-            <div class="field">
+            <div class="field {{ $errors->has('setuju_data') ? 'invalid' : '' }}">
               <div class="check">
-                <input id="pdp" name="pdp" type="checkbox" required>
-                <label for="pdp">Saya setuju data pribadi saya hanya digunakan untuk keperluan layanan ini, sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</label>
+                <input id="setuju_data" name="setuju_data" type="checkbox" value="1" @checked(old('setuju_data')) required>
+                <label for="setuju_data">Saya setuju data pribadi saya hanya digunakan untuk keperluan layanan ini, sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</label>
               </div>
-              <div class="error-text">Persetujuan data pribadi wajib dicentang.</div>
+              <div class="error-text">{{ $errors->first('setuju_data') }}</div>
             </div>
           </div>
 
           <div class="form-actions">
-            <button class="btn btn-primary" type="submit">Kirim Pendaftaran</button>
+            <button class="btn btn-primary" type="submit" @disabled($lomba->isEmpty())>Kirim Pendaftaran</button>
             <a class="btn btn-text" href="{{ route('beranda') }}">Batal</a>
           </div>
           <p class="form-note">Setelah dikirim, Anda akan menerima kode untuk mengecek status dan mengunggah ulang berkas bila diminta revisi.</p>
         </form>
 
         <aside class="stack-24">
+          <div class="card">
+            <h3>Lomba Dibuka</h3>
+            @forelse ($lomba as $l)
+              <div class="mt-16">
+                <strong class="small">{{ $l->nama_lomba }}</strong>
+                <div class="tiny muted">{{ $l->namaKategori() }} &bull; tutup {{ $l->deadline->translatedFormat('j F Y') }}@if ($l->kuota) &bull; kuota {{ $l->kuota }}@endif</div>
+                @if ($l->deskripsi)<p class="tiny muted mt-8">{{ $l->deskripsi }}</p>@endif
+              </div>
+            @empty
+              <p class="small muted mt-8">Belum ada lomba yang dibuka.</p>
+            @endforelse
+          </div>
           <div class="card">
             <h3>Alur Pendaftaran</h3>
             <div class="stepper mt-16">
@@ -105,15 +112,9 @@
             <h3>Ketentuan</h3>
             <ul class="small muted mt-8" style="padding-left:18px">
               <li>Peserta boleh berasal dari sekolah lain.</li>
-              <li>NIS dan kelas hanya wajib untuk siswa SMPN 5.</li>
-              <li>Berkas yang tidak sesuai akan diminta revisi.</li>
+              <li>Berkas yang tidak sesuai akan diminta revisi lewat halaman Cek Status.</li>
               <li>Keputusan panitia bersifat final.</li>
             </ul>
-          </div>
-          <div class="card">
-            <h3>Butuh bantuan?</h3>
-            <p class="small mt-8">Email Tata Usaha: smpnegeri5kupang.80@gmail.com</p>
-            <a class="card-link" href="#" data-soon="WhatsApp Panitia Lomba">Hubungi via WhatsApp</a>
           </div>
         </aside>
       </div>

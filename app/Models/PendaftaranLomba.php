@@ -2,18 +2,56 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\PunyaKodeUnik;
 use Illuminate\Database\Eloquent\Model;
 
 class PendaftaranLomba extends Model
 {
+    use PunyaKodeUnik;
+
+    public const AWALAN_KODE = 'LMB';
+
+    public const NAMA_LAYANAN = 'Pendaftaran Lomba';
+
+    /** Folder di disk 'local' (storage/app/private): tidak bisa dibuka lewat URL publik. */
+    public const FOLDER_KARYA = 'karya-lomba';
+
     protected $table = 'pendaftaran_lomba';
 
-    // Hanya kolom isian pengunjung. status, kode_unik, catatan, juara, diverifikasi_oleh diisi lewat kode.
+    // Hanya kolom isian pengunjung. status, kode_unik, file, catatan, juara, diverifikasi_oleh diisi lewat kode.
     protected $fillable = ['lomba_id', 'nama', 'asal_instansi', 'no_hp', 'judul_karya', 'setuju_data'];
 
     protected $casts = ['setuju_data' => 'boolean'];
 
-    public function lomba() { return $this->belongsTo(Lomba::class); }
+    public function lomba()
+    {
+        return $this->belongsTo(Lomba::class);
+    }
 
-    public function verifikator() { return $this->belongsTo(User::class, 'diverifikasi_oleh'); }
+    public function verifikator()
+    {
+        return $this->belongsTo(User::class, 'diverifikasi_oleh');
+    }
+
+    /** Data yang aman ditampilkan di halaman sukses dan Cek Status (tanpa nomor HP). */
+    public function ringkasan(): array
+    {
+        return array_filter([
+            'Lomba' => $this->lomba->nama_lomba,
+            'Judul karya' => $this->judul_karya,
+            'Batas pendaftaran' => $this->lomba->deadline->translatedFormat('j F Y'),
+            'Juara' => $this->juara,
+        ]);
+    }
+
+    public function catatan(): ?string
+    {
+        return $this->catatan_panitia;
+    }
+
+    /** Verifikasi pemilik untuk unggah ulang: 4 digit terakhir nomor WhatsApp yang didaftarkan. */
+    public function cocokHp(string $empatDigit): bool
+    {
+        return hash_equals(substr($this->no_hp, -4), $empatDigit);
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Kunjungan;
 use App\Models\PendaftaranKegiatan;
+use App\Models\PendaftaranLomba;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
@@ -14,6 +15,7 @@ class PengajuanController extends Controller
     public const LAYANAN = [
         Kunjungan::AWALAN_KODE => Kunjungan::class,
         PendaftaranKegiatan::AWALAN_KODE => PendaftaranKegiatan::class,
+        PendaftaranLomba::AWALAN_KODE => PendaftaranLomba::class,
     ];
 
     public function sukses()
@@ -21,9 +23,13 @@ class PengajuanController extends Controller
         return view('publik.sukses', ['pengajuan' => $this->cari(session('kode'))]);
     }
 
-    public function cekStatus()
+    public function cekStatus(Request $request)
     {
-        return view('publik.cek-status', ['pengajuan' => null, 'kode' => null]);
+        // Setelah unggah ulang revisi (berhasil/gagal), tampilkan lagi hasil kode yang sama.
+        // Kode dibawa lewat session (old input), bukan URL.
+        $kode = strtoupper((string) $request->old('kode')) ?: null;
+
+        return view('publik.cek-status', ['kode' => $kode, 'pengajuan' => $this->cari($kode)]);
     }
 
     public function hasil(Request $request)

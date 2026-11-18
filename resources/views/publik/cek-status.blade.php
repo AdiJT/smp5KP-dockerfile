@@ -30,7 +30,10 @@
         </div>
 
         <div style="max-width:760px;margin:0 auto">
-          @if ($kode && ! $pengajuan)
+          @if (session('sukses'))
+            <div class="note-box note-info" role="status">{{ session('sukses') }}</div>
+          @endif
+          @if ($kode && ! $pengajuan && ! $errors->has('kode'))
             <div class="card center mt-24" style="padding:40px">
               <h3>Kode tidak ditemukan</h3>
               <p class="small muted mt-8">Periksa kembali kode Anda, termasuk huruf dan tanda hubungnya.</p>
@@ -50,6 +53,26 @@
               </dl>
               @if (filled($pengajuan->catatan()))
                 <div class="note-box {{ $pengajuan->status === 'ditolak' ? 'note-danger' : 'note-info' }}"><strong>Catatan Admin</strong><p class="mt-8">{{ $pengajuan->catatan() }}</p></div>
+              @endif
+              @if ($pengajuan instanceof \App\Models\PendaftaranLomba && $pengajuan->status === 'revisi')
+                <form class="mt-24" method="POST" action="{{ route('lomba.revisi') }}" enctype="multipart/form-data">
+                  @csrf
+                  <input type="hidden" name="kode" value="{{ $pengajuan->kode_unik }}">
+                  <h3>Unggah Ulang Berkas</h3>
+                  <div class="field mt-16 {{ $errors->has('hp4') ? 'invalid' : '' }}">
+                    <label for="hp4">4 digit terakhir nomor WhatsApp yang didaftarkan <span class="req">*</span></label>
+                    <input id="hp4" name="hp4" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required>
+                    <div class="hint">Untuk memastikan hanya pendaftar yang dapat mengganti berkas.</div>
+                    <div class="error-text">{{ $errors->first('hp4') }}</div>
+                  </div>
+                  <div class="field {{ $errors->has('berkas') ? 'invalid' : '' }}">
+                    <label for="berkas">Berkas perbaikan <span class="req">*</span></label>
+                    <input id="berkas" name="berkas" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
+                    <div class="hint">PDF, JPG, atau PNG, maksimal 5 MB.</div>
+                    <div class="error-text">{{ $errors->first('berkas') }}</div>
+                  </div>
+                  <button class="btn btn-primary" type="submit">Kirim Perbaikan</button>
+                </form>
               @endif
               <div class="note-box note-info">Tidak ada notifikasi otomatis. Simpan kode Anda dan cek halaman ini secara berkala.</div>
             </div>
