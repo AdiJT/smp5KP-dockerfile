@@ -79,9 +79,7 @@
           </div>
           <a class="btn btn-text" href="{{ route('dokumen') }}">Semua dokumen &amp; tautan</a>
         </div>
-        <div class="grid grid-4">
-          <a class="card link-card" href="{{ route('dokumen') }}#tautan"><span class="tag">Tautan luar</span><h3>Learning Room</h3><p class="small muted">Platform belajar daring untuk guru dan siswa.</p></a>
-          <a class="card link-card" href="{{ route('dokumen') }}#tautan"><span class="tag">Program sekolah</span><h3>English Day</h3><p class="small muted">Materi dan kegiatan English Day.</p></a>
+        <div class="grid grid-2">
           <a class="card link-card" href="{{ route('dokumen') }}#dokumen"><span class="tag">Unduhan</span><h3>Dokumen &amp; Kurikulum</h3><p class="small muted">Kurikulum, kalender pendidikan, jadwal pelajaran.</p></a>
           <a class="card link-card" href="{{ route('dokumen') }}#tautan"><span class="tag">Tata Usaha</span><h3>Cetak Kwitansi</h3><p class="small muted">Permintaan cetak kwitansi pembayaran.</p></a>
         </div>

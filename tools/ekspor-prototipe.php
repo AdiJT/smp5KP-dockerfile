@@ -87,7 +87,7 @@ foreach ([
     ['Gerakan Sekolah Bersih: Aksi Jumat Pagi', 'Mading Siswa', 'Seluruh kelas bergotong royong membersihkan ruang belajar dan halaman.', '2026-09-12', false],
     ['Kunjungan Studi Tiru dari SMP Negeri 2 Ende', 'Kegiatan', 'Diskusi praktik baik pengelolaan perpustakaan dan layanan administrasi.', '2026-09-05', false],
     ['Pelatihan Pramuka Penggalang Tingkat Gugus', 'Kegiatan', 'Anggota Pramuka berlatih keterampilan tali, kompas, dan pertolongan pertama.', '2026-08-29', false],
-    ['English Day: Speech Contest Hari Sumpah Pemuda di Sekolah', 'English Day', 'Upacara dan pentas seni budaya mengangkat tema persatuan generasi muda.', '2026-08-28', false],
+    ['Speech Contest Hari Sumpah Pemuda di Sekolah', 'Kegiatan', 'Upacara dan pentas seni budaya mengangkat tema persatuan generasi muda.', '2026-08-28', false],
     ['Kunjungan Dinas Pendidikan Kota Kupang', 'Pengumuman', 'Monitoring sarana belajar dan layanan administrasi sekolah berjalan lancar.', '2026-08-21', false],
 ] as $i => [$judul, $kategori, $ringkas, $tgl, $pakaiFoto]) {
     Berita::create([
@@ -139,8 +139,7 @@ foreach ([['Kurikulum Operasional Satuan Pendidikan (KOSP)', 'Kurikulum', 'kosp'
     $berkasContoh["$nama.pdf"] = $pdf;
     Dokumen::create(['tipe' => 'file', 'judul' => $judul, 'kategori' => $kat, 'file_url' => "contoh/$nama.pdf"]);
 }
-foreach ([['Learning Room Guru', 'Learning Room', 'https://teacher.learningroom.id/'], ['Learning Room Siswa', 'Learning Room', 'https://student.learningroom.id/'],
-    ['English Day', 'Program sekolah', 'https://docs.google.com/presentation/'], ['Cetak Kwitansi', 'Tata Usaha', 'https://docs.google.com/forms/']] as [$judul, $kat, $url]) {
+foreach ([['Cetak Kwitansi', 'Tata Usaha', 'https://docs.google.com/forms/']] as [$judul, $kat, $url]) {
     Dokumen::create(['tipe' => 'tautan', 'judul' => $judul, 'kategori' => $kat, 'file_url' => $url]);
 }
 

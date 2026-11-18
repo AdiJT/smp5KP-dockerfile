@@ -10,7 +10,7 @@ class Berita extends Model
 {
     protected $table = 'berita';
 
-    public const KATEGORI = ['Kegiatan', 'Prestasi', 'Pengumuman', 'Mading Siswa', 'English Day'];
+    public const KATEGORI = ['Kegiatan', 'Prestasi', 'Pengumuman', 'Mading Siswa'];
 
     // Hanya diisi admin lewat Form Request (validated()).
     protected $guarded = [];

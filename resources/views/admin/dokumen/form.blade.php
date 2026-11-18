@@ -30,7 +30,7 @@
             <label for="kategori">{{ $file ? 'Kategori' : 'Kelompok' }} <span class="req">*</span></label>
             <input id="kategori" name="kategori" type="text" maxlength="100" list="saran-kategori" value="{{ old('kategori', $dokumen->kategori) }}" required>
             <datalist id="saran-kategori">
-              @foreach ($file ? ['Kurikulum', 'Kalender', 'Jadwal', 'Surat'] : ['Learning Room', 'Program sekolah', 'Tata Usaha', 'Literasi'] as $s)
+              @foreach ($file ? ['Kurikulum', 'Kalender', 'Jadwal', 'Surat'] : ['Tata Usaha', 'Program sekolah', 'Literasi'] as $s)
                 <option value="{{ $s }}">
               @endforeach
             </datalist>

@@ -76,10 +76,10 @@ trailer<<>>
 
         $this->actingAs($admin)->post('/admin/dokumen', ['tipe' => 'tautan', 'judul' => 'Jahat', 'kategori' => 'x', 'alamat' => 'javascript:alert(1)'])
             ->assertSessionHasErrors('alamat');
-        $this->actingAs($admin)->post('/admin/dokumen', ['tipe' => 'tautan', 'judul' => 'Learning Room', 'kategori' => 'Learning Room', 'alamat' => 'https://student.learningroom.id'])
+        $this->actingAs($admin)->post('/admin/dokumen', ['tipe' => 'tautan', 'judul' => 'Cetak Kwitansi', 'kategori' => 'Tata Usaha', 'alamat' => 'https://docs.google.com/forms/contoh'])
             ->assertRedirect('/admin/dokumen');
 
-        $this->get('/dokumen')->assertSee('Learning Room')->assertSee('https://student.learningroom.id', false)->assertDontSee('Jahat');
+        $this->get('/dokumen')->assertSee('Cetak Kwitansi')->assertSee('https://docs.google.com/forms/contoh', false)->assertDontSee('Jahat');
     }
 
     public function test_edit_tautan_dan_ganti_berkas(): void
