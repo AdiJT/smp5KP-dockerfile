@@ -1,0 +1,48 @@
+@extends('layouts.admin')
+
+@section('title', 'Reservasi Sarana')
+@section('judul', 'Reservasi Sarana')
+@section('subjudul', 'Periksa ketersediaan secara manual sebelum menyetujui.')
+
+@section('content')
+        <div class="tabs" role="tablist" aria-label="Filter status reservasi">
+          <a class="tab {{ request('status') ? '' : 'active' }}" href="{{ route('admin.reservasi.index') }}">Semua <span class="tab-count">{{ $jumlah->sum() }}</span></a>
+          @foreach (['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak'] as $nilai => $label)
+            <a class="tab {{ request('status') === $nilai ? 'active' : '' }}" href="{{ route('admin.reservasi.index', ['status' => $nilai]) }}">{{ $label }} <span class="tab-count">{{ $jumlah[$nilai] ?? 0 }}</span></a>
+          @endforeach
+        </div>
+
+        <section class="card" style="padding:0">
+          <form class="filter-bar" method="GET" action="{{ route('admin.reservasi.index') }}">
+            @if (request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
+            <div class="field grow">
+              <label for="cariReservasi">Cari</label>
+              <input id="cariReservasi" name="q" type="search" value="{{ request('q') }}" placeholder="Cari nama, unit, atau kode...">
+            </div>
+            <button class="btn btn-primary" type="submit">Terapkan</button>
+            <a class="btn btn-text" href="{{ route('admin.reservasi.index') }}">Reset</a>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kode</th><th>Pemohon</th><th>Sarana</th><th>Jadwal</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody>
+                @forelse ($reservasi as $r)
+                  <tr>
+                    <td data-label="Kode"><span class="table-code">{{ $r->kode_unik }}</span></td>
+                    <td data-label="Pemohon">{{ $r->nama }}@if ($r->unit)<div class="tiny muted">{{ $r->unit }}</div>@endif</td>
+                    <td data-label="Sarana">{{ $r->sarana->nama_sarana }}</td>
+                    <td data-label="Jadwal">{{ $r->tanggal->translatedFormat('j M Y') }}<div class="tiny muted">{{ $r->waktu() }}</div></td>
+                    <td data-label="Status">@include('partials.status-badge', ['status' => $r->status])</td>
+                    <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.reservasi.show', $r) }}">{{ $r->status === 'menunggu' ? 'Verifikasi' : 'Lihat' }}</a></div></td>
+                  </tr>
+                @empty
+                  <tr><td colspan="6" class="muted">Belum ada pengajuan reservasi.</td></tr>
+                @endforelse
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {{ $reservasi->links('vendor.pagination.publik') }}
+@endsection

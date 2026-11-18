@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\ReservasiSarana;
+use Illuminate\Http\Request;
+
+class ReservasiController extends Controller
+{
+    public function index(Request $request)
+    {
+        $reservasi = ReservasiSarana::with('sarana')
+            ->when($request->status, fn ($q, $s) => $q->where('status', $s))
+            ->when($request->q, fn ($q, $kata) => $q->where(fn ($w) => $w
+                ->where('nama', 'like', "%$kata%")->orWhere('unit', 'like', "%$kata%")->orWhere('kode_unik', 'like', "%$kata%")))
+            ->orderByRaw("case status when 'menunggu' then 1 else 2 end")->orderBy('tanggal')->orderBy('jam_mulai')
+            ->paginate(20)->withQueryString();
+
+        $jumlah = ReservasiSarana::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+
+        return view('admin.reservasi.index', compact('reservasi', 'jumlah'));
+    }
+
+    public function show(ReservasiSarana $reservasi)
+    {
+        // Bahan pengecekan MANUAL: jadwal lain yang sudah disetujui untuk sarana dan tanggal yang sama.
+        // Sistem tidak memblokir bentrok; keputusan tetap di tangan admin.
+        $jadwalLain = ReservasiSarana::where('sarana_id', $reservasi->sarana_id)
+            ->whereDate('tanggal', $reservasi->tanggal)
+            ->where('status', 'disetujui')->whereKeyNot($reservasi->id)
+            ->orderBy('jam_mulai')->get();
+
+        return view('admin.reservasi.show', compact('reservasi', 'jadwalLain'));
+    }
+
+    public function update(Request $request, ReservasiSarana $reservasi)
+    {
+        $data = $request->validate([
+            'aksi' => ['required', 'in:setujui,tolak'],
+            'sudah_cek' => ['exclude_unless:aksi,setujui', 'accepted'],
+            'catatan_admin' => ['nullable', 'required_if:aksi,tolak', 'string', 'max:500'],
+        ], [
+            'sudah_cek.accepted' => 'Centang bahwa Anda sudah memeriksa ketersediaan sarana sebelum menyetujui.',
+            'catatan_admin.required_if' => 'Tulis alasan penolakan agar pemohon tahu.',
+        ]);
+
+        $reservasi->forceFill([
+            'status' => $data['aksi'] === 'setujui' ? 'disetujui' : 'ditolak',
+            'catatan_admin' => $data['catatan_admin'] ?? null,
+            'diverifikasi_oleh' => $request->user()->id,
+        ])->save();
+
+        return redirect()->route('admin.reservasi.show', $reservasi)->with('sukses', 'Verifikasi disimpan.');
+    }
+}

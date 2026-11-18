@@ -103,50 +103,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (prestasiTab) prestasiTab.click();
   }
 
-  // Generic public forms (Lomba, Reservasi, Agenda).
-  document.querySelectorAll('form[data-validate]').forEach(function (form) {
-    form.querySelectorAll('input, select, textarea').forEach(function (input) {
-      input.addEventListener('input', function () {
-        var field = input.closest('.field');
-        if (field) field.classList.remove('invalid');
-      });
-      input.addEventListener('change', function () {
-        var field = input.closest('.field');
-        if (field) field.classList.remove('invalid');
-      });
-    });
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-      var valid = true;
-      form.querySelectorAll('[required]').forEach(function (input) {
-        var field = input.closest('.field');
-        var ok;
-        if (input.type === 'checkbox') ok = input.checked;
-        else if (input.type === 'file') ok = input.files && input.files.length > 0;
-        else ok = input.value.trim() !== '';
-        if (input.id === 'wa' && ok) {
-          ok = /^08\d{8,13}$/.test(input.value.replace(/[\s-]/g, ''));
-          var error = field.querySelector('.error-text');
-          if (error) error.textContent = ok ? 'Nomor WhatsApp wajib diisi.' : 'Format nomor WhatsApp tidak valid. Gunakan 08xx xxxx xxxx.';
-        }
-        if (input.type === 'email' && ok) {
-          ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim());
-        }
-        if (field) field.classList.toggle('invalid', !ok);
-        if (!ok) valid = false;
-      });
-      if (!valid) {
-        toast('Periksa kembali field yang wajib diisi.');
-        return;
-      }
-      var namaEl = form.querySelector('[name="nama"]');
-      var params = '?jenis=' + encodeURIComponent(form.dataset.jenis || '') +
-        '&kode=' + encodeURIComponent(form.dataset.kode || '') +
-        '&nama=' + encodeURIComponent(namaEl ? namaEl.value.trim() : '');
-      location.href = form.dataset.success + params;
-    });
-  });
-
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var source = document.getElementById(btn.dataset.copy);
@@ -259,62 +215,6 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('cariReservasi').addEventListener('input', applyReservasi);
     document.getElementById('statusReservasi').addEventListener('change', applyReservasi);
     document.getElementById('btnTerapkanReservasi').addEventListener('click', applyReservasi);
-  }
-
-  // Admin: Reservasi.
-  var resRow = null;
-  var resPending = true;
-  var rCek = document.getElementById('rCek');
-  var rCatatan = document.getElementById('rCatatan');
-  document.querySelectorAll('[data-reservasi]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      resRow = document.getElementById(btn.dataset.row);
-      document.getElementById('rKode').textContent = btn.dataset.kode;
-      document.getElementById('rNama').textContent = btn.dataset.nama;
-      document.getElementById('rInstansi').textContent = btn.dataset.instansi;
-      document.getElementById('rSarana').textContent = btn.dataset.sarana;
-      document.getElementById('rJadwal').textContent = btn.dataset.jadwal;
-      document.getElementById('rKeperluan').textContent = btn.dataset.keperluan;
-      var badge = document.getElementById('rStatus');
-      badge.className = 'badge ' + statusBadge(btn.dataset.status);
-      badge.textContent = btn.dataset.status;
-      resPending = btn.dataset.status === 'Menunggu';
-      rCek.checked = false;
-      rCatatan.value = '';
-      rCatatan.closest('.field').classList.remove('invalid');
-      document.getElementById('btnSetujuiReservasi').disabled = true;
-      document.getElementById('btnTolakReservasi').disabled = !resPending;
-      document.getElementById('rHint').textContent = resPending ? 'Centang pemeriksaan ketersediaan untuk menyetujui.' : 'Pengajuan sudah diverifikasi.';
-      openDrawer('drawerReservasi');
-    });
-  });
-  if (rCek) {
-    rCek.addEventListener('change', function () {
-      document.getElementById('btnSetujuiReservasi').disabled = !rCek.checked || !resPending;
-    });
-  }
-  var btnSetujuiReservasi = document.getElementById('btnSetujuiReservasi');
-  if (btnSetujuiReservasi) {
-    btnSetujuiReservasi.addEventListener('click', function () {
-      if (btnSetujuiReservasi.disabled) return;
-      setStatusBadge(resRow, 'Disetujui');
-      closeDrawers();
-      toast('Reservasi disetujui (demo).');
-    });
-  }
-  var btnTolakReservasi = document.getElementById('btnTolakReservasi');
-  if (btnTolakReservasi) {
-    btnTolakReservasi.addEventListener('click', function () {
-      if (btnTolakReservasi.disabled) return;
-      if (!rCatatan.value.trim()) {
-        rCatatan.closest('.field').classList.add('invalid');
-        rCatatan.focus();
-        return;
-      }
-      setStatusBadge(resRow, 'Ditolak');
-      closeDrawers();
-      toast('Reservasi ditolak (demo).');
-    });
   }
 
   // Admin: Akun.

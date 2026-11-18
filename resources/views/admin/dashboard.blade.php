@@ -22,7 +22,7 @@
             <div class="icon-tile blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4"/></svg></div>
             <div class="stat-num">5</div>
             <div class="stat-label">Reservasi Menunggu</div>
-            <a class="stat-link" href="{{ route('admin.reservasi') }}">Lihat &rarr;</a>
+            <a class="stat-link" href="{{ route('admin.reservasi.index') }}">Lihat &rarr;</a>
           </article>
           <article class="card stat-card">
             <div class="icon-tile green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></div>
@@ -66,7 +66,7 @@
                     <td data-label="Layanan">Reservasi</td>
                     <td data-label="Tanggal">20 Nov 2026</td>
                     <td data-label="Status"><span class="badge badge-warning">Menunggu</span></td>
-                    <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.reservasi') }}">Verifikasi</a></div></td>
+                    <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.reservasi.index') }}">Verifikasi</a></div></td>
                   </tr>
                   <tr>
                     <td data-label="Kode"><span class="table-code">AGT-261101-P6WD</span></td>

@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\KunjunganController as AdminKunjunganController;
 use App\Http\Controllers\Admin\LombaController as AdminLombaController;
 use App\Http\Controllers\Admin\PrestasiController as AdminPrestasiController;
 use App\Http\Controllers\Admin\ProfilController as AdminProfilController;
+use App\Http\Controllers\Admin\ReservasiController as AdminReservasiController;
+use App\Http\Controllers\Admin\SaranaController as AdminSaranaController;
 use App\Http\Controllers\Admin\SpmbController as AdminSpmbController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\BeritaPublikController;
@@ -22,10 +24,11 @@ use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PrestasiPublikController;
 use App\Http\Controllers\ProfilPublikController;
+use App\Http\Controllers\ReservasiController;
 use App\Http\Controllers\SpmbPublikController;
 use Illuminate\Support\Facades\Route;
 
-// shortcut: layanan yang belum dibangun (Reservasi) masih tampilan statis prototipe (Route::view).
+// shortcut: halaman admin Akun dan angka Dashboard masih tampilan statis prototipe (Route::view).
 
 // Halaman publik
 Route::get('/', BerandaController::class)->name('beranda');
@@ -38,17 +41,19 @@ Route::get('/prestasi/{prestasi}', PrestasiPublikController::class)->name('prest
 Route::get('/spmb', SpmbPublikController::class)->name('spmb');
 Route::get('/dokumen', DokumenPublikController::class)->name('dokumen');
 Route::get('/kunjungan', [KunjunganController::class, 'create'])->name('kunjungan.create');
-Route::post('/kunjungan', [KunjunganController::class, 'store'])->middleware('throttle:5,1')->name('kunjungan.store');
+Route::post('/kunjungan', [KunjunganController::class, 'store'])->middleware('throttle:10,1,kunjungan')->name('kunjungan.store');
 Route::get('/lomba', [LombaController::class, 'index'])->name('lomba.index');
-Route::post('/lomba', [LombaController::class, 'store'])->middleware('throttle:5,1')->name('lomba.store');
-Route::post('/lomba/revisi', [LombaController::class, 'revisi'])->middleware('throttle:5,1')->name('lomba.revisi');
-Route::view('/reservasi', 'publik.reservasi')->name('reservasi.index');
+Route::post('/lomba', [LombaController::class, 'store'])->middleware('throttle:10,1,lomba')->name('lomba.store');
+Route::post('/lomba/revisi', [LombaController::class, 'revisi'])->middleware('throttle:5,1,revisi')->name('lomba.revisi');
+Route::get('/reservasi', [ReservasiController::class, 'index'])->name('reservasi.index');
+Route::post('/reservasi', [ReservasiController::class, 'store'])->middleware('throttle:10,1,reservasi')->name('reservasi.store');
 Route::get('/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan.index');
-Route::post('/kegiatan', [KegiatanController::class, 'store'])->middleware('throttle:5,1')->name('kegiatan.store');
+Route::post('/kegiatan', [KegiatanController::class, 'store'])->middleware('throttle:10,1,kegiatan')->name('kegiatan.store');
 Route::get('/pengajuan/sukses', [PengajuanController::class, 'sukses'])->name('pengajuan.sukses');
 Route::get('/cek-status', [PengajuanController::class, 'cekStatus'])->name('cek-status');
-// throttle: maks 10 percobaan per menit per IP, agar kode tidak bisa ditebak beruntun.
-Route::post('/cek-status', [PengajuanController::class, 'hasil'])->middleware('throttle:10,1')->name('cek-status.hasil');
+// throttle:maks,menit,nama. Nama membuat tiap form punya penghitung sendiri per IP;
+// tanpa nama, semua route berbagi satu penghitung (banyak siswa di jaringan sekolah = satu IP).
+Route::post('/cek-status', [PengajuanController::class, 'hasil'])->middleware('throttle:10,1,cek-status')->name('cek-status.hasil');
 
 // Panel admin (wajib login)
 Route::middleware('auth')->prefix('admin')->group(function () {
@@ -75,10 +80,12 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         Route::get('pendaftaran-lomba/{pendaftaran}', [AdminLombaController::class, 'show'])->name('pendaftaran-lomba.show');
         Route::put('pendaftaran-lomba/{pendaftaran}', [AdminLombaController::class, 'verifikasi'])->name('pendaftaran-lomba.verifikasi');
         Route::get('pendaftaran-lomba/{pendaftaran}/unduh', [AdminLombaController::class, 'unduh'])->name('pendaftaran-lomba.unduh');
+        Route::resource('sarana', AdminSaranaController::class)->except('show')->parameters(['sarana' => 'sarana']);
+        Route::resource('reservasi', AdminReservasiController::class)->only(['index', 'show', 'update'])->parameters(['reservasi' => 'reservasi']);
         Route::resource('galeri', AdminGaleriController::class)->except('show')->parameters(['galeri' => 'galeri']);
 
         foreach ([
-            'reservasi', 'sarana', 'akun'] as $halaman) {
+            'akun'] as $halaman) {
             Route::view($halaman, "admin.$halaman")->name($halaman);
         }
     });

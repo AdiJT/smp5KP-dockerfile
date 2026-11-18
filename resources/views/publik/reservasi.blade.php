@@ -8,87 +8,91 @@
       <div class="container">
         <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><span>Layanan</span><span>/</span><span>Reservasi Sarana</span></div>
         <h1>Reservasi Sarana</h1>
-        <p class="lead">Ajukan pemakaian aula, ruang, atau alat sekolah secara online, menggantikan surat peminjaman manual. Admin memeriksa ketersediaan secara manual.</p>
-        <a class="btn btn-outline btn-sm mt-16" href="#kalender">Lihat Kalender Pemakaian Sarana</a>
+        <p class="lead">Ajukan pemakaian ruang atau alat sekolah. Periksa <a class="card-link" style="display:inline" href="#kalender">Kalender Pemakaian Sarana</a> terlebih dahulu agar jadwal tidak bentrok.</p>
       </div>
     </section>
 
     <section class="section">
       <div class="container split-form">
-        <form class="card" id="formReservasi" novalidate data-validate data-success="{{ route('pengajuan.sukses') }}" data-jenis="Reservasi Sarana" data-kode="RSV-261104-2NHT">
+        <form class="card" method="POST" action="{{ route('reservasi.store') }}">
+          @csrf
+          @include('partials.honeypot')
           <h2 style="font-size:20px">Data Pemohon</h2>
           <p class="small muted mt-8">Field bertanda <span class="req">*</span> wajib diisi.</p>
 
-          <div class="note-box note-warning mt-16">Pengajuan ini <strong>bukan pemesanan otomatis</strong>. Jadwal baru dianggap terpakai setelah admin menyetujui.</div>
+          @if ($errors->any())
+            <div class="note-box note-danger" role="alert">Periksa kembali isian yang bertanda merah.</div>
+          @endif
 
           <div class="mt-24">
-            <div class="field">
-              <label for="sarana">Pilih Sarana <span class="req">*</span></label>
-              <select id="sarana" name="sarana" required>
-                <option value="">Pilih sarana</option>
-                <option>Aula Serbaguna</option>
-                <option>Laboratorium IPA</option>
-                <option>Ruang Multimedia</option>
-                <option>Proyektor</option>
-                <option>Lapangan Sekolah</option>
+            <div class="field {{ $errors->has('sarana_id') ? 'invalid' : '' }}">
+              <label for="sarana_id">Pilih Sarana <span class="req">*</span></label>
+              <select id="sarana_id" name="sarana_id" required @disabled($sarana->isEmpty())>
+                <option value="">{{ $sarana->isEmpty() ? 'Belum ada sarana yang bisa direservasi' : 'Pilih sarana' }}</option>
+                @foreach ($sarana as $s)
+                  <option value="{{ $s->id }}" @selected((string) old('sarana_id') === (string) $s->id)>{{ $s->nama_sarana }}{{ $s->kapasitas ? ' (kapasitas '.$s->kapasitas.')' : '' }}</option>
+                @endforeach
               </select>
-              <div class="error-text">Sarana wajib dipilih.</div>
+              <div class="error-text">{{ $errors->first('sarana_id') }}</div>
             </div>
-            <div class="field">
+            <div class="field {{ $errors->has('nama') ? 'invalid' : '' }}">
               <label for="nama">Nama Pemohon <span class="req">*</span></label>
-              <input id="nama" name="nama" type="text" placeholder="Contoh: Paulus Neno" required autocomplete="name">
-              <div class="error-text">Nama pemohon wajib diisi.</div>
+              <input id="nama" name="nama" type="text" maxlength="150" value="{{ old('nama') }}" placeholder="Contoh: Paulus Neno" required autocomplete="name">
+              <div class="error-text">{{ $errors->first('nama') }}</div>
             </div>
-            <div class="field">
-              <label for="instansi">Instansi / Unit</label>
-              <input id="instansi" name="instansi" type="text" placeholder="Contoh: Komite Sekolah">
+            <div class="field {{ $errors->has('unit') ? 'invalid' : '' }}">
+              <label for="unit">Instansi / Unit</label>
+              <input id="unit" name="unit" type="text" maxlength="150" value="{{ old('unit') }}" placeholder="Contoh: Komite Sekolah">
+              <div class="hint">Tampil di kalender publik jika disetujui. Nama Anda tidak ditampilkan.</div>
+              <div class="error-text">{{ $errors->first('unit') }}</div>
             </div>
-            <div class="field">
-              <label for="wa">Nomor WhatsApp <span class="req">*</span></label>
-              <input id="wa" name="wa" type="tel" inputmode="tel" placeholder="08xx xxxx xxxx" required autocomplete="tel">
-              <div class="error-text">Nomor WhatsApp wajib diisi.</div>
+            <div class="field {{ $errors->has('no_hp') ? 'invalid' : '' }}">
+              <label for="no_hp">Nomor WhatsApp <span class="req">*</span></label>
+              <input id="no_hp" name="no_hp" type="tel" inputmode="tel" maxlength="20" value="{{ old('no_hp') }}" placeholder="08xx xxxx xxxx" required autocomplete="tel">
+              <div class="hint">Hanya dilihat admin.</div>
+              <div class="error-text">{{ $errors->first('no_hp') }}</div>
             </div>
-            <div class="field">
+            <div class="field {{ $errors->has('tanggal') ? 'invalid' : '' }}">
               <label for="tanggal">Tanggal Pakai <span class="req">*</span></label>
-              <input id="tanggal" name="tanggal" type="date" value="2026-11-20" required>
-              <div class="error-text">Tanggal pakai wajib diisi.</div>
+              <input id="tanggal" name="tanggal" type="date" min="{{ now()->addDay()->toDateString() }}" value="{{ old('tanggal') }}" required>
+              <div class="error-text">{{ $errors->first('tanggal') }}</div>
             </div>
             <div class="grid-2-sm">
-              <div class="field">
-                <label for="mulai">Jam Mulai <span class="req">*</span></label>
-                <input id="mulai" name="mulai" type="time" value="08:00" required>
-                <div class="error-text">Jam mulai wajib diisi.</div>
+              <div class="field {{ $errors->has('jam_mulai') ? 'invalid' : '' }}">
+                <label for="jam_mulai">Jam Mulai <span class="req">*</span></label>
+                <input id="jam_mulai" name="jam_mulai" type="time" value="{{ old('jam_mulai') }}" required>
+                <div class="error-text">{{ $errors->first('jam_mulai') }}</div>
               </div>
-              <div class="field">
-                <label for="selesai">Jam Selesai <span class="req">*</span></label>
-                <input id="selesai" name="selesai" type="time" value="12:00" required>
-                <div class="error-text">Jam selesai wajib diisi.</div>
+              <div class="field {{ $errors->has('jam_selesai') ? 'invalid' : '' }}">
+                <label for="jam_selesai">Jam Selesai <span class="req">*</span></label>
+                <input id="jam_selesai" name="jam_selesai" type="time" value="{{ old('jam_selesai') }}" required>
+                <div class="error-text">{{ $errors->first('jam_selesai') }}</div>
               </div>
             </div>
-            <div class="field">
+            <div class="field {{ $errors->has('keperluan') ? 'invalid' : '' }}">
               <label for="keperluan">Keperluan <span class="req">*</span></label>
-              <textarea id="keperluan" name="keperluan" maxlength="300" placeholder="Jelaskan kegiatan yang akan menggunakan sarana" required data-counter="hitungReservasi"></textarea>
-              <div class="spread"><div class="hint">Maksimal 300 karakter.</div><div class="hint" id="hitungReservasi">0/300</div></div>
-              <div class="error-text">Keperluan wajib diisi.</div>
+              <textarea id="keperluan" name="keperluan" maxlength="300" placeholder="Jelaskan kegiatan yang akan menggunakan sarana" required data-counter="hitungReservasi">{{ old('keperluan') }}</textarea>
+              <div class="spread"><div class="hint">Hanya dibaca admin. Maksimal 300 karakter.</div><div class="hint" id="hitungReservasi">0/300</div></div>
+              <div class="error-text">{{ $errors->first('keperluan') }}</div>
             </div>
-            <div class="field">
+            <div class="field {{ $errors->has('setuju') ? 'invalid' : '' }}">
               <div class="check">
-                <input id="setuju" name="setuju" type="checkbox" required>
+                <input id="setuju" name="setuju" type="checkbox" value="1" @checked(old('setuju')) required>
                 <label for="setuju">Saya memahami jadwal diverifikasi manual dan belum tentu tersedia.</label>
               </div>
-              <div class="error-text">Centang pernyataan sebelum mengirim.</div>
+              <div class="error-text">{{ $errors->first('setuju') }}</div>
             </div>
-            <div class="field">
+            <div class="field {{ $errors->has('setuju_data') ? 'invalid' : '' }}">
               <div class="check">
-                <input id="pdp" name="pdp" type="checkbox" required>
-                <label for="pdp">Saya setuju data pribadi saya hanya digunakan untuk keperluan layanan ini, sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</label>
+                <input id="setuju_data" name="setuju_data" type="checkbox" value="1" @checked(old('setuju_data')) required>
+                <label for="setuju_data">Saya setuju data pribadi saya hanya digunakan untuk keperluan layanan ini, sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</label>
               </div>
-              <div class="error-text">Persetujuan data pribadi wajib dicentang.</div>
+              <div class="error-text">{{ $errors->first('setuju_data') }}</div>
             </div>
           </div>
 
           <div class="form-actions">
-            <button class="btn btn-primary" type="submit">Kirim Pengajuan</button>
+            <button class="btn btn-primary" type="submit" @disabled($sarana->isEmpty())>Kirim Pengajuan</button>
             <a class="btn btn-text" href="{{ route('beranda') }}">Batal</a>
           </div>
           <p class="form-note">Setelah dikirim, Anda akan menerima kode untuk mengecek status reservasi.</p>
@@ -106,16 +110,18 @@
           <div class="card">
             <h3>Jam Layanan</h3>
             <p class="small mt-8">Senin&ndash;Jumat, 08.00&ndash;14.00 WITA</p>
-            <p class="small muted">Pengajuan di luar jam layanan akan ditolak.</p>
           </div>
-          <div class="card">
-            <h3>Butuh bantuan?</h3>
-            <p class="small mt-8">Email Tata Usaha: smpnegeri5kupang.80@gmail.com</p>
-            <a class="card-link" href="#" data-soon="WhatsApp Tata Usaha">Hubungi via WhatsApp</a>
-          </div>
+          @if ($profil->email || $profil->telepon)
+            <div class="card">
+              <h3>Butuh bantuan?</h3>
+              @if ($profil->telepon)<p class="small mt-8">Telepon: {{ $profil->telepon }}</p>@endif
+              @if ($profil->email)<p class="small mt-8">Email: {{ $profil->email }}</p>@endif
+            </div>
+          @endif
         </aside>
       </div>
     </section>
+
     <section class="section" id="kalender" style="background:var(--surface);border-block:1px solid var(--border)">
       <div class="container">
         <div class="section-head">
@@ -124,14 +130,22 @@
             <h2 class="mt-8">Kalender Pemakaian Sarana</h2>
             <p class="small muted mt-8">Hanya menampilkan reservasi yang sudah disetujui admin. Periksa kalender ini sebelum mengajukan.</p>
           </div>
-          <span class="badge badge-neutral">November&ndash;Desember 2026</span>
         </div>
-        <div class="grid grid-2">
-          <div class="agenda-item"><div class="date-block"><strong>14</strong><span>Nov</span></div><div><h3>Laboratorium IPA &mdash; Praktikum Kelas IX</h3><div class="row mt-8"><span class="badge badge-info">Disetujui</span><span class="tiny muted">07.30&ndash;10.00 WITA &bull; Guru IPA</span></div></div></div>
-          <div class="agenda-item"><div class="date-block"><strong>20</strong><span>Nov</span></div><div><h3>Aula Serbaguna &mdash; Rapat Komite Sekolah</h3><div class="row mt-8"><span class="badge badge-info">Disetujui</span><span class="tiny muted">08.00&ndash;12.00 WITA &bull; Komite Sekolah</span></div></div></div>
-          <div class="agenda-item"><div class="date-block"><strong>25</strong><span>Nov</span></div><div><h3>Aula Serbaguna &mdash; Peringatan Hari Guru</h3><div class="row mt-8"><span class="badge badge-info">Disetujui</span><span class="tiny muted">08.00&ndash;12.00 WITA &bull; OSIS</span></div></div></div>
-          <div class="agenda-item"><div class="date-block"><strong>3</strong><span>Des</span></div><div><h3>Ruang Multimedia &mdash; Pelatihan Guru</h3><div class="row mt-8"><span class="badge badge-info">Disetujui</span><span class="tiny muted">09.00&ndash;13.00 WITA &bull; Wakasek Kurikulum</span></div></div></div>
-        </div>
+        @if ($kalender->isEmpty())
+          <p class="small muted">Belum ada jadwal pemakaian sarana yang disetujui.</p>
+        @else
+          <div class="grid grid-2">
+            @foreach ($kalender as $r)
+              <div class="agenda-item">
+                <div class="date-block"><strong>{{ $r->tanggal->format('j') }}</strong><span>{{ $r->tanggal->translatedFormat('M') }}</span></div>
+                <div>
+                  <h3>{{ $r->sarana->nama_sarana }}</h3>
+                  <div class="row mt-8"><span class="badge badge-info">Terpakai</span><span class="tiny muted">{{ $r->tanggal->translatedFormat('l') }}, {{ $r->waktu() }}@if ($r->unit) &bull; {{ $r->unit }}@endif</span></div>
+                </div>
+              </div>
+            @endforeach
+          </div>
+        @endif
       </div>
     </section>
   </main>

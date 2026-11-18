@@ -81,12 +81,21 @@ class KunjunganTest extends TestCase
 
     public function test_pengiriman_form_dibatasi(): void
     {
-        for ($i = 0; $i < 5; $i++) {
+        for ($i = 0; $i < 10; $i++) {
             $this->post('/kunjungan', $this->data());
         }
         $this->post('/kunjungan', $this->data())->assertStatus(429); // terlalu sering
 
-        $this->assertDatabaseCount('kunjungan', 5);
+        $this->assertDatabaseCount('kunjungan', 10);
+    }
+
+    public function test_batas_tiap_form_terpisah(): void
+    {
+        // Cek Status berkali-kali tidak boleh menghabiskan jatah form pengajuan (IP sekolah dipakai bersama).
+        for ($i = 0; $i < 10; $i++) {
+            $this->post('/cek-status', ['kode' => 'KJG-ZZZZZZZZ']);
+        }
+        $this->post('/kunjungan', $this->data())->assertRedirect('/pengajuan/sukses');
     }
 
     public function test_cek_status_menampilkan_status_tanpa_data_pribadi(): void

@@ -33,8 +33,8 @@
         <div class="side-label">Layanan</div>
         <a class="{{ $menu('admin.kunjungan.*') }}" href="{{ route('admin.kunjungan.index') }}">Kunjungan</a>
         <a class="{{ $menu(['admin.lomba.*', 'admin.pendaftaran-lomba.*']) }}" href="{{ route('admin.lomba.index') }}">Lomba</a>
-        <a class="{{ $menu('admin.reservasi') }}" href="{{ route('admin.reservasi') }}">Reservasi</a>
-        <a class="{{ $menu('admin.sarana') }}" href="{{ route('admin.sarana') }}">Sarana</a>
+        <a class="{{ $menu('admin.reservasi.*') }}" href="{{ route('admin.reservasi.index') }}">Reservasi</a>
+        <a class="{{ $menu('admin.sarana.*') }}" href="{{ route('admin.sarana.index') }}">Sarana</a>
         <a class="{{ $menu('admin.kegiatan.*') }}" href="{{ route('admin.kegiatan.index') }}">Kegiatan</a>
       </div>
       <div class="side-group">

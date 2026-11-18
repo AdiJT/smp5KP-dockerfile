@@ -1,0 +1,67 @@
+@extends('layouts.admin')
+
+@section('title', 'Verifikasi Reservasi')
+@section('judul', 'Verifikasi Reservasi')
+@section('subjudul', 'Sistem tidak memblokir bentrok otomatis. Periksa jadwal lain sebelum menyetujui.')
+
+@section('content')
+        @if (session('sukses'))
+          <div class="note-box note-info" role="status" style="margin:0 0 20px">{{ session('sukses') }}</div>
+        @endif
+        <a class="btn btn-text" href="{{ route('admin.reservasi.index') }}">&larr; Kembali ke daftar</a>
+
+        <div class="admin-grid mt-16">
+          <div class="stack-24">
+            <section class="card">
+              <div class="row"><span class="mono small">{{ $reservasi->kode_unik }}</span>@include('partials.status-badge', ['status' => $reservasi->status])</div>
+              <dl class="inline mt-16">
+                <div><dt>Sarana</dt><dd>{{ $reservasi->sarana->nama_sarana }}</dd></div>
+                <div><dt>Tanggal</dt><dd>{{ $reservasi->tanggal->translatedFormat('l, j F Y') }}</dd></div>
+                <div><dt>Waktu</dt><dd>{{ $reservasi->waktu() }}</dd></div>
+                <div><dt>Pemohon</dt><dd>{{ $reservasi->nama }}</dd></div>
+                <div><dt>Instansi / Unit</dt><dd>{{ $reservasi->unit ?: '-' }}</dd></div>
+                <div><dt>No. WhatsApp</dt><dd>{{ $reservasi->no_hp }}</dd></div>
+                <div><dt>Keperluan</dt><dd>{{ $reservasi->keperluan }}</dd></div>
+                <div><dt>Dikirim</dt><dd>{{ $reservasi->created_at->translatedFormat('j F Y, H.i') }} WITA</dd></div>
+                @if ($reservasi->verifikator)
+                  <div><dt>Diverifikasi oleh</dt><dd>{{ $reservasi->verifikator->name }}</dd></div>
+                @endif
+              </dl>
+            </section>
+
+            <section class="card">
+              <h3>Jadwal lain yang sudah disetujui ({{ $reservasi->sarana->nama_sarana }}, {{ $reservasi->tanggal->translatedFormat('j M Y') }})</h3>
+              @forelse ($jadwalLain as $j)
+                <div class="spread mt-16 small"><span>{{ $j->waktu() }}</span><span class="muted">{{ $j->unit ?: $j->nama }} &bull; {{ $j->kode_unik }}</span></div>
+              @empty
+                <p class="small muted mt-8">Belum ada jadwal lain yang disetujui pada hari itu.</p>
+              @endforelse
+              <p class="hint mt-16">Daftar ini hanya bantuan. Bandingkan jamnya sendiri sebelum menyetujui.</p>
+            </section>
+          </div>
+
+          <form class="card" method="POST" action="{{ route('admin.reservasi.update', $reservasi) }}">
+            @csrf @method('PUT')
+            <h3>Keputusan</h3>
+            @if ($errors->any())
+              <div class="note-box note-danger" role="alert">Periksa kembali isian yang bertanda merah.</div>
+            @endif
+            <div class="field mt-16 {{ $errors->has('sudah_cek') ? 'invalid' : '' }}">
+              <div class="check">
+                <input id="sudah_cek" name="sudah_cek" type="checkbox" value="1">
+                <label for="sudah_cek">Saya sudah memeriksa ketersediaan sarana pada jadwal tersebut.</label>
+              </div>
+              <div class="error-text">{{ $errors->first('sudah_cek') }}</div>
+            </div>
+            <div class="field {{ $errors->has('catatan_admin') ? 'invalid' : '' }}">
+              <label for="catatan_admin">Catatan untuk Pemohon</label>
+              <textarea id="catatan_admin" name="catatan_admin" maxlength="500" placeholder="Wajib diisi jika menolak, mis. jadwal bentrok.">{{ old('catatan_admin', $reservasi->catatan_admin) }}</textarea>
+              <div class="error-text">{{ $errors->first('catatan_admin') }}</div>
+            </div>
+            <div class="row">
+              <button class="btn btn-danger" type="submit" name="aksi" value="tolak">Tolak</button>
+              <button class="btn btn-primary" type="submit" name="aksi" value="setujui">Setujui</button>
+            </div>
+          </form>
+        </div>
+@endsection

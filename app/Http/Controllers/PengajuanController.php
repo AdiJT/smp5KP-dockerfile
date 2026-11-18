@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Kunjungan;
 use App\Models\PendaftaranKegiatan;
 use App\Models\PendaftaranLomba;
+use App\Models\ReservasiSarana;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
@@ -16,6 +17,7 @@ class PengajuanController extends Controller
         Kunjungan::AWALAN_KODE => Kunjungan::class,
         PendaftaranKegiatan::AWALAN_KODE => PendaftaranKegiatan::class,
         PendaftaranLomba::AWALAN_KODE => PendaftaranLomba::class,
+        ReservasiSarana::AWALAN_KODE => ReservasiSarana::class,
     ];
 
     public function sukses()

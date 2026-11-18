@@ -1,0 +1,137 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ReservasiSarana;
+use App\Models\Sarana;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ReservasiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function sarana(array $ubah = []): Sarana
+    {
+        return Sarana::create(array_merge(['nama_sarana' => 'Aula Serbaguna', 'kategori' => 'ruang', 'kapasitas' => 200, 'status' => 'tersedia'], $ubah));
+    }
+
+    private function data(Sarana $s, array $ubah = []): array
+    {
+        return array_merge(['sarana_id' => $s->id, 'nama' => 'Budi Pemohon Rahasia', 'unit' => 'Komite Sekolah', 'no_hp' => '081234567890',
+            'tanggal' => now()->addDays(5)->toDateString(), 'jam_mulai' => '08:00', 'jam_selesai' => '12:00',
+            'keperluan' => 'Rapat komite membahas data rahasia', 'setuju' => '1', 'setuju_data' => '1'], $ubah);
+    }
+
+    private function reservasi(Sarana $s, string $status = 'menunggu', array $ubah = []): ReservasiSarana
+    {
+        $r = ReservasiSarana::create(array_merge($this->data($s), ['setuju_data' => true], $ubah));
+        $r->forceFill(['status' => $status])->save();
+
+        return $r;
+    }
+
+    public function test_pemohon_mengajukan_dan_mendapat_kode(): void
+    {
+        $s = $this->sarana();
+
+        $this->get('/reservasi')->assertOk()->assertSee('Aula Serbaguna');
+        $this->post('/reservasi', $this->data($s))->assertRedirect('/pengajuan/sukses');
+
+        $r = ReservasiSarana::firstOrFail();
+        $this->assertMatchesRegularExpression('/^RSV-[A-Z0-9]{8}$/', $r->kode_unik);
+        $this->post('/cek-status', ['kode' => $r->kode_unik])->assertSee('Reservasi Sarana')->assertSee('08.00–12.00 WITA')->assertSee('Menunggu');
+    }
+
+    public function test_validasi_jam_tanggal_dan_sarana_perbaikan(): void
+    {
+        $s = $this->sarana();
+        $rusak = $this->sarana(['nama_sarana' => 'Proyektor', 'kategori' => 'alat', 'status' => 'perbaikan']);
+
+        $this->post('/reservasi', $this->data($s, ['jam_mulai' => '12:00', 'jam_selesai' => '08:00']))->assertSessionHasErrors('jam_selesai');
+        $this->post('/reservasi', $this->data($s, ['tanggal' => now()->toDateString()]))->assertSessionHasErrors('tanggal');
+        $this->post('/reservasi', $this->data($rusak))->assertSessionHasErrors(['sarana_id' => 'Sarana tidak tersedia untuk direservasi.']);
+        $this->post('/reservasi', $this->data($s, ['website' => 'spam']))->assertSessionHasErrors('website');
+        $this->get('/reservasi')->assertDontSee('Proyektor');
+        $this->assertDatabaseCount('reservasi_sarana', 0);
+    }
+
+    public function test_tidak_ada_blokir_bentrok_otomatis(): void
+    {
+        // Sesuai batasan sistem: dua pengajuan di jam yang sama tetap diterima; admin yang memutuskan.
+        $s = $this->sarana();
+        $this->post('/reservasi', $this->data($s));
+        $this->post('/reservasi', $this->data($s));
+
+        $this->assertDatabaseCount('reservasi_sarana', 2);
+    }
+
+    public function test_kalender_publik_hanya_yang_disetujui_tanpa_data_pribadi(): void
+    {
+        $s = $this->sarana();
+        $this->reservasi($s, 'disetujui', ['unit' => 'Unit Tampil']);
+        $this->reservasi($s, 'menunggu', ['unit' => 'Unit Menunggu']);
+        $this->reservasi($s, 'disetujui', ['unit' => 'Unit Lampau', 'tanggal' => now()->subDay()->toDateString()]);
+
+        $this->get('/reservasi')->assertSee('Unit Tampil')->assertDontSee('Unit Menunggu')->assertDontSee('Unit Lampau')
+            ->assertDontSee('Budi Pemohon Rahasia')->assertDontSee('data rahasia')->assertDontSee('081234567890');
+    }
+
+    public function test_admin_wajib_cek_ketersediaan_sebelum_menyetujui(): void
+    {
+        $admin = User::factory()->create();
+        $s = $this->sarana();
+        $lain = $this->reservasi($s, 'disetujui', ['unit' => 'OSIS', 'jam_mulai' => '09:00', 'jam_selesai' => '11:00']);
+        $r = $this->reservasi($s);
+
+        // Halaman detail menampilkan jadwal lain yang sudah disetujui di hari yang sama sebagai bahan cek manual.
+        $this->actingAs($admin)->get("/admin/reservasi/{$r->id}")->assertOk()->assertSee('09.00–11.00 WITA')->assertSee($lain->kode_unik);
+
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui'])->assertSessionHasErrors('sudah_cek');
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'tolak'])->assertSessionHasErrors('catatan_admin');
+        $this->assertSame('menunggu', $r->fresh()->status);
+
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'tolak', 'catatan_admin' => 'Bentrok dengan OSIS.'])
+            ->assertRedirect("/admin/reservasi/{$r->id}");
+        $this->assertSame('ditolak', $r->fresh()->status);
+
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1']);
+        $r->refresh();
+        $this->assertSame('disetujui', $r->status);
+        $this->assertSame($admin->id, $r->diverifikasi_oleh);
+    }
+
+    public function test_admin_kelola_sarana_dan_tidak_bisa_hapus_yang_pernah_dipakai(): void
+    {
+        $admin = User::factory()->create();
+        $this->actingAs($admin)->post('/admin/sarana', ['nama_sarana' => 'Laboratorium IPA', 'kategori' => 'ruang', 'kapasitas' => 32, 'status' => 'tersedia'])
+            ->assertRedirect('/admin/sarana');
+        $s = Sarana::firstOrFail();
+
+        $this->actingAs($admin)->put("/admin/sarana/{$s->id}", ['nama_sarana' => 'Lab IPA', 'kategori' => 'ruang', 'status' => 'perbaikan']);
+        $this->assertSame('perbaikan', $s->fresh()->status);
+
+        $this->reservasi($s);
+        $this->actingAs($admin)->from('/admin/sarana')->delete("/admin/sarana/{$s->id}")->assertSessionHasErrors('hapus');
+        $this->assertDatabaseCount('sarana', 1);
+    }
+
+    public function test_halaman_admin_tampil_dan_wajib_login(): void
+    {
+        $s = $this->sarana();
+        $r = $this->reservasi($s);
+
+        $this->get('/admin/reservasi')->assertRedirect('/login');
+        $this->get('/admin/sarana')->assertRedirect('/login');
+        $this->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1'])->assertRedirect('/login');
+        $this->assertSame('menunggu', $r->fresh()->status);
+
+        $admin = User::factory()->create();
+        $this->actingAs($admin)->get('/admin/reservasi')->assertOk()->assertSee($r->kode_unik);
+        $this->actingAs($admin)->get('/admin/reservasi?status=disetujui')->assertDontSee($r->kode_unik);
+        $this->actingAs($admin)->get('/admin/sarana')->assertOk()->assertSee('Aula Serbaguna');
+        $this->actingAs($admin)->get('/admin/sarana/create')->assertOk();
+        $this->actingAs($admin)->get("/admin/sarana/{$s->id}/edit")->assertOk();
+    }
+}
