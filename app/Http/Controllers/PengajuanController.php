@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Kunjungan;
+use App\Models\PendaftaranKegiatan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
@@ -12,6 +13,7 @@ class PengajuanController extends Controller
     /** Awalan kode => model layanan. Layanan baru cukup ditambahkan di sini. */
     public const LAYANAN = [
         Kunjungan::AWALAN_KODE => Kunjungan::class,
+        PendaftaranKegiatan::AWALAN_KODE => PendaftaranKegiatan::class,
     ];
 
     public function sukses()

@@ -28,7 +28,7 @@
             <div class="icon-tile green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></div>
             <div class="stat-num">3</div>
             <div class="stat-label">Pendaftar Kegiatan Menunggu</div>
-            <a class="stat-link" href="{{ route('admin.kegiatan') }}">Lihat &rarr;</a>
+            <a class="stat-link" href="{{ route('admin.kegiatan.index') }}">Lihat &rarr;</a>
           </article>
         </div>
 
@@ -74,7 +74,7 @@
                     <td data-label="Layanan">Kegiatan</td>
                     <td data-label="Tanggal">25 Nov 2026</td>
                     <td data-label="Status"><span class="badge badge-success">Dikonfirmasi</span></td>
-                    <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.kegiatan') }}">Lihat</a></div></td>
+                    <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.kegiatan.index') }}">Lihat</a></div></td>
                   </tr>
                   <tr>
                     <td data-label="Kode"><span class="table-code">KJG-261031-3TKR</span></td>
