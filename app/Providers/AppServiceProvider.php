@@ -19,9 +19,10 @@ class AppServiceProvider extends ServiceProvider
     {
         // Nama bulan/hari pada tanggal (translatedFormat) berbahasa Indonesia, apa pun isi APP_LOCALE di .env.
         Carbon::setLocale('id');
+        app()->setLocale('id'); // pesan validasi dari lang/id/validation.php
 
         // Data profil sekolah (alamat, email, kepala sekolah, ...) dibutuhkan footer, beranda, dan halaman profil.
-        View::composer(['layouts.publik', 'publik.beranda', 'publik.profil', 'publik.spmb'], function ($view) {
+        View::composer(['layouts.publik', 'publik.*'], function ($view) {
             $view->with('profil', ProfilSekolah::ambil());
         });
 

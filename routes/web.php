@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BeritaController as AdminBeritaController;
 use App\Http\Controllers\Admin\DokumenController as AdminDokumenController;
 use App\Http\Controllers\Admin\GaleriController as AdminGaleriController;
 use App\Http\Controllers\Admin\GuruController as AdminGuruController;
+use App\Http\Controllers\Admin\KunjunganController as AdminKunjunganController;
 use App\Http\Controllers\Admin\PrestasiController as AdminPrestasiController;
 use App\Http\Controllers\Admin\ProfilController as AdminProfilController;
 use App\Http\Controllers\Admin\SpmbController as AdminSpmbController;
@@ -12,14 +13,15 @@ use App\Http\Controllers\BeritaPublikController;
 use App\Http\Controllers\DokumenPublikController;
 use App\Http\Controllers\GaleriPublikController;
 use App\Http\Controllers\GuruPublikController;
+use App\Http\Controllers\KunjunganController;
+use App\Http\Controllers\PengajuanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PrestasiPublikController;
 use App\Http\Controllers\ProfilPublikController;
 use App\Http\Controllers\SpmbPublikController;
 use Illuminate\Support\Facades\Route;
 
-// shortcut: semua halaman masih tampilan statis dari prototipe (Route::view).
-// Ganti satu per satu dengan controller saat backend fitur itu dibuat.
+// shortcut: layanan yang belum dibangun (Lomba, Reservasi, Kegiatan) masih tampilan statis prototipe (Route::view).
 
 // Halaman publik
 Route::get('/', BerandaController::class)->name('beranda');
@@ -31,13 +33,15 @@ Route::get('/berita/{berita:slug}', [BeritaPublikController::class, 'show'])->na
 Route::get('/prestasi/{prestasi}', PrestasiPublikController::class)->name('prestasi.show');
 Route::get('/spmb', SpmbPublikController::class)->name('spmb');
 Route::get('/dokumen', DokumenPublikController::class)->name('dokumen');
-Route::view('/kunjungan', 'publik.kunjungan')->name('kunjungan.create');
-Route::view('/kunjungan/sukses', 'publik.kunjungan-sukses')->name('kunjungan.sukses');
+Route::get('/kunjungan', [KunjunganController::class, 'create'])->name('kunjungan.create');
+Route::post('/kunjungan', [KunjunganController::class, 'store'])->middleware('throttle:5,1')->name('kunjungan.store');
 Route::view('/lomba', 'publik.lomba')->name('lomba.index');
 Route::view('/reservasi', 'publik.reservasi')->name('reservasi.index');
 Route::view('/kegiatan', 'publik.kegiatan')->name('kegiatan.index');
-Route::view('/pengajuan/sukses', 'publik.sukses')->name('pengajuan.sukses');
-Route::view('/cek-status', 'publik.cek-status')->name('cek-status');
+Route::get('/pengajuan/sukses', [PengajuanController::class, 'sukses'])->name('pengajuan.sukses');
+Route::get('/cek-status', [PengajuanController::class, 'cekStatus'])->name('cek-status');
+// throttle: maks 10 percobaan per menit per IP, agar kode tidak bisa ditebak beruntun.
+Route::post('/cek-status', [PengajuanController::class, 'hasil'])->middleware('throttle:10,1')->name('cek-status.hasil');
 
 // Panel admin (wajib login)
 Route::middleware('auth')->prefix('admin')->group(function () {
@@ -55,10 +59,11 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         Route::resource('guru', AdminGuruController::class)->except('show')->parameters(['guru' => 'guru']);
         Route::resource('prestasi', AdminPrestasiController::class)->except('show')->parameters(['prestasi' => 'prestasi']);
         Route::resource('dokumen', AdminDokumenController::class)->except('show')->parameters(['dokumen' => 'dokumen']);
+        Route::resource('kunjungan', AdminKunjunganController::class)->only(['index', 'show', 'update'])->parameters(['kunjungan' => 'kunjungan']);
         Route::resource('galeri', AdminGaleriController::class)->except('show')->parameters(['galeri' => 'galeri']);
 
         foreach ([
-            'kunjungan', 'lomba', 'reservasi', 'sarana', 'kegiatan', 'akun'] as $halaman) {
+            'lomba', 'reservasi', 'sarana', 'kegiatan', 'akun'] as $halaman) {
             Route::view($halaman, "admin.$halaman")->name($halaman);
         }
     });

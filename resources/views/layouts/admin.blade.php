@@ -31,7 +31,7 @@
       </div>
       <div class="side-group">
         <div class="side-label">Layanan</div>
-        <a class="{{ $menu('admin.kunjungan') }}" href="{{ route('admin.kunjungan') }}">Kunjungan</a>
+        <a class="{{ $menu('admin.kunjungan.*') }}" href="{{ route('admin.kunjungan.index') }}">Kunjungan</a>
         <a class="{{ $menu('admin.lomba') }}" href="{{ route('admin.lomba') }}">Lomba</a>
         <a class="{{ $menu('admin.reservasi') }}" href="{{ route('admin.reservasi') }}">Reservasi</a>
         <a class="{{ $menu('admin.sarana') }}" href="{{ route('admin.sarana') }}">Sarana</a>

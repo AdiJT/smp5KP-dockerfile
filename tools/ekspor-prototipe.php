@@ -204,7 +204,7 @@ $jelajah = function (array $antrean) use (&$halaman, $ambil, $tautanInternal): v
     }
 };
 
-$jelajah(['/', '/login', '/cek-status', '/kunjungan/sukses', '/pengajuan/sukses']); // dua terakhir dibuka lewat JavaScript, bukan link                    // sebagai pengunjung
+$jelajah(['/', '/login', '/cek-status', '/pengajuan/sukses']); // halaman sukses dibuka lewat redirect/JavaScript, bukan link                    // sebagai pengunjung
 $app['auth']->guard('web')->setUser($admin);                  // lalu sebagai admin
 $jelajah(['/admin']);
 $halaman = array_filter($halaman);
@@ -289,13 +289,7 @@ foreach (['style.css', 'img/logo.png'] as $aset) {
     @mkdir(dirname("$tujuan/assets/$aset"), 0777, true);
     copy("$dasar/public/assets/$aset", "$tujuan/assets/$aset");
 }
-// app.js memakai alamat absolut (/kunjungan/...) yang tidak jalan di folder statis: jadikan relatif ke halaman .html.
-$js = file_get_contents("$dasar/public/assets/app.js");
-$js = str_replace(["'/kunjungan/sukses?nama='", 'href="/kunjungan"'], ["'kunjungan/sukses.html?nama='", 'href="kunjungan.html"'], $js, $jumlahGanti);
-if ($jumlahGanti < 2) {
-    $peringatan[] = 'app.js berubah: penggantian alamat absolut tidak lengkap, periksa tools/ekspor-prototipe.php';
-}
-$tulis('assets/app.js', $js);
+copy("$dasar/public/assets/app.js", "$tujuan/assets/app.js");
 foreach ($berkasContoh as $nama => $isiBerkas) {
     $tulis("assets/contoh/$nama", $isiBerkas);
 }

@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Kunjungan;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+
+/** Halaman bersama keempat layanan: pengajuan berhasil dan Cek Status. */
+class PengajuanController extends Controller
+{
+    /** Awalan kode => model layanan. Layanan baru cukup ditambahkan di sini. */
+    public const LAYANAN = [
+        Kunjungan::AWALAN_KODE => Kunjungan::class,
+    ];
+
+    public function sukses()
+    {
+        return view('publik.sukses', ['pengajuan' => $this->cari(session('kode'))]);
+    }
+
+    public function cekStatus()
+    {
+        return view('publik.cek-status', ['pengajuan' => null, 'kode' => null]);
+    }
+
+    public function hasil(Request $request)
+    {
+        $request->merge(['kode' => strtoupper(trim((string) $request->input('kode')))]);
+        $request->validate(
+            ['kode' => ['required', 'regex:/^[A-Z]{3}-[A-Z0-9]{8}$/']],
+            ['kode.required' => 'Masukkan kode pengajuan.', 'kode.regex' => 'Format kode tidak dikenali. Contoh: KJG-8F3K29XQ.'],
+        );
+
+        return view('publik.cek-status', ['kode' => $request->kode, 'pengajuan' => $this->cari($request->kode)]);
+    }
+
+    private function cari(?string $kode): ?Model
+    {
+        $model = self::LAYANAN[substr((string) $kode, 0, 3)] ?? null;
+
+        return $model ? $model::where('kode_unik', $kode)->first() : null;
+    }
+}

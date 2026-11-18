@@ -1,0 +1,157 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Kunjungan;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class KunjunganTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function data(array $ubah = []): array
+    {
+        return array_merge([
+            'nama' => 'Yohanes Tefa',
+            'instansi' => 'Dinas Pendidikan Kota Kupang',
+            'jenis_kunjungan' => 'perpustakaan',
+            'no_hp' => '0812-3456 7890',
+            'tanggal' => now()->addDays(3)->toDateString(),
+            'keperluan' => 'Koordinasi program literasi.',
+            'setuju' => '1',
+            'setuju_data' => '1',
+            'website' => '',
+        ], $ubah);
+    }
+
+    public function test_pengunjung_mengajukan_dan_mendapat_kode_unik(): void
+    {
+        $this->post('/kunjungan', $this->data())->assertRedirect('/pengajuan/sukses');
+
+        $k = Kunjungan::firstOrFail();
+        $this->assertMatchesRegularExpression('/^KJG-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$/', $k->kode_unik);
+        $this->assertSame('menunggu', $k->fresh()->status);
+        $this->assertSame('081234567890', $k->no_hp); // spasi dan strip dibersihkan
+        $this->assertTrue($k->setuju_data);
+
+        // Halaman sukses menampilkan kode sekali (dari session), lalu tidak lagi.
+        $this->withSession(['kode' => $k->kode_unik])->get('/pengajuan/sukses')->assertSee($k->kode_unik)->assertSee('Yohanes Tefa');
+        $this->get('/pengajuan/sukses')->assertOk()->assertDontSee($k->kode_unik)->assertSee('Tidak ada pengajuan baru');
+    }
+
+    public function test_kode_unik_berbeda_setiap_pengajuan(): void
+    {
+        $this->post('/kunjungan', $this->data());
+        $this->post('/kunjungan', $this->data());
+
+        $this->assertSame(2, Kunjungan::distinct()->count('kode_unik'));
+    }
+
+    public function test_validasi_dan_persetujuan_data_wajib(): void
+    {
+        $this->post('/kunjungan', $this->data([
+            'nama' => '', 'no_hp' => '12345', 'tanggal' => now()->toDateString(), 'jenis_kunjungan' => 'piknik', 'setuju_data' => null,
+        ]))->assertSessionHasErrors(['nama', 'no_hp', 'tanggal', 'jenis_kunjungan', 'setuju_data']);
+
+        $this->assertDatabaseCount('kunjungan', 0);
+    }
+
+    public function test_pesan_validasi_berbahasa_indonesia(): void
+    {
+        $this->post('/kunjungan', $this->data(['nama' => '']))->assertSessionHasErrors(['nama' => 'Nama wajib diisi.']);
+    }
+
+    public function test_honeypot_menolak_bot(): void
+    {
+        $this->post('/kunjungan', $this->data(['website' => 'http://spam.example']))->assertSessionHasErrors('website');
+        $this->assertDatabaseCount('kunjungan', 0);
+    }
+
+    public function test_pengunjung_tidak_bisa_menyetujui_sendiri(): void
+    {
+        $this->post('/kunjungan', $this->data(['status' => 'disetujui', 'kode_unik' => 'KJG-AAAAAAAA', 'catatan_admin' => 'x']));
+
+        $k = Kunjungan::firstOrFail()->fresh();
+        $this->assertSame('menunggu', $k->status);
+        $this->assertNotSame('KJG-AAAAAAAA', $k->kode_unik);
+        $this->assertNull($k->catatan_admin);
+    }
+
+    public function test_pengiriman_form_dibatasi(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/kunjungan', $this->data());
+        }
+        $this->post('/kunjungan', $this->data())->assertStatus(429); // terlalu sering
+
+        $this->assertDatabaseCount('kunjungan', 5);
+    }
+
+    public function test_cek_status_menampilkan_status_tanpa_data_pribadi(): void
+    {
+        $k = Kunjungan::create($this->data(['no_hp' => '081299998888']) + ['setuju_data' => true]);
+        $k->forceFill(['status' => 'ditolak', 'catatan_admin' => 'Jadwal bentrok dengan ujian.'])->save();
+
+        $this->get('/cek-status')->assertOk();
+        $this->post('/cek-status', ['kode' => strtolower($k->kode_unik)])   // huruf kecil tetap dikenali
+            ->assertOk()->assertSee($k->kode_unik)->assertSee('Ditolak')->assertSee('Jadwal bentrok dengan ujian.')
+            ->assertDontSee('081299998888')->assertDontSee('Yohanes Tefa');
+    }
+
+    public function test_cek_status_kode_salah_atau_format_salah(): void
+    {
+        $this->post('/cek-status', ['kode' => 'KJG-ZZZZZZZZ'])->assertOk()->assertSee('Kode tidak ditemukan');
+        $this->post('/cek-status', ['kode' => 'abc'])->assertSessionHasErrors('kode');
+        $this->post('/cek-status', ['kode' => 'XYZ-ZZZZZZZZ'])->assertOk()->assertSee('Kode tidak ditemukan');
+    }
+
+    public function test_cek_status_dibatasi_agar_kode_tidak_bisa_ditebak(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->post('/cek-status', ['kode' => 'KJG-ZZZZZZZZ']);
+        }
+        $this->post('/cek-status', ['kode' => 'KJG-ZZZZZZZZ'])->assertStatus(429);
+    }
+
+    public function test_admin_wajib_login(): void
+    {
+        $k = Kunjungan::create($this->data() + ['setuju_data' => true]);
+
+        $this->get('/admin/kunjungan')->assertRedirect('/login');
+        $this->get("/admin/kunjungan/{$k->id}")->assertRedirect('/login');
+        $this->put("/admin/kunjungan/{$k->id}", ['aksi' => 'setujui', 'jadwal_konfirmasi' => '2030-01-01 09:00'])->assertRedirect('/login');
+        $this->assertSame('menunggu', $k->fresh()->status);
+    }
+
+    public function test_admin_menyetujui_dengan_jadwal_dan_menolak_dengan_catatan(): void
+    {
+        $admin = User::factory()->create();
+        $k = Kunjungan::create($this->data() + ['setuju_data' => true]);
+
+        // Setujui tanpa jadwal ditolak; tolak tanpa catatan ditolak.
+        $this->actingAs($admin)->put("/admin/kunjungan/{$k->id}", ['aksi' => 'setujui'])->assertSessionHasErrors('jadwal_konfirmasi');
+        $this->actingAs($admin)->put("/admin/kunjungan/{$k->id}", ['aksi' => 'tolak'])->assertSessionHasErrors('catatan_admin');
+        $this->assertSame('menunggu', $k->fresh()->status);
+
+        $this->actingAs($admin)->put("/admin/kunjungan/{$k->id}", ['aksi' => 'setujui', 'jadwal_konfirmasi' => '2030-01-15T09:30'])
+            ->assertRedirect("/admin/kunjungan/{$k->id}");
+        $k->refresh();
+        $this->assertSame('disetujui', $k->status);
+        $this->assertSame($admin->id, $k->diverifikasi_oleh);
+        $this->post('/cek-status', ['kode' => $k->kode_unik])->assertSee('15 Januari 2030, 09.30 WITA');
+    }
+
+    public function test_halaman_admin_tampil_dan_bisa_difilter(): void
+    {
+        $admin = User::factory()->create();
+        $a = Kunjungan::create($this->data(['nama' => 'Pengunjung Menunggu']) + ['setuju_data' => true]);
+        $b = Kunjungan::create($this->data(['nama' => 'Pengunjung Ditolak']) + ['setuju_data' => true]);
+        $b->forceFill(['status' => 'ditolak'])->save();
+
+        $this->actingAs($admin)->get('/admin/kunjungan')->assertOk()->assertSee('Pengunjung Menunggu')->assertSee('Pengunjung Ditolak');
+        $this->actingAs($admin)->get('/admin/kunjungan?status=ditolak')->assertDontSee('Pengunjung Menunggu')->assertSee('Pengunjung Ditolak');
+        $this->actingAs($admin)->get("/admin/kunjungan/{$a->id}")->assertOk()->assertSee($a->no_hp);
+    }
+}

@@ -10,7 +10,7 @@
             <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg></div>
             <div class="stat-num">12</div>
             <div class="stat-label">Kunjungan Menunggu</div>
-            <a class="stat-link" href="{{ route('admin.kunjungan') }}">Lihat &rarr;</a>
+            <a class="stat-link" href="{{ route('admin.kunjungan.index') }}">Lihat &rarr;</a>
           </article>
           <article class="card stat-card">
             <div class="icon-tile amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></div>
@@ -36,7 +36,7 @@
           <section class="card" style="padding:0">
             <div class="panel-head">
               <h2>Antrean Verifikasi Terbaru</h2>
-              <a class="btn btn-text small" href="{{ route('admin.kunjungan') }}">Lihat semua</a>
+              <a class="btn btn-text small" href="{{ route('admin.kunjungan.index') }}">Lihat semua</a>
             </div>
             <div class="table-wrap">
               <table>
@@ -50,7 +50,7 @@
                     <td data-label="Layanan">Kunjungan</td>
                     <td data-label="Tanggal">5 Nov 2026</td>
                     <td data-label="Status"><span class="badge badge-warning">Menunggu</span></td>
-                    <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.kunjungan') }}">Verifikasi</a></div></td>
+                    <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.kunjungan.index') }}">Verifikasi</a></div></td>
                   </tr>
                   <tr>
                     <td data-label="Kode"><span class="table-code">LMB-261103-M4XA</span></td>
@@ -82,7 +82,7 @@
                     <td data-label="Layanan">Kunjungan</td>
                     <td data-label="Tanggal">4 Nov 2026</td>
                     <td data-label="Status"><span class="badge badge-success">Disetujui</span></td>
-                    <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.kunjungan') }}">Lihat</a></div></td>
+                    <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.kunjungan.index') }}">Lihat</a></div></td>
                   </tr>
                 </tbody>
               </table>
@@ -109,7 +109,7 @@
               <h3>Akses Cepat</h3>
               <div class="quick-grid mt-16">
                 <a class="btn btn-outline btn-block" href="{{ route('admin.berita.create') }}">Tulis Berita</a>
-                <a class="btn btn-outline btn-block" href="{{ route('admin.kunjungan') }}">Verifikasi Kunjungan</a>
+                <a class="btn btn-outline btn-block" href="{{ route('admin.kunjungan.index') }}">Verifikasi Kunjungan</a>
                 <a class="btn btn-outline btn-block" href="{{ route('admin.lomba') }}">Buat Lomba</a>
               </div>
             </section>

@@ -7,31 +7,54 @@
     <section class="page-head">
       <div class="container center">
         <h1>Cek Status Pengajuan</h1>
-        <p class="lead" style="margin-left:auto;margin-right:auto">Masukkan kode pengajuan untuk melihat status kunjungan, lomba, reservasi, atau agenda Anda.</p>
+        <p class="lead" style="margin-left:auto;margin-right:auto">Masukkan kode pengajuan untuk melihat status kunjungan, lomba, reservasi, atau kegiatan Anda.</p>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
         <div class="card" style="max-width:760px;margin:0 auto">
-          <form id="formCek" class="cek-form">
+          <form class="cek-form" method="POST" action="{{ route('cek-status.hasil') }}">
+            @csrf
             <div class="search" style="flex:1;max-width:none">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <input id="kodeStatus" type="text" placeholder="Contoh: KJG-261103-7KQ2" autocomplete="off" aria-label="Kode pengajuan">
+              <input name="kode" type="text" value="{{ old('kode', $kode) }}" placeholder="Contoh: KJG-8F3K29XQ" maxlength="20" autocomplete="off" aria-label="Kode pengajuan" required>
             </div>
             <button class="btn btn-primary" type="submit">Cek Status</button>
           </form>
-          <p class="hint mt-8">Kode terdiri dari 3 huruf, tanggal, dan 4 karakter acak. Satu kolom untuk semua layanan.</p>
-          <div class="row tiny muted mt-8">
-            <span>Coba contoh:</span>
-            <button class="btn btn-text tiny" type="button" data-kode-demo="KJG-261103-7KQ2">Kunjungan</button>>
-            <button class="btn btn-text tiny" type="button" data-kode-demo="LMB-261103-M4XA">Lomba (revisi)</button>
-            <button class="btn btn-text tiny" type="button" data-kode-demo="RSV-261102-9BHT">Reservasi</button>
-            <button class="btn btn-text tiny" type="button" data-kode-demo="AGT-261101-P6WD">Kegiatan</button>
-          </div>
+          @error('kode')
+            <div class="note-box note-danger" role="alert">{{ $message }}</div>
+          @else
+            <p class="hint mt-8">Kode terdiri dari 3 huruf awalan layanan dan 8 karakter acak. Satu kolom untuk semua layanan.</p>
+          @enderror
         </div>
 
-        <div id="hasilStatus" style="max-width:760px;margin:0 auto"></div>
+        <div style="max-width:760px;margin:0 auto">
+          @if ($kode && ! $pengajuan)
+            <div class="card center mt-24" style="padding:40px">
+              <h3>Kode tidak ditemukan</h3>
+              <p class="small muted mt-8">Periksa kembali kode Anda, termasuk huruf dan tanda hubungnya.</p>
+            </div>
+          @elseif ($pengajuan)
+            <div class="card result-card mt-24">
+              <div class="result-head">
+                <div><div class="tiny muted">Kode Pengajuan</div><div class="result-code mono">{{ $pengajuan->kode_unik }}</div></div>
+                @include('partials.status-badge', ['status' => $pengajuan->status])
+              </div>
+              <div class="row" style="margin-bottom:16px"><span class="badge badge-neutral">{{ $pengajuan::NAMA_LAYANAN }}</span></div>
+              <dl class="detail-grid">
+                @foreach ($pengajuan->ringkasan() as $label => $nilai)
+                  <div><dt>{{ $label }}</dt><dd>{{ $nilai }}</dd></div>
+                @endforeach
+                <div><dt>Diajukan</dt><dd>{{ $pengajuan->created_at->translatedFormat('j F Y, H.i') }} WITA</dd></div>
+              </dl>
+              @if (filled($pengajuan->catatan()))
+                <div class="note-box {{ $pengajuan->status === 'ditolak' ? 'note-danger' : 'note-info' }}"><strong>Catatan Admin</strong><p class="mt-8">{{ $pengajuan->catatan() }}</p></div>
+              @endif
+              <div class="note-box note-info">Tidak ada notifikasi otomatis. Simpan kode Anda dan cek halaman ini secara berkala.</div>
+            </div>
+          @endif
+        </div>
 
         <div class="center mt-24">
           <a class="btn btn-text" href="{{ route('kunjungan.create') }}">Ajukan kunjungan lain</a>

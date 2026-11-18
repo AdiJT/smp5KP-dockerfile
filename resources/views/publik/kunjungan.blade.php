@@ -6,7 +6,7 @@
   <main>
     <section class="page-head">
       <div class="container">
-        <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><a href="{{ route('beranda') }}#agenda">Layanan</a><span>/</span><span>Kunjungan Tamu</span></div>
+        <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><span>Layanan</span><span>/</span><span>Kunjungan Tamu</span></div>
         <h1>Ajukan Kunjungan</h1>
         <p class="lead">Isi formulir berikut untuk mengajukan jadwal kunjungan ke sekolah. Tidak perlu membuat akun.</p>
       </div>
@@ -14,64 +14,68 @@
 
     <section class="section">
       <div class="container split-form">
-        <form class="card" id="formKunjungan" novalidate>
+        <form class="card" method="POST" action="{{ route('kunjungan.store') }}">
+          @csrf
+          @include('partials.honeypot')
           <h2 style="font-size:20px">Data Pengunjung</h2>
           <p class="small muted mt-8">Field bertanda <span class="req">*</span> wajib diisi.</p>
 
+          @if ($errors->any())
+            <div class="note-box note-danger" role="alert">Periksa kembali isian yang bertanda merah.</div>
+          @endif
+
           <div class="mt-24">
-            <div class="field">
+            <div class="field {{ $errors->has('nama') ? 'invalid' : '' }}">
               <label for="nama">Nama Lengkap <span class="req">*</span></label>
-              <input id="nama" name="nama" type="text" placeholder="Contoh: Yohanes Tefa" required autocomplete="name">
-              <div class="error-text">Nama lengkap wajib diisi.</div>
+              <input id="nama" name="nama" type="text" maxlength="150" value="{{ old('nama') }}" placeholder="Contoh: Yohanes Tefa" required autocomplete="name">
+              <div class="error-text">{{ $errors->first('nama') }}</div>
             </div>
-            <div class="field">
+            <div class="field {{ $errors->has('instansi') ? 'invalid' : '' }}">
               <label for="instansi">Instansi / Asal <span class="req">*</span></label>
-              <input id="instansi" name="instansi" type="text" placeholder="Contoh: Dinas Pendidikan Kota Kupang" required autocomplete="organization">
-              <div class="error-text">Instansi atau asal wajib diisi.</div>
+              <input id="instansi" name="instansi" type="text" maxlength="150" value="{{ old('instansi') }}" placeholder="Contoh: Dinas Pendidikan Kota Kupang" required autocomplete="organization">
+              <div class="error-text">{{ $errors->first('instansi') }}</div>
             </div>
-            <div class="field">
-              <label for="jenisKunjungan">Jenis Kunjungan <span class="req">*</span></label>
-              <select id="jenisKunjungan" name="jenis" required>
+            <div class="field {{ $errors->has('jenis_kunjungan') ? 'invalid' : '' }}">
+              <label for="jenis_kunjungan">Jenis Kunjungan <span class="req">*</span></label>
+              <select id="jenis_kunjungan" name="jenis_kunjungan" required>
                 <option value="">Pilih jenis kunjungan</option>
-                <option>Kunjungan dinas / instansi</option>
-                <option>Studi banding / penelitian</option>
-                <option>Kunjungan perpustakaan</option>
-                <option>Orang tua / wali murid</option>
-                <option>Lainnya</option>
+                @foreach (\App\Models\Kunjungan::JENIS as $nilai => $label)
+                  <option value="{{ $nilai }}" @selected(old('jenis_kunjungan') === $nilai)>{{ $label }}</option>
+                @endforeach
               </select>
-              <div class="error-text">Jenis kunjungan wajib dipilih.</div>
+              <div class="error-text">{{ $errors->first('jenis_kunjungan') }}</div>
             </div>
-            <div class="field">
-              <label for="wa">Nomor WhatsApp <span class="req">*</span></label>
-              <input id="wa" name="wa" type="tel" inputmode="tel" placeholder="08xx xxxx xxxx" required autocomplete="tel">
-              <div class="hint">Dipakai admin untuk konfirmasi jadwal.</div>
-              <div class="error-text">Nomor WhatsApp wajib diisi.</div>
+            <div class="field {{ $errors->has('no_hp') ? 'invalid' : '' }}">
+              <label for="no_hp">Nomor WhatsApp <span class="req">*</span></label>
+              <input id="no_hp" name="no_hp" type="tel" inputmode="tel" maxlength="20" value="{{ old('no_hp') }}" placeholder="08xx xxxx xxxx" required autocomplete="tel">
+              <div class="hint">Hanya dilihat admin, untuk konfirmasi jadwal.</div>
+              <div class="error-text">{{ $errors->first('no_hp') }}</div>
             </div>
-            <div class="field">
+            <div class="field {{ $errors->has('tanggal') ? 'invalid' : '' }}">
               <label for="tanggal">Tanggal Kunjungan <span class="req">*</span></label>
-              <input id="tanggal" name="tanggal" type="date" value="2026-11-05" required>
-              <div class="hint">Pilih tanggal minimal H+1. Jadwal final ditentukan admin.</div>
-              <div class="error-text">Tanggal kunjungan wajib diisi.</div>
+              <input id="tanggal" name="tanggal" type="date" min="{{ now()->addDay()->toDateString() }}" value="{{ old('tanggal') }}" required>
+              <div class="hint">Paling cepat besok. Jadwal final ditentukan admin.</div>
+              <div class="error-text">{{ $errors->first('tanggal') }}</div>
             </div>
-            <div class="field">
+            <div class="field {{ $errors->has('keperluan') ? 'invalid' : '' }}">
               <label for="keperluan">Keperluan <span class="req">*</span></label>
-              <textarea id="keperluan" name="keperluan" maxlength="300" placeholder="Jelaskan tujuan kunjungan Anda" required data-counter="hitungKeperluan"></textarea>
+              <textarea id="keperluan" name="keperluan" maxlength="300" placeholder="Jelaskan tujuan kunjungan Anda" required data-counter="hitungKeperluan">{{ old('keperluan') }}</textarea>
               <div class="spread"><div class="hint">Maksimal 300 karakter.</div><div class="hint" id="hitungKeperluan">0/300</div></div>
-              <div class="error-text">Keperluan wajib diisi.</div>
+              <div class="error-text">{{ $errors->first('keperluan') }}</div>
             </div>
-            <div class="field">
+            <div class="field {{ $errors->has('setuju') ? 'invalid' : '' }}">
               <div class="check">
-                <input id="setuju" name="setuju" type="checkbox" required>
+                <input id="setuju" name="setuju" type="checkbox" value="1" @checked(old('setuju')) required>
                 <label for="setuju">Saya menyatakan data yang diisi benar.</label>
               </div>
-              <div class="error-text">Centang pernyataan sebelum mengirim.</div>
+              <div class="error-text">{{ $errors->first('setuju') }}</div>
             </div>
-            <div class="field">
+            <div class="field {{ $errors->has('setuju_data') ? 'invalid' : '' }}">
               <div class="check">
-                <input id="pdp" name="pdp" type="checkbox" required>
-                <label for="pdp">Saya setuju data pribadi saya hanya digunakan untuk keperluan layanan ini, sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</label>
+                <input id="setuju_data" name="setuju_data" type="checkbox" value="1" @checked(old('setuju_data')) required>
+                <label for="setuju_data">Saya setuju data pribadi saya hanya digunakan untuk keperluan layanan ini, sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</label>
               </div>
-              <div class="error-text">Persetujuan data pribadi wajib dicentang.</div>
+              <div class="error-text">{{ $errors->first('setuju_data') }}</div>
             </div>
           </div>
 
@@ -96,11 +100,13 @@
             <p class="small mt-8">Senin&ndash;Jumat, 08.00&ndash;14.00 WITA</p>
             <p class="small muted">Sabtu&ndash;Minggu dan hari libur nasional tutup.</p>
           </div>
-          <div class="card">
-            <h3>Butuh bantuan?</h3>
-            <p class="small mt-8">Email Tata Usaha: smpnegeri5kupang.80@gmail.com</p>
-            <a class="card-link" href="#" data-soon="WhatsApp Tata Usaha">Hubungi via WhatsApp</a>
-          </div>
+          @if ($profil->email || $profil->telepon)
+            <div class="card">
+              <h3>Butuh bantuan?</h3>
+              @if ($profil->telepon)<p class="small mt-8">Telepon: {{ $profil->telepon }}</p>@endif
+              @if ($profil->email)<p class="small mt-8">Email: {{ $profil->email }}</p>@endif
+            </div>
+          @endif
         </aside>
       </div>
     </section>
