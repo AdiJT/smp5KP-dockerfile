@@ -106,28 +106,50 @@ class AkunTest extends TestCase
         $this->assertDatabaseMissing('users', ['username' => 'penyusup']);
     }
 
-    public function test_operator_tidak_bisa_mengunci_dirinya_sendiri(): void
+    public function test_operator_tidak_bisa_menambah_operator_lain(): void
     {
         $operator = User::factory()->create(['username' => 'operator']);
-        User::factory()->create(); // operator lain ada
-        $data = ['name' => $operator->name, 'username' => 'operator', 'email' => $operator->email];
 
-        $this->actingAs($operator)->put("/admin/akun/{$operator->id}", $data + ['peran' => ['berita'], 'aktif' => '1'])->assertSessionHasErrors('peran');
-        $this->actingAs($operator)->put("/admin/akun/{$operator->id}", $data + ['peran' => ['operator']])->assertSessionHasErrors('peran'); // nonaktif
+        $this->actingAs($operator)->post('/admin/akun', $this->akunBaru(['peran' => ['operator']]))->assertSessionHasErrors('peran.0');
+        $this->actingAs($operator)->post('/admin/akun', $this->akunBaru(['peran' => ['galeri', 'operator']]))->assertSessionHasErrors('peran.1');
+        $this->assertDatabaseMissing('users', ['username' => 'humas']);
 
-        $this->assertTrue($operator->fresh()->adalahOperator());
-        $this->assertTrue($operator->fresh()->aktif);
+        $this->actingAs($operator)->post('/admin/akun', $this->akunBaru())->assertSessionHasNoErrors();
+        $this->assertSame(1, User::whereJsonContains('peran', 'operator')->count());
     }
 
-    public function test_harus_selalu_ada_operator_aktif(): void
+    public function test_operator_tidak_bisa_menaikkan_pengelola_menjadi_operator(): void
     {
-        $operatorA = User::factory()->create();
-        $operatorB = User::factory()->create();
-        $data = fn (User $u) => ['name' => $u->name, 'username' => $u->username, 'email' => $u->email, 'aktif' => '1'];
+        $operator = User::factory()->create();
+        $u = User::factory()->peran('galeri')->create(['username' => 'humas']);
 
-        // B boleh diturunkan selama A masih operator aktif.
-        $this->actingAs($operatorA)->put("/admin/akun/{$operatorB->id}", $data($operatorB) + ['peran' => ['galeri']])->assertSessionHasNoErrors();
-        $this->assertFalse($operatorB->fresh()->adalahOperator());
+        $this->actingAs($operator)->put("/admin/akun/{$u->id}", ['name' => $u->name, 'username' => 'humas', 'email' => $u->email, 'peran' => ['operator'], 'aktif' => '1'])
+            ->assertSessionHasErrors('peran.0');
+
+        $this->assertSame(['galeri'], $u->fresh()->peran);
+    }
+
+    public function test_akun_operator_tetap_operator_dan_aktif_walau_dikirim_role_lain(): void
+    {
+        $operator = User::factory()->create(['username' => 'operator']);
+
+        $this->actingAs($operator)->put("/admin/akun/{$operator->id}", ['name' => 'Nama Baru', 'username' => 'operator', 'email' => $operator->email, 'peran' => ['berita']])
+            ->assertSessionHasNoErrors();
+
+        $o = $operator->fresh();
+        $this->assertSame('Nama Baru', $o->name);
+        $this->assertSame(['operator'], $o->peran);
+        $this->assertTrue($o->aktif); // checkbox aktif tidak dikirim, tetap aktif
+    }
+
+    public function test_form_akun_tidak_menawarkan_role_operator(): void
+    {
+        $operator = User::factory()->create();
+        $u = User::factory()->peran('galeri')->create();
+
+        $this->actingAs($operator)->get('/admin/akun/create')->assertOk()->assertDontSee('value="operator"', false)->assertSee('Pengelola Galeri');
+        $this->actingAs($operator)->get("/admin/akun/{$operator->id}/edit")->assertOk()->assertDontSee('name="peran[]"', false);
+        $this->actingAs($operator)->get("/admin/akun/{$u->id}/edit")->assertOk()->assertSee('name="peran[]"', false);
     }
 
     public function test_halaman_breeze_lama_sudah_tidak_ada(): void

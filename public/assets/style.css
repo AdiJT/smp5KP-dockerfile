@@ -418,7 +418,7 @@ img, svg { display: block; }
 }
 .sidebar .brand { padding: 0 8px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
 .side-group { margin-bottom: 16px; }
-.side-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 12px 6px; }
+.side-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--warning); padding: 0 12px 6px; }
 .side-link { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: var(--r-md); font-size: 14px; color: var(--text); }
 .side-link:hover { background: #EFF2F7; }
 .side-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }

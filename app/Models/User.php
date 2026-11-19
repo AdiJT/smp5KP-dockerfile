@@ -30,6 +30,12 @@ class User extends Authenticatable
         'reservasi' => 'Pengelola Reservasi & Sarana',
     ];
 
+    /** Role yang boleh diberikan lewat Kelola Akun. Operator hanya satu (akun email sekolah), tidak bisa ditambah dari aplikasi. */
+    public static function peranBisaDiberikan(): array
+    {
+        return array_diff_key(self::PERAN, ['operator' => true]);
+    }
+
     protected function casts(): array
     {
         return [

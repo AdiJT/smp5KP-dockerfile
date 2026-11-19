@@ -47,21 +47,25 @@
             </div>
           </div>
 
-          <div class="field {{ $errors->has('peran') || $errors->has('peran.*') ? 'invalid' : '' }}">
-            <label>Role <span class="req">*</span></label>
-            @php($dipilih = old('peran', $akun->peran ?? []))
-            <div class="grid-2-sm">
-              @foreach (\App\Models\User::PERAN as $nilai => $label)
-                <label class="check"><input type="checkbox" name="peran[]" value="{{ $nilai }}" @checked(in_array($nilai, $dipilih, true))> {{ $label }}</label>
-              @endforeach
+          @if ($akun->adalahOperator())
+            <div class="note-box note-info" style="margin:0 0 20px">Akun ini adalah <strong>Operator</strong> (satu-satunya). Role dan statusnya tidak dapat diubah. Anda hanya bisa mengubah data dan password.</div>
+          @else
+            <div class="field {{ $errors->has('peran') || $errors->has('peran.*') ? 'invalid' : '' }}">
+              <label>Role <span class="req">*</span></label>
+              @php($dipilih = old('peran', $akun->peran ?? []))
+              <div class="grid-2-sm">
+                @foreach (\App\Models\User::peranBisaDiberikan() as $nilai => $label)
+                  <label class="check"><input type="checkbox" name="peran[]" value="{{ $nilai }}" @checked(in_array($nilai, $dipilih, true))> {{ $label }}</label>
+                @endforeach
+              </div>
+              <div class="hint">Pilih satu atau lebih. Setiap role hanya membuka menu miliknya. Role Operator tidak bisa diberikan karena hanya ada satu Operator.</div>
+              <div class="error-text">{{ $errors->first('peran') ?: $errors->first('peran.*') }}</div>
             </div>
-            <div class="hint">Operator dapat membuka semua menu, termasuk Kelola Akun dan Log. Role lain hanya membuka menu miliknya.</div>
-            <div class="error-text">{{ $errors->first('peran') ?: $errors->first('peran.*') }}</div>
-          </div>
 
-          <label class="check" style="margin-bottom:20px">
-            <input type="checkbox" name="aktif" value="1" @checked(old('aktif', $akun->aktif))> Akun aktif (bisa login)
-          </label>
+            <label class="check" style="margin-bottom:20px">
+              <input type="checkbox" name="aktif" value="1" @checked(old('aktif', $akun->aktif))> Akun aktif (bisa login)
+            </label>
+          @endif
 
           <div class="row">
             <button class="btn btn-primary" type="submit">Simpan</button>

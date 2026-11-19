@@ -33,7 +33,7 @@ Batasan: pengiriman form dibatasi jumlahnya per menit. Kalau ditolak karena terl
 Aturan akun:
 - Akun **dibuat dan di-reset password-nya hanya oleh Operator**. Pengelola tidak bisa mengganti akun atau password sendiri. Lupa password: minta ke Operator.
 - Akun tidak dihapus, hanya dinonaktifkan. Akun nonaktif langsung keluar dan tidak bisa login.
-- Satu akun boleh punya lebih dari satu role. Menunya jadi gabungan.
+- Hanya ada **satu Operator**, yaitu akun email sekolah. Operator tidak bisa menambah Operator lain, hanya memberi role pengelola. Satu akun pengelola boleh punya lebih dari satu role, menunya jadi gabungan.
 - Login berhasil dan gagal tercatat di Log History.
 
 ## 3. Cara pakai per role
@@ -57,11 +57,11 @@ Aturan umum: foto JPG/PNG maksimal 5 MB, kolom bertanda `*` wajib diisi, dan set
 Satu-satunya role yang mengelola akun, profil, guru, dan log. Bisa membuka semua menu lain.
 
 **Kelola Akun** (menu Sistem):
-1. **Tambah akun**: isi nama, username (huruf, angka, strip, garis bawah, tanpa spasi), email, password sementara beserta konfirmasinya, centang role (minimal satu), dan status aktif.
-2. **Ubah role**: buka akun, ubah centang role, simpan.
+1. **Tambah akun**: isi nama, username (huruf, angka, strip, garis bawah, tanpa spasi), email, password sementara beserta konfirmasinya, centang role pengelola (minimal satu, tanpa pilihan Operator), dan status aktif.
+2. **Ubah role pengelola**: buka akun, ubah centang role, simpan.
 3. **Reset password**: buka akun, isi password baru, simpan, lalu beri tahu pemiliknya. Sarankan penggantian berkala.
 4. **Nonaktifkan** akun yang tidak dipakai lagi (tidak ada tombol hapus).
-5. Pengaman: Operator tidak bisa menurunkan role Operator-nya sendiri atau menonaktifkan dirinya, dan harus selalu ada minimal satu Operator aktif.
+5. Akun Operator tidak bisa diubah role dan statusnya, dan Operator tidak bisa menaikkan akun lain menjadi Operator. Yang bisa diubah pada akun Operator hanya data dan password.
 
 **Profil Sekolah**: satu form berisi nama, NPSN, akreditasi, kepala sekolah beserta fotonya, sambutan, sejarah, visi, misi, struktur organisasi, alamat, telepon, dan email. Datanya dipakai di beranda, halaman profil, dan footer. Setelah simpan, cek halaman publik.
 

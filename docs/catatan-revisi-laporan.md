@@ -6,7 +6,7 @@ Daftar ini merangkum perubahan sistem sejak draf laporan (`laporan-kp.md`), bese
 
 | Perubahan | Alasan | Dampak di laporan |
 |---|---|---|
-| Role akun (9 role, satu akun boleh lebih dari satu) | Pembagian tugas pengelola konten dan layanan | Bab III: kebutuhan fungsional, use case. Bab IV: tampilan dan kasus uji |
+| Role akun (Operator tunggal + 8 role pengelola, satu akun pengelola boleh lebih dari satu role) | Pembagian tugas pengelola konten dan layanan | Bab III: kebutuhan fungsional, use case. Bab IV: tampilan dan kasus uji |
 | Login dengan username atau email | Mempermudah pengelola | Bab III: kebutuhan fungsional |
 | Akun dibuat dan di-reset passwordnya hanya oleh operator | Sistem tanpa email, kontrol akses terpusat | Bab III: batasan sistem |
 | Log history (siapa, role apa, modul, kolom berubah), disimpan 30 hari (bisa diatur) | Jejak audit perubahan, hanya dilihat operator | Bab III: kebutuhan fungsional dan nonfungsional, ERD. Bab IV |
@@ -37,7 +37,7 @@ Tambahkan kelompok baru setelah Modul Pendaftaran Kegiatan Sekolah.
 **F. Modul Akun, Role, dan Log History**
 
 1. Login: pengguna masuk dengan username atau email dan password.
-2. Manajemen Akun: Operator membuat akun, menentukan satu atau beberapa role, menonaktifkan akun, dan mengatur ulang password. Akun tidak dihapus agar riwayat tetap utuh.
+2. Manajemen Akun: Operator membuat akun, menentukan satu atau beberapa role pengelola (Operator hanya satu dan tidak dapat ditambah), menonaktifkan akun, dan mengatur ulang password. Akun tidak dihapus agar riwayat tetap utuh.
 3. Pembatasan Akses: setiap pengguna hanya melihat dan membuka menu sesuai role-nya. Operator dapat membuka semua menu.
 4. Tampilan Role: halaman utama (dashboard) menuliskan role pengguna yang sedang login.
 5. Log History: sistem mencatat setiap penambahan, perubahan, penghapusan, dan verifikasi data beserta akun, role, dan modulnya, serta login berhasil dan gagal. Log hanya dapat dilihat Operator dan dapat difilter berdasarkan role, modul, aksi, akun, dan tanggal.
@@ -97,8 +97,8 @@ Pengujian otomatis aplikasi: 141 kasus uji lulus. Contoh kasus untuk tabel black
 | 5 | Pengelola Galeri membuka alamat menu Kunjungan | HTTP 403 (ditolak) |
 | 6 | Pengelola mengakses Kelola Akun atau Log | HTTP 403 (ditolak) |
 | 7 | Akun dengan role Galeri dan Kunjungan | Sidebar menampilkan gabungan kedua menu |
-| 8 | Operator menurunkan role dirinya sendiri | Ditolak dengan pesan |
-| 9 | Operator menonaktifkan satu-satunya operator aktif | Ditolak dengan pesan |
+| 8 | Operator memberi role Operator kepada akun baru atau akun pengelola | Ditolak dengan pesan |
+| 9 | Operator mengubah role atau menonaktifkan akun Operator | Tidak berubah (role dan status tetap) |
 | 10 | Pengelola mengubah berita | Log mencatat akun, role "Pengelola Berita & Prestasi", aksi "Ubah", dan nama kolom yang berubah |
 | 11 | Isi berita diubah | Isi tidak tampil di log, hanya nama kolom |
 | 12 | Pengunjung mengajukan kunjungan | Log mencatat "Pengunjung", kode pengajuan, tanpa nama atau nomor HP |

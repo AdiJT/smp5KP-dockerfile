@@ -42,7 +42,11 @@ class AkunController extends Controller
         if ($request->filled('password')) {
             $akun->password = $request->password;
         }
-        $akun->forceFill(['peran' => array_values($request->peran), 'aktif' => $request->boolean('aktif')])->save();
+        // Akun operator tetap operator dan aktif; hanya akun pengelola yang role dan statusnya bisa diubah.
+        if (! $akun->adalahOperator()) {
+            $akun->forceFill(['peran' => array_values($request->peran), 'aktif' => $request->boolean('aktif')]);
+        }
+        $akun->save();
 
         return redirect()->route('admin.akun.index')->with('sukses', "Akun {$akun->username} diperbarui.");
     }
