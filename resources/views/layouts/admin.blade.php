@@ -19,30 +19,15 @@
         <div class="side-label">Utama</div>
         <a class="{{ $menu('dashboard') }}" href="{{ route('dashboard') }}">Dashboard</a>
       </div>
-      <div class="side-group">
-        <div class="side-label">Konten</div>
-        <a class="{{ $menu('admin.profil') }}" href="{{ route('admin.profil') }}">Profil Sekolah</a>
-        <a class="{{ $menu('admin.guru.*') }}" href="{{ route('admin.guru.index') }}">Guru &amp; Staf</a>
-        <a class="{{ $menu('admin.berita.*') }}" href="{{ route('admin.berita.index') }}">Berita</a>
-        <a class="{{ $menu('admin.prestasi.*') }}" href="{{ route('admin.prestasi.index') }}">Prestasi</a>
-        <a class="{{ $menu('admin.galeri.*') }}" href="{{ route('admin.galeri.index') }}">Galeri</a>
-        <a class="{{ $menu('admin.spmb') }}" href="{{ route('admin.spmb') }}">Pengumuman &amp; SPMB</a>
-        <a class="{{ $menu('admin.dokumen.*') }}" href="{{ route('admin.dokumen.index') }}">Dokumen &amp; Tautan</a>
-      </div>
-      <div class="side-group">
-        <div class="side-label">Layanan</div>
-        <a class="{{ $menu('admin.kunjungan.*') }}" href="{{ route('admin.kunjungan.index') }}">Kunjungan</a>
-        <a class="{{ $menu(['admin.lomba.*', 'admin.pendaftaran-lomba.*']) }}" href="{{ route('admin.lomba.index') }}">Lomba</a>
-        <a class="{{ $menu('admin.reservasi.*') }}" href="{{ route('admin.reservasi.index') }}">Reservasi</a>
-        <a class="{{ $menu('admin.sarana.*') }}" href="{{ route('admin.sarana.index') }}">Sarana</a>
-        <a class="{{ $menu('admin.kegiatan.*') }}" href="{{ route('admin.kegiatan.index') }}">Kegiatan</a>
-      </div>
-      @if (auth()->user()->adalahOperator())
-      <div class="side-group">
-        <div class="side-label">Sistem</div>
-        <a class="{{ $menu('admin.akun.*') }}" href="{{ route('admin.akun.index') }}">Kelola Akun</a>
-      </div>
-      @endif
+      {{-- Menu sesuai role akun (App\Support\MenuAdmin). Operator melihat semua. --}}
+      @foreach (\App\Support\MenuAdmin::untuk(auth()->user()) as $grup => $daftar)
+        <div class="side-group">
+          <div class="side-label">{{ $grup }}</div>
+          @foreach ($daftar as [$label, $route, $pola])
+            <a class="{{ $menu($pola) }}" href="{{ route($route) }}">{{ $label }}</a>
+          @endforeach
+        </div>
+      @endforeach
       <form class="side-bottom" method="POST" action="{{ route('logout') }}">
         @csrf
         <button class="side-link" type="submit" style="width:100%;border:0;background:none;cursor:pointer;font:inherit;text-align:left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg> Keluar</button>

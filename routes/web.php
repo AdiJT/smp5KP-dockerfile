@@ -28,7 +28,6 @@ use App\Http\Controllers\ReservasiController;
 use App\Http\Controllers\SpmbPublikController;
 use Illuminate\Support\Facades\Route;
 
-// shortcut: angka di Dashboard admin masih tampilan statis prototipe (Route::view).
 
 // Halaman publik
 Route::get('/', BerandaController::class)->name('beranda');
@@ -59,36 +58,61 @@ Route::post('/cek-status', [PengajuanController::class, 'hasil'])->middleware('t
 Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
     Route::view('/', 'admin.dashboard')->name('dashboard');
 
+    // Setiap kelompok dijaga role-nya di server (middleware peran:...). Operator selalu boleh.
+    // Pemetaan ini sama dengan App\Support\MenuAdmin (yang menentukan menu sidebar).
     Route::name('admin.')->group(function () {
-        Route::get('profil', [AdminProfilController::class, 'edit'])->name('profil');
-        Route::put('profil', [AdminProfilController::class, 'update'])->name('profil.update');
-        Route::get('spmb', [AdminSpmbController::class, 'edit'])->name('spmb');
-        Route::put('spmb/banner', [AdminSpmbController::class, 'simpanBanner'])->name('spmb.banner');
-        Route::put('spmb/info', [AdminSpmbController::class, 'simpanSpmb'])->name('spmb.info');
-        Route::post('spmb/jadwal', [AdminSpmbController::class, 'tambahJadwal'])->name('spmb.jadwal.tambah');
-        Route::delete('spmb/jadwal/{jadwal}', [AdminSpmbController::class, 'hapusJadwal'])->name('spmb.jadwal.hapus');
-        Route::resource('berita', AdminBeritaController::class)->except('show')->parameters(['berita' => 'berita']);
-        Route::resource('guru', AdminGuruController::class)->except('show')->parameters(['guru' => 'guru']);
-        Route::resource('prestasi', AdminPrestasiController::class)->except('show')->parameters(['prestasi' => 'prestasi']);
-        Route::resource('dokumen', AdminDokumenController::class)->except('show')->parameters(['dokumen' => 'dokumen']);
-        Route::get('kunjungan/{kunjungan}/surat', [AdminKunjunganController::class, 'unduhSurat'])->name('kunjungan.surat');
-        Route::resource('kunjungan', AdminKunjunganController::class)->only(['index', 'show', 'update'])->parameters(['kunjungan' => 'kunjungan']);
-        Route::resource('kegiatan', AdminKegiatanController::class)->except('show')->parameters(['kegiatan' => 'kegiatan']);
-        Route::get('kegiatan/{kegiatan}/peserta', [AdminKegiatanController::class, 'peserta'])->name('kegiatan.peserta');
-        Route::put('pendaftaran-kegiatan/{pendaftaran}', [AdminKegiatanController::class, 'verifikasi'])->name('pendaftaran-kegiatan.verifikasi');
-        Route::resource('lomba', AdminLombaController::class)->except('show')->parameters(['lomba' => 'lomba']);
-        Route::get('lomba/{lomba}/pendaftar', [AdminLombaController::class, 'pendaftar'])->name('lomba.pendaftar');
-        Route::get('pendaftaran-lomba/{pendaftaran}', [AdminLombaController::class, 'show'])->name('pendaftaran-lomba.show');
-        Route::put('pendaftaran-lomba/{pendaftaran}', [AdminLombaController::class, 'verifikasi'])->name('pendaftaran-lomba.verifikasi');
-        Route::get('pendaftaran-lomba/{pendaftaran}/unduh', [AdminLombaController::class, 'unduh'])->name('pendaftaran-lomba.unduh');
-        Route::resource('sarana', AdminSaranaController::class)->except('show')->parameters(['sarana' => 'sarana']);
-        Route::resource('reservasi', AdminReservasiController::class)->only(['index', 'show', 'update'])->parameters(['reservasi' => 'reservasi']);
-        Route::resource('galeri', AdminGaleriController::class)->except('show')->parameters(['galeri' => 'galeri']);
+        Route::middleware('peran:operator')->group(function () {
+            Route::get('profil', [AdminProfilController::class, 'edit'])->name('profil');
+            Route::put('profil', [AdminProfilController::class, 'update'])->name('profil.update');
+            Route::resource('guru', AdminGuruController::class)->except('show')->parameters(['guru' => 'guru']);
+            Route::resource('akun', AdminAkunController::class)->except(['show', 'destroy'])->parameters(['akun' => 'akun']);
+        });
 
-        // Kelola Akun: khusus operator.
-        Route::resource('akun', AdminAkunController::class)->except(['show', 'destroy'])->parameters(['akun' => 'akun'])->middleware('peran:operator');
+        Route::middleware('peran:berita')->group(function () {
+            Route::resource('berita', AdminBeritaController::class)->except('show')->parameters(['berita' => 'berita']);
+            Route::resource('prestasi', AdminPrestasiController::class)->except('show')->parameters(['prestasi' => 'prestasi']);
+        });
+
+        Route::middleware('peran:galeri')->group(function () {
+            Route::resource('galeri', AdminGaleriController::class)->except('show')->parameters(['galeri' => 'galeri']);
+        });
+
+        Route::middleware('peran:spmb')->group(function () {
+            Route::get('spmb', [AdminSpmbController::class, 'edit'])->name('spmb');
+            Route::put('spmb/banner', [AdminSpmbController::class, 'simpanBanner'])->name('spmb.banner');
+            Route::put('spmb/info', [AdminSpmbController::class, 'simpanSpmb'])->name('spmb.info');
+            Route::post('spmb/jadwal', [AdminSpmbController::class, 'tambahJadwal'])->name('spmb.jadwal.tambah');
+            Route::delete('spmb/jadwal/{jadwal}', [AdminSpmbController::class, 'hapusJadwal'])->name('spmb.jadwal.hapus');
+        });
+
+        Route::middleware('peran:akademik')->group(function () {
+            Route::resource('dokumen', AdminDokumenController::class)->except('show')->parameters(['dokumen' => 'dokumen']);
+        });
+
+        Route::middleware('peran:kunjungan')->group(function () {
+            Route::get('kunjungan/{kunjungan}/surat', [AdminKunjunganController::class, 'unduhSurat'])->name('kunjungan.surat');
+            Route::resource('kunjungan', AdminKunjunganController::class)->only(['index', 'show', 'update'])->parameters(['kunjungan' => 'kunjungan']);
+        });
+
+        Route::middleware('peran:kegiatan')->group(function () {
+            Route::resource('kegiatan', AdminKegiatanController::class)->except('show')->parameters(['kegiatan' => 'kegiatan']);
+            Route::get('kegiatan/{kegiatan}/peserta', [AdminKegiatanController::class, 'peserta'])->name('kegiatan.peserta');
+            Route::put('pendaftaran-kegiatan/{pendaftaran}', [AdminKegiatanController::class, 'verifikasi'])->name('pendaftaran-kegiatan.verifikasi');
+        });
+
+        Route::middleware('peran:lomba')->group(function () {
+            Route::resource('lomba', AdminLombaController::class)->except('show')->parameters(['lomba' => 'lomba']);
+            Route::get('lomba/{lomba}/pendaftar', [AdminLombaController::class, 'pendaftar'])->name('lomba.pendaftar');
+            Route::get('pendaftaran-lomba/{pendaftaran}', [AdminLombaController::class, 'show'])->name('pendaftaran-lomba.show');
+            Route::put('pendaftaran-lomba/{pendaftaran}', [AdminLombaController::class, 'verifikasi'])->name('pendaftaran-lomba.verifikasi');
+            Route::get('pendaftaran-lomba/{pendaftaran}/unduh', [AdminLombaController::class, 'unduh'])->name('pendaftaran-lomba.unduh');
+        });
+
+        Route::middleware('peran:reservasi')->group(function () {
+            Route::resource('reservasi', AdminReservasiController::class)->only(['index', 'show', 'update'])->parameters(['reservasi' => 'reservasi']);
+            Route::resource('sarana', AdminSaranaController::class)->except('show')->parameters(['sarana' => 'sarana']);
+        });
     });
 });
-
 
 require __DIR__.'/auth.php';
