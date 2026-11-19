@@ -1,0 +1,86 @@
+"""Bangun docs/erd.mmd (notasi Chen, Mermaid) dari daftar entitas = struktur tabel di migration.
+
+Pakai:  python tools/buat-erd.py docs/erd.mmd
+Paste isi erd.mmd ke https://mermaid.live untuk dilihat atau diekspor ke PNG/SVG.
+"""
+import sys
+
+# kode, nama tampil, sisi ('kanan' = konten, 'kiri' = layanan), atribut
+ENT = [
+    ('ADM', 'Admin', 'tengah', ['id_admin', 'nama', 'username', 'email', 'password', 'peran (operator/pengelola)', 'aktif']),
+    ('PRF', 'Profil Sekolah', 'kanan', ['id_profil', 'nama_sekolah', 'npsn', 'akreditasi', 'nama_kepala_sekolah', 'foto_kepala_sekolah', 'sambutan', 'sejarah', 'visi', 'misi', 'struktur_organisasi', 'alamat', 'telepon', 'email']),
+    ('GUR', 'Guru / Staf', 'kanan', ['id_guru', 'nip', 'nama_guru', 'kategori', 'jabatan', 'mapel', 'foto', 'aktif', 'urutan']),
+    ('BRT', 'Berita', 'kanan', ['id_berita', 'judul', 'slug', 'kategori', 'ringkasan', 'isi', 'gambar', 'tanggal', 'status']),
+    ('PRS', 'Prestasi', 'kanan', ['id_prestasi', 'nama_prestasi', 'peraih', 'tingkat', 'tahun', 'deskripsi', 'foto']),
+    ('GAL', 'Galeri', 'kanan', ['id_galeri', 'judul', 'kategori', 'foto']),
+    ('PGM', 'Pengumuman', 'kanan', ['id_pengumuman', 'teks', 'tautan', 'tampil_sampai', 'aktif']),
+    ('DOK', 'Dokumen & Tautan', 'kanan', ['id_dokumen', 'judul', 'kategori', 'tipe (file/tautan)', 'file_url']),
+    ('SPM', 'Info SPMB', 'kanan', ['id_spmb', 'tahun_ajaran', 'status', 'kuota', 'link_portal', 'persyaratan']),
+    ('JSP', 'Jadwal SPMB', 'kanan', ['id_jadwal', 'tahap', 'tanggal_mulai', 'tanggal_selesai', 'keterangan']),
+    ('LMB', 'Lomba', 'kiri', ['id_lomba', 'nama_lomba', 'kategori', 'deskripsi', 'tanggal_buka', 'deadline', 'kuota']),
+    ('KGT', 'Kegiatan', 'kiri', ['id_kegiatan', 'nama_kegiatan', 'deskripsi', 'tanggal', 'jam_mulai', 'jam_selesai', 'lokasi', 'kuota']),
+    ('SAR', 'Sarana', 'kiri', ['id_sarana', 'nama_sarana', 'kategori', 'kapasitas', 'status']),
+    ('DLM', 'Pendaftaran Lomba', 'kiri', ['id_daftar_lomba', 'kode_unik', 'nama', 'asal_instansi', 'no_hp', 'judul_karya', 'file_karya', 'nama_file_asli', 'setuju_data', 'status', 'catatan_panitia', 'juara']),
+    ('DKG', 'Pendaftaran Kegiatan', 'kiri', ['id_daftar_kegiatan', 'kode_unik', 'nama', 'asal_instansi', 'no_hp', 'setuju_data', 'status', 'catatan_admin']),
+    ('RSV', 'Reservasi Sarana', 'kiri', ['id_reservasi', 'kode_unik', 'nama', 'unit', 'no_hp', 'tanggal', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data', 'status', 'catatan_admin']),
+    ('KUN', 'Kunjungan', 'kiri', ['id_kunjungan', 'kode_unik', 'nama', 'instansi', 'no_hp', 'jenis_kunjungan', 'tanggal', 'keperluan', 'file_surat', 'nama_file_surat', 'setuju_data', 'status', 'jadwal_konfirmasi', 'catatan_admin']),
+    ('LOG', 'Log Aktivitas', 'kanan', ['id_log', 'nama_akun', 'peran', 'aksi', 'modul', 'objek', 'kolom', 'ip', 'waktu']),
+    ('PGT', 'Pengaturan', 'kanan', ['kunci', 'nilai']),
+]
+
+REL = [
+    ('R1', 'Mengelola Konten'), ('R2', 'Menulis'), ('R3', 'Memiliki'),
+    ('R4', 'Mengelola Layanan'), ('R5', 'Memiliki'), ('R6', 'Memiliki'), ('R7', 'Digunakan'),
+    ('R8', 'Memverifikasi'),
+    ('R9', 'Menghasilkan'), ('R10', 'Mengatur'),
+]
+
+# (kiri, kardinalitas, kanan) persis seperti gaya ERD lama
+GARIS = [
+    ('ADM', '1', 'R1'), ('R1', '1', 'PRF'), ('R1', 'N', 'GUR'), ('R1', 'N', 'PRS'), ('R1', 'N', 'GAL'),
+    ('R1', 'N', 'PGM'), ('R1', 'N', 'SPM'), ('R1', 'N', 'DOK'),
+    ('ADM', '1', 'R2'), ('R2', 'N', 'BRT'),
+    ('SPM', '1', 'R3'), ('R3', 'N', 'JSP'),
+    ('R4', '1', 'ADM'), ('LMB', 'N', 'R4'), ('KGT', 'N', 'R4'), ('SAR', 'N', 'R4'),
+    ('LMB', '1', 'R5'), ('DLM', 'N', 'R5'),
+    ('KGT', '1', 'R6'), ('DKG', 'N', 'R6'),
+    ('SAR', '1', 'R7'), ('RSV', 'N', 'R7'),
+    ('R8', '1', 'ADM'), ('KUN', 'N', 'R8'), ('DLM', 'N', 'R8'), ('DKG', 'N', 'R8'), ('RSV', 'N', 'R8'),
+    ('ADM', '1', 'R9'), ('R9', 'N', 'LOG'),
+    ('ADM', '1', 'R10'), ('R10', 'N', 'PGT'),
+]
+
+o = ['%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 150, "padding": 6, "curve": "basis"}}}%%',
+     'flowchart LR',
+     '    %% ==========================================',
+     '    %% ERD v4 - sesuai database terbaru (migration Laravel)',
+     '    %% Perubahan dari v3:',
+     '    %%   - Admin: tambah username, peran (operator atau pengelola, boleh lebih dari satu), aktif',
+     '    %%   - Entitas baru Log Aktivitas (dihasilkan Admin; aktivitas pengunjung tercatat dengan user_id kosong)',
+     '    %%   - Entitas baru Pengaturan (lama penyimpanan log, diatur operator)',
+     '    %%   - Kunjungan: tambah file_surat dan nama_file_surat (surat resmi, opsional)',
+     '    %% Perubahan dari v2: Peserta/Pengunjung/Pemohon dilebur ke tabel layanan; Memverifikasi = kolom diverifikasi_oleh.',
+     '    %% Tata letak: Admin di tengah, kanan = konten, kiri = layanan.',
+     '    %% ==========================================',
+     '', '    %% ENTITAS (Kotak)']
+o += [f'    {k}["{n}"]' for k, n, _, _ in ENT]
+o += ['', '    %% RELASI (Belah Ketupat)']
+o += [f'    {k}{{"{n}"}}' for k, n in REL]
+o += ['', '    %% ATRIBUT']
+for k, n, _, atr in ENT:
+    o.append(f'    %% {n}')
+    o += [f'    {k}{i}("{a}")' for i, a in enumerate(atr, 1)]
+o += ['', '    %% HUBUNGAN ENTITAS - RELASI (kardinalitas)']
+o += [f'    {a} ---|{c}| {b}' for a, c, b in GARIS]
+o += ['', '    %% HUBUNGAN ENTITAS - ATRIBUT']
+for k, n, sisi, atr in ENT:
+    for i in range(1, len(atr) + 1):
+        # sisi kiri dibalik (atribut --- entitas) agar atribut tampil di luar, seperti v2
+        o.append(f'    {k}{i} --- {k}' if sisi == 'kiri' else f'    {k} --- {k}{i}')
+
+kode = [k for k, *_ in ENT] + [k for k, _ in REL]
+assert len(set(kode)) == len(kode)
+assert all(a in kode and b in kode for a, _, b in GARIS)
+for p in sys.argv[1:]:
+    open(p, 'w', encoding='utf-8', newline='\n').write('\n'.join(o) + '\n')
+print(len(o), 'baris')

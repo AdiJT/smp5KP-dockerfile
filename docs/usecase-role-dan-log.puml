@@ -1,0 +1,81 @@
+@startuml
+' Use case: akses berbasis role, Kelola Akun, dan Log History (revisi).
+' Render: https://www.plantuml.com/plantuml atau ekstensi PlantUML di VS Code.
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+actor "Pengunjung" as PJ
+actor "Pengelola\n(role sesuai modul)" as PG
+actor "Operator\n(super admin)" as OP
+
+' Operator memiliki semua hak Pengelola
+OP --|> PG
+
+rectangle "Akun dan Keamanan" {
+  usecase "Login\n(username atau email)" as U1
+  usecase "Kelola Akun dan Role" as U2
+  usecase "Lihat Log History" as U3
+  usecase "Atur Masa Simpan Log" as U4
+  usecase "Catat Log Aktivitas\n(otomatis oleh sistem)" as U5
+}
+
+rectangle "Pengelolaan Konten (menu sesuai role)" {
+  usecase "Kelola Berita dan Prestasi" as C1
+  usecase "Kelola Galeri dan Fasilitas" as C2
+  usecase "Kelola SPMB dan Pengumuman" as C3
+  usecase "Kelola Dokumen dan Tautan" as C4
+  usecase "Kelola Profil Sekolah" as C5
+  usecase "Kelola Guru dan Staf" as C6
+}
+
+rectangle "Verifikasi Layanan (menu sesuai role)" {
+  usecase "Verifikasi Kunjungan" as L1
+  usecase "Kelola dan Verifikasi Kegiatan" as L2
+  usecase "Kelola dan Verifikasi Lomba" as L3
+  usecase "Verifikasi Reservasi dan Kelola Sarana" as L4
+}
+
+rectangle "Layanan Publik" {
+  usecase "Melihat Informasi Sekolah" as P1
+  usecase "Mengajukan Layanan\n(kunjungan, kegiatan, lomba, reservasi)" as P2
+  usecase "Cek Status dengan Kode Unik" as P3
+}
+
+PJ -- P1
+PJ -- P2
+PJ -- P3
+
+PG -- U1
+PG -- C1
+PG -- C2
+PG -- C3
+PG -- C4
+PG -- L1
+PG -- L2
+PG -- L3
+PG -- L4
+
+OP -- U2
+OP -- U3
+OP -- C5
+OP -- C6
+
+U4 ..> U3 : <<extend>>
+U1 ..> U5 : <<include>>
+C1 ..> U5 : <<include>>
+L1 ..> U5 : <<include>>
+P2 ..> U5 : <<include>>
+
+note bottom of PG
+  Satu akun dapat memiliki beberapa role.
+  Role: Berita & Prestasi, Galeri, SPMB & Pengumuman,
+  Akademik, Kunjungan, Kegiatan, Lomba, Reservasi & Sarana.
+  Akses dijaga di server (HTTP 403 jika bukan role-nya).
+end note
+
+note bottom of OP
+  Hanya Operator yang membuat akun dan mengganti password.
+  Pengelola tidak bisa mengubah akunnya sendiri.
+end note
+@enduml
