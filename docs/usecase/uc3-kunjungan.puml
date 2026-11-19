@@ -1,0 +1,46 @@
+@startuml
+' uc3 (diperbarui): tambah surat resmi opsional (unggah dan unduh); aktor Admin menjadi Pengelola Kunjungan.
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor Black
+skinparam ArrowFontSize 11
+skinparam nodesep 30
+skinparam ranksep 80
+skinparam actor {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam rectangle {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Pengunjung" as P
+actor "Pengelola\nKunjungan" as A
+actor "Operator" as OP
+
+OP --|> A
+
+rectangle "Modul Layanan Kunjungan Tamu" {
+  usecase "Mengajukan Kunjungan" as U1
+  usecase "Mengecek Status Kunjungan" as U2
+  usecase "Mengunggah Surat Resmi\n(opsional)" as U5
+  usecase "Menginput Jadwal\nKonfirmasi" as U4
+  usecase "Mengunduh Surat Resmi" as U6
+  usecase "Memverifikasi\nPengajuan Kunjungan" as U3
+}
+
+P -- U1
+P -- U2
+U5 ..> U1 : <<extend>>
+U1 -[hidden]- U4
+U4 ..> U3 : <<extend>>
+U6 ..> U3 : <<extend>>
+U3 -- A
+@enduml

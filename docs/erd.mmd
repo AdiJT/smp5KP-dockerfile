@@ -8,6 +8,7 @@ flowchart LR
     %%   - Entitas baru Pengaturan (lama penyimpanan log, diatur operator)
     %%   - Kunjungan: tambah file_surat dan nama_file_surat (surat resmi, opsional)
     %% Perubahan dari v2: Peserta/Pengunjung/Pemohon dilebur ke tabel layanan; Memverifikasi = kolom diverifikasi_oleh.
+    %% Garis penuh = relasi dengan kunci asing (FK) di database. Garis putus-putus = relasi konsep (hak akses, tanpa FK).
     %% Tata letak: Admin di tengah, kanan = konten, kiri = layanan.
     %% ==========================================
 
@@ -214,22 +215,22 @@ flowchart LR
     PGT2("nilai")
 
     %% HUBUNGAN ENTITAS - RELASI (kardinalitas)
-    ADM ---|1| R1
-    R1 ---|1| PRF
-    R1 ---|N| GUR
-    R1 ---|N| PRS
-    R1 ---|N| GAL
-    R1 ---|N| PGM
-    R1 ---|N| SPM
-    R1 ---|N| DOK
+    ADM -. 1 .- R1
+    R1 -. 1 .- PRF
+    R1 -. N .- GUR
+    R1 -. N .- PRS
+    R1 -. N .- GAL
+    R1 -. N .- PGM
+    R1 -. N .- SPM
+    R1 -. N .- DOK
     ADM ---|1| R2
     R2 ---|N| BRT
     SPM ---|1| R3
     R3 ---|N| JSP
-    R4 ---|1| ADM
-    LMB ---|N| R4
-    KGT ---|N| R4
-    SAR ---|N| R4
+    R4 -. 1 .- ADM
+    LMB -. N .- R4
+    KGT -. N .- R4
+    SAR -. N .- R4
     LMB ---|1| R5
     DLM ---|N| R5
     KGT ---|1| R6
@@ -243,8 +244,8 @@ flowchart LR
     RSV ---|N| R8
     ADM ---|1| R9
     R9 ---|N| LOG
-    ADM ---|1| R10
-    R10 ---|N| PGT
+    ADM -. 1 .- R10
+    R10 -. N .- PGT
 
     %% HUBUNGAN ENTITAS - ATRIBUT
     ADM --- ADM1

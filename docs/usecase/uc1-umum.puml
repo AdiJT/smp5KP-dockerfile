@@ -1,0 +1,41 @@
+@startuml
+' uc1 (diperbarui): tambah Melihat Dokumen & Tautan. Login/Logout dipindah ke uc7-akun-log.
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor Black
+skinparam ArrowFontSize 11
+skinparam nodesep 30
+skinparam ranksep 80
+skinparam actor {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam rectangle {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Pengunjung" as P
+
+rectangle "Modul Umum" {
+  usecase "Melihat Profil Sekolah" as U1
+  usecase "Melihat Data Guru & Staf" as U2
+  usecase "Melihat Fasilitas & Galeri" as U3
+  usecase "Melihat Berita & Prestasi" as U4
+  usecase "Melihat Pengumuman\n& Informasi SPMB" as U5
+  usecase "Melihat Dokumen & Tautan" as U6
+}
+
+P -- U1
+P -- U2
+P -- U3
+P -- U4
+P -- U5
+P -- U6
+@enduml

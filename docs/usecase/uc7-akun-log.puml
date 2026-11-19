@@ -1,0 +1,51 @@
+@startuml
+' uc7 (BARU): akun, login, role, dan log history.
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor Black
+skinparam ArrowFontSize 11
+skinparam nodesep 30
+skinparam ranksep 80
+skinparam actor {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam rectangle {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Pengelola\n(semua role)" as PG
+actor "Operator" as OP
+
+OP --|> PG
+
+rectangle "Modul Akun, Role, dan Log History" {
+  usecase "Login\n(username atau email)" as U1
+  usecase "Logout" as U2
+  usecase "Melihat Dashboard\nsesuai Role" as U3
+  usecase "Mencatat Log Aktivitas\n(otomatis oleh sistem)" as U9
+  usecase "Mengelola Akun & Role" as U4
+  usecase "Mengatur Ulang Password" as U5
+  usecase "Melihat Log History" as U6
+  usecase "Memfilter Log" as U7
+  usecase "Mengatur Masa Simpan Log" as U8
+}
+
+PG -- U1
+PG -- U2
+PG -- U3
+U1 ..> U9 : <<include>>
+U4 -[hidden]- U5
+U5 ..> U4 : <<extend>>
+U7 ..> U6 : <<extend>>
+U8 ..> U6 : <<extend>>
+U4 -- OP
+U6 -- OP
+@enduml

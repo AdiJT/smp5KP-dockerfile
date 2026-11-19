@@ -58,12 +58,27 @@ Tambahan pada **B. Modul Layanan Kunjungan / Tamu**:
 
 ## 5. Diagram yang diperbarui
 
-| Diagram | Berkas | Keterangan |
+**ERD** (`docs/erd.mmd`, versi 4): 19 entitas, sama dengan 19 tabel rancangan di database. Tabel sistem Laravel (`cache`, `jobs`, `sessions`, `migrations`, dan sejenisnya) memang tidak digambar. Sudah diperiksa otomatis terhadap database: semua kolom ada di entitas, dan 10 kunci asing di database = 10 relasi di ERD. Cara membaca gambar:
+
+- **Garis penuh** = relasi yang ada kunci asingnya di database (Menulis, Memiliki, Memverifikasi, Menghasilkan, Digunakan).
+- **Garis putus-putus** = relasi konsep tanpa kolom kunci asing: Mengelola Konten, Mengelola Layanan, dan Mengatur (hak akses Admin atas modul). Relasi ini dipertahankan dari desain ERD awal.
+- Buka di https://mermaid.live. Dibuat ulang dengan `python tools/buat-erd.py docs/erd.mmd`.
+
+**Use case per modul** (`docs/usecase/`). Berkas lama di folder diagram Anda tidak diubah; berkas baru dibuat hanya untuk modul yang isinya berubah:
+
+| Modul | Berkas baru | Perubahan dari diagram lama |
 |---|---|---|
-| ERD | `docs/erd.mmd` (versi 4) | 19 entitas, sesuai database. Tambahan: Log Aktivitas, Pengaturan, atribut `username`, `peran`, `aktif` pada Admin, dan `file_surat` pada Kunjungan. Buka di https://mermaid.live. Dibuat ulang dengan `python tools/buat-erd.py docs/erd.mmd`. |
-| Use case role dan log | `docs/usecase-role-dan-log.puml` | Aktor Pengunjung, Pengelola, dan Operator. Tambahkan sebagai use case baru di Bab III. |
-| Use case lama (uc1 sampai uc6) | folder diagram Anda | Ganti aktor "Admin" menjadi "Pengelola" atau "Operator" sesuai modul. Use case Kunjungan (uc3) tambah "Mengunggah surat resmi (opsional)" dan "Mengunduh surat resmi". |
-| Activity diagram | folder diagram Anda | Activity diagram 2 (pengelolaan konten): langkah login diganti "memasukkan username atau email dan password", dan setelah login "menampilkan menu sesuai role". |
+| Umum (uc1) | `uc1-umum.puml` | Tambah "Melihat Dokumen & Tautan". Login dan Logout pindah ke uc7. |
+| CMS (uc2) | `uc2-cms.puml` | Aktor Admin dipecah per role (Operator, Pengelola Berita & Prestasi, Galeri, SPMB & Pengumuman, Akademik). Tambah "Mengelola Dokumen & Tautan". |
+| Kunjungan (uc3) | `uc3-kunjungan.puml` | Tambah "Mengunggah Surat Resmi (opsional)" dan "Mengunduh Surat Resmi". |
+| Lomba (uc4) | `uc4-lomba.puml` | Tambah "Mengunggah Ulang Berkas (jika diminta revisi)" dan "Mengunduh Karya". |
+| Reservasi (uc5) | `uc5-reservasi.puml` | Tambah "Mengelola Data Sarana" dan "Memeriksa Jadwal Lain (manual)". |
+| Kegiatan (uc6) | tidak ada | **Tidak berubah**, tetap pakai diagram lama. Aktor "Admin" dibaca sebagai Pengelola Kegiatan atau Operator. |
+| Akun, Role, Log (uc7) | `uc7-akun-log.puml` | **Baru**: Login, Logout, Dashboard sesuai role, Kelola Akun dan Role, Atur Ulang Password, Log History (filter dan masa simpan). |
+
+Di setiap diagram baru, Operator digambarkan sebagai turunan (generalisasi) dari Pengelola, karena Operator dapat membuka semua menu.
+
+**Activity diagram** (folder diagram Anda): activity diagram 2 (pengelolaan konten), langkah login diganti "memasukkan username atau email dan password", dan setelah login ditambah "menampilkan menu sesuai role". Activity diagram 1 (pengajuan layanan) tidak berubah.
 
 ## 6. Tabel keputusan sekolah (Bab III bagian 7)
 

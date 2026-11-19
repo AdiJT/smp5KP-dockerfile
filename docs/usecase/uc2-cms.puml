@@ -1,0 +1,52 @@
+@startuml
+' uc2 (diperbarui): aktor Admin dipecah per role; tambah Mengelola Dokumen & Tautan.
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor Black
+skinparam ArrowFontSize 11
+skinparam nodesep 30
+skinparam ranksep 80
+skinparam actor {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam rectangle {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Operator" as OP
+actor "Pengelola\nBerita & Prestasi" as A1
+actor "Pengelola\nGaleri" as A2
+actor "Pengelola\nSPMB & Pengumuman" as A3
+actor "Pengelola\nAkademik" as A4
+
+' Operator dapat membuka semua menu pengelola
+OP --|> A1
+OP --|> A2
+OP --|> A3
+OP --|> A4
+
+rectangle "Modul Web Profil & CMS" {
+  usecase "Mengelola Profil Sekolah" as U1
+  usecase "Mengelola Data Guru & Staf" as U2
+  usecase "Mengelola Fasilitas & Galeri" as U3
+  usecase "Mengelola Berita & Prestasi" as U4
+  usecase "Mengelola Pengumuman\n& Informasi SPMB" as U5
+  usecase "Mengelola Dokumen & Tautan" as U6
+}
+
+' Profil Sekolah dan Guru & Staf hanya Operator
+U1 -- OP
+U2 -- OP
+U3 -- A2
+U4 -- A1
+U5 -- A3
+U6 -- A4
+@enduml

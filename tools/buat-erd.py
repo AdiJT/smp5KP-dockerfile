@@ -36,6 +36,9 @@ REL = [
 ]
 
 # (kiri, kardinalitas, kanan) persis seperti gaya ERD lama
+# Relasi KONSEP (hak akses, tanpa kolom kunci asing di database) digambar putus-putus; selain itu = ada FK.
+KONSEPTUAL = {'R1', 'R4', 'R10'}
+
 GARIS = [
     ('ADM', '1', 'R1'), ('R1', '1', 'PRF'), ('R1', 'N', 'GUR'), ('R1', 'N', 'PRS'), ('R1', 'N', 'GAL'),
     ('R1', 'N', 'PGM'), ('R1', 'N', 'SPM'), ('R1', 'N', 'DOK'),
@@ -60,6 +63,7 @@ o = ['%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 150, "padding": 
      '    %%   - Entitas baru Pengaturan (lama penyimpanan log, diatur operator)',
      '    %%   - Kunjungan: tambah file_surat dan nama_file_surat (surat resmi, opsional)',
      '    %% Perubahan dari v2: Peserta/Pengunjung/Pemohon dilebur ke tabel layanan; Memverifikasi = kolom diverifikasi_oleh.',
+     '    %% Garis penuh = relasi dengan kunci asing (FK) di database. Garis putus-putus = relasi konsep (hak akses, tanpa FK).',
      '    %% Tata letak: Admin di tengah, kanan = konten, kiri = layanan.',
      '    %% ==========================================',
      '', '    %% ENTITAS (Kotak)']
@@ -71,7 +75,7 @@ for k, n, _, atr in ENT:
     o.append(f'    %% {n}')
     o += [f'    {k}{i}("{a}")' for i, a in enumerate(atr, 1)]
 o += ['', '    %% HUBUNGAN ENTITAS - RELASI (kardinalitas)']
-o += [f'    {a} ---|{c}| {b}' for a, c, b in GARIS]
+o += [f'    {a} -. {c} .- {b}' if ({a, b} & KONSEPTUAL) else f'    {a} ---|{c}| {b}' for a, c, b in GARIS]
 o += ['', '    %% HUBUNGAN ENTITAS - ATRIBUT']
 for k, n, sisi, atr in ENT:
     for i in range(1, len(atr) + 1):
