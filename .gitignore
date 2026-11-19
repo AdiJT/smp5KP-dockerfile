@@ -25,6 +25,11 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
-
-# Dokumen laporan dan panduan: tidak ikut ke GitHub
+CLAUDE.md
+AGENTS.md
 /docs/
+
+# Berkas instruksi asisten: tidak ikut ke GitHub
+/CLAUDE.md
+/AGENTS.md
+/.claude/
