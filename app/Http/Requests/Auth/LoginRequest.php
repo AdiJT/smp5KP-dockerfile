@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\LogAktivitas;
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -49,12 +51,20 @@ class LoginRequest extends FormRequest
         if (! Auth::attempt($kredensial, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
+            // Yang dicatat hanya username akun yang memang ada. Nama yang tidak dikenal TIDAK disimpan,
+            // karena bisa saja berisi password yang salah diketik di kolom username.
+            $dikenal = User::where($kolom, $this->input('login'))->value('username');
+            LogAktivitas::catat('login_gagal', 'Login', $dikenal, namaAkun: $dikenal ?? '(tidak dikenal)', ip: $this->ip());
+
             throw ValidationException::withMessages([
                 'login' => trans('auth.failed'),
             ]);
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        $akun = Auth::user();
+        LogAktivitas::catat('login', 'Login', $akun->username, peran: implode(',', $akun->peran ?? []), ip: $this->ip());
     }
 
     /**

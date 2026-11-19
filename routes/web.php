@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DokumenController as AdminDokumenController;
 use App\Http\Controllers\Admin\GaleriController as AdminGaleriController;
 use App\Http\Controllers\Admin\GuruController as AdminGuruController;
 use App\Http\Controllers\Admin\KegiatanController as AdminKegiatanController;
+use App\Http\Controllers\Admin\LogController as AdminLogController;
 use App\Http\Controllers\Admin\KunjunganController as AdminKunjunganController;
 use App\Http\Controllers\Admin\LombaController as AdminLombaController;
 use App\Http\Controllers\Admin\PrestasiController as AdminPrestasiController;
@@ -66,6 +67,8 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
             Route::put('profil', [AdminProfilController::class, 'update'])->name('profil.update');
             Route::resource('guru', AdminGuruController::class)->except('show')->parameters(['guru' => 'guru']);
             Route::resource('akun', AdminAkunController::class)->except(['show', 'destroy'])->parameters(['akun' => 'akun']);
+            Route::get('log', [AdminLogController::class, 'index'])->name('log.index');
+            Route::put('log/pengaturan', [AdminLogController::class, 'pengaturan'])->name('log.pengaturan');
         });
 
         Route::middleware('peran:berita')->group(function () {

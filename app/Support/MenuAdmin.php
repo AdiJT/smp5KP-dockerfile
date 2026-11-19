@@ -31,6 +31,7 @@ class MenuAdmin
         ],
         'Sistem' => [
             ['Kelola Akun', 'admin.akun.index', ['admin.akun.*'], 'operator'],
+            ['Log History', 'admin.log.index', ['admin.log.*'], 'operator'],
         ],
     ];
 
