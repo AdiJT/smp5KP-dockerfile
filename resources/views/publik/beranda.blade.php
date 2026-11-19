@@ -4,6 +4,34 @@
 
 @section('content')
   <main>
+    @if ($sorotan->isNotEmpty())
+    <section class="section" id="sorotan" style="padding-bottom:0">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Sorotan</div>
+            <h2 class="mt-8">Berita Terkini</h2>
+          </div>
+        </div>
+        <div class="grid grid-3">
+          @foreach ($sorotan as $b)
+            <article class="card news-card">
+              @if ($b->gambar)
+                <div class="media ratio-16-9 has-img"><img src="{{ $b->gambarUrl() }}" alt="{{ $b->judul }}" loading="lazy"></div>
+              @else
+                <div class="media ratio-16-9">{{ $b->kategori }}</div>
+              @endif
+              <div class="meta"><span>{{ $b->tanggal->translatedFormat('j F Y') }}</span><span>&bull;</span><span>{{ $b->kategori }}</span></div>
+              <h3>{{ $b->judul }}</h3>
+              @if ($b->ringkasan)<p>{{ $b->ringkasan }}</p>@endif
+              <a class="card-link" href="{{ route('berita.show', $b) }}">Baca selengkapnya</a>
+            </article>
+          @endforeach
+        </div>
+      </div>
+    </section>
+    @endif
+
     <section class="hero">
       <div class="container split">
         <div>

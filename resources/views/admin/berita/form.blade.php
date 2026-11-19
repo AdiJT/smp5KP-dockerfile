@@ -71,6 +71,11 @@
             <div class="error-text">{{ $errors->first('status') }}</div>
           </div>
 
+          <label class="check" style="margin-bottom:20px">
+            <input type="checkbox" name="sorotan" value="1" @checked(old('sorotan', $berita->sorotan))> Tampilkan sebagai <strong>Sorotan</strong> di bagian paling atas beranda
+          </label>
+          <div class="hint" style="margin:-12px 0 20px">Hanya berita berstatus Terbit yang tampil. Maksimal 3 sorotan terbaru ditampilkan.</div>
+
           <div class="row">
             <button class="btn btn-primary" type="submit">Simpan</button>
             <a class="btn btn-outline" href="{{ route('admin.berita.index') }}">Batal</a>

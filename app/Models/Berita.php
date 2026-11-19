@@ -15,7 +15,7 @@ class Berita extends Model
     // Hanya diisi admin lewat Form Request (validated()).
     protected $guarded = [];
 
-    protected $casts = ['tanggal' => 'date'];
+    protected $casts = ['tanggal' => 'date', 'sorotan' => 'boolean'];
 
     public function penulis()
     {

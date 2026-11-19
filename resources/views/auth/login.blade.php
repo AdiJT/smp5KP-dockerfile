@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Masuk Panel Admin &mdash; SMP Negeri 5 Kota Kupang</title>
+  <title>Login Panel Admin &mdash; SMP Negeri 5 Kota Kupang</title>
   <link rel="icon" type="image/png" href="{{ asset('assets/img/logo.png') }}">
   <link rel="stylesheet" href="{{ asset('assets/style.css') }}">
 </head>
@@ -15,7 +15,7 @@
           <img class="crest" src="{{ asset('assets/img/logo.png') }}" alt="Logo SMP Negeri 5 Kota Kupang">
           <span><span class="brand-name">SMP Negeri 5 Kota Kupang</span><span class="brand-sub">Kota Kupang, Nusa Tenggara Timur</span></span>
         </div>
-        <h1 class="mt-32" style="font-size:28px">Masuk ke Panel Admin</h1>
+        <h1 class="mt-32" style="font-size:28px">Login Panel Admin</h1>
         <p class="small muted mt-8">Gunakan akun yang diberikan operator sekolah.</p>
 
         <form method="POST" action="{{ route('login') }}" class="mt-24">
@@ -32,7 +32,7 @@
           @if ($errors->any())
             <div class="note-box note-danger mt-16" role="alert">{{ $errors->first() }}</div>
           @endif
-          <button class="btn btn-primary btn-block mt-16" type="submit">Masuk</button>
+          <button class="btn btn-primary btn-block mt-16" type="submit">Login</button>
         </form>
 
         <p class="tiny muted mt-16">Lupa password? Hubungi operator sekolah untuk reset. Akun hanya dibuat oleh operator.</p>

@@ -55,11 +55,11 @@
         </details>
       </nav>
       <div class="header-actions">
-        <a class="btn btn-text small" href="{{ route('login') }}">Masuk</a>
+        <a class="btn btn-text small" href="{{ route('login') }}">Login</a>
         <a class="btn btn-outline" href="{{ route('cek-status') }}">Cek Status</a>
         <a class="btn btn-primary" href="{{ route('kunjungan.create') }}">Ajukan Layanan</a>
       </div>
-      <a class="btn btn-text small header-masuk" href="{{ route('login') }}">Masuk</a>
+      <a class="btn btn-text small header-masuk" href="{{ route('login') }}">Login</a>
       <button class="hamburger" id="menuToggle" aria-label="Buka menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
     <div class="mobile-nav" id="mobileNav">
@@ -77,7 +77,7 @@
       <div class="mobile-actions">
         <a class="btn btn-outline btn-block" href="{{ route('cek-status') }}">Cek Status</a>
         <a class="btn btn-primary btn-block" href="{{ route('kunjungan.create') }}">Ajukan Layanan</a>
-        <a class="btn btn-text btn-block" href="{{ route('login') }}">Masuk Panel Admin</a>
+        <a class="btn btn-text btn-block" href="{{ route('login') }}">Login Panel Admin</a>
       </div>
     </div>
   </header>

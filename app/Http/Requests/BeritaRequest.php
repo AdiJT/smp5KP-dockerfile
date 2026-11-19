@@ -8,6 +8,11 @@ use Illuminate\Validation\Rule;
 
 class BeritaRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['sorotan' => $this->boolean('sorotan')]);
+    }
+
     public function rules(): array
     {
         return [
@@ -17,6 +22,7 @@ class BeritaRequest extends FormRequest
             'isi' => ['required', 'string', 'max:20000'],
             'tanggal' => ['required', 'date'],
             'status' => ['required', Rule::in(['draf', 'terbit'])],
+            'sorotan' => ['boolean'],
             // mimes memeriksa isi file, bukan hanya ekstensi.
             'gambar' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:5120'],
         ];
