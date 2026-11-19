@@ -34,7 +34,11 @@ def tipe(a):
     if a in ('isi', 'sejarah', 'visi', 'misi', 'sambutan', 'persyaratan', 'deskripsi', 'keperluan', 'struktur_organisasi'): return 'text'
     return 'string'
 
-o = ['erDiagram']
+# hitam-putih, tata letak vertikal (atas ke bawah) untuk dimasukkan ke laporan
+TEMA = ('%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", '
+        '"primaryBorderColor": "#000000", "lineColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", '
+        '"attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#ffffff", "fontSize": "14px"}}}%%')
+o = [TEMA, 'erDiagram', '    direction TB']
 for k, _, _, atr in ent:
     o.append(f'    {NAMA[k]} {{')
     for a in atr:
@@ -45,8 +49,12 @@ for k, _, _, atr in ent:
     for c, induk in FK.get(k, []):
         o.append(f'        int {c} FK')
     o.append('    }')
+# relasi konsep (putus-putus) hanya ikut jika diminta: python tools/buat-erd-modern.py --konsep file.mmd
+semua = '--konsep' in sys.argv
 for p, n, a, l in REL:
+    if '..' in n and not semua:
+        continue
     o.append(f'    {NAMA[p]} {n} {NAMA[a]} : {l}')
-for p in sys.argv[1:]:
+for p in [x for x in sys.argv[1:] if not x.startswith('--')]:
     open(p, 'w', encoding='utf-8', newline='\n').write('\n'.join(o) + '\n')
 print(len(o), 'baris')

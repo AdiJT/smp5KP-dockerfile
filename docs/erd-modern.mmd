@@ -1,4 +1,6 @@
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", "primaryBorderColor": "#000000", "lineColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", "attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#ffffff", "fontSize": "14px"}}}%%
 erDiagram
+    direction TB
     ADMIN {
         int id_admin PK
         string nama
@@ -205,14 +207,3 @@ erDiagram
     ADMIN |o--o{ PENDAFTARAN_KEGIATAN : memverifikasi
     ADMIN |o--o{ RESERVASI_SARANA : memverifikasi
     ADMIN |o--o{ LOG_AKTIVITAS : menghasilkan
-    ADMIN ||..o{ PROFIL_SEKOLAH : mengelola
-    ADMIN ||..o{ GURU_STAF : mengelola
-    ADMIN ||..o{ PRESTASI : mengelola
-    ADMIN ||..o{ GALERI : mengelola
-    ADMIN ||..o{ PENGUMUMAN : mengelola
-    ADMIN ||..o{ SPMB : mengelola
-    ADMIN ||..o{ DOKUMEN : mengelola
-    ADMIN ||..o{ LOMBA : mengelola
-    ADMIN ||..o{ KEGIATAN : mengelola
-    ADMIN ||..o{ SARANA : mengelola
-    ADMIN ||..o{ PENGATURAN : mengelola
