@@ -19,7 +19,7 @@ FK = {'BRT': [('user_id', 'ADM')], 'JSP': [('spmb_id', 'SPM')], 'DLM': [('lomba_
       'DKG': [('kegiatan_id', 'KGT'), ('diverifikasi_oleh', 'ADM')], 'RSV': [('sarana_id', 'SAR'), ('diverifikasi_oleh', 'ADM')],
       'KUN': [('diverifikasi_oleh', 'ADM')], 'LOG': [('user_id', 'ADM')]}
 # relasi: (induk, notasi, anak, label); notasi crow's foot. '..' = konsep tanpa FK
-REL = [('ADM', '||--o{', 'BRT', 'menulis'), ('SPM', '||--o{', 'JSP', 'memiliki'), ('LMB', '||--o{', 'DLM', 'memiliki'),
+REL = [('ADM', '|o--o{', 'BRT', 'menulis'), ('SPM', '||--o{', 'JSP', 'memiliki'), ('LMB', '||--o{', 'DLM', 'memiliki'),
        ('KGT', '||--o{', 'DKG', 'memiliki'), ('SAR', '||--o{', 'RSV', 'digunakan'),
        ('ADM', '|o--o{', 'KUN', 'memverifikasi'), ('ADM', '|o--o{', 'DLM', 'memverifikasi'),
        ('ADM', '|o--o{', 'DKG', 'memverifikasi'), ('ADM', '|o--o{', 'RSV', 'memverifikasi'),
