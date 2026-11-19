@@ -1,0 +1,52 @@
+"""Bangun docs/erd-modern.mmd (notasi crow's foot, Mermaid erDiagram) dari ENT di tools/buat-erd.py.
+
+Pakai:  python tools/buat-erd-modern.py docs/erd-modern.mmd
+Paste isi ke https://mermaid.live. Garis penuh = FK di database; putus-putus = relasi konsep (hak akses, tanpa FK).
+"""
+import ast, re, sys
+
+ent = None
+for node in ast.parse(open('tools/buat-erd.py', encoding='utf-8').read()).body:
+    if isinstance(node, ast.Assign) and getattr(node.targets[0], 'id', '') == 'ENT':
+        ent = ast.literal_eval(node.value)
+
+NAMA = {'ADM': 'ADMIN', 'PRF': 'PROFIL_SEKOLAH', 'GUR': 'GURU_STAF', 'BRT': 'BERITA', 'PRS': 'PRESTASI', 'GAL': 'GALERI',
+        'PGM': 'PENGUMUMAN', 'DOK': 'DOKUMEN', 'SPM': 'SPMB', 'JSP': 'JADWAL_SPMB', 'LMB': 'LOMBA', 'KGT': 'KEGIATAN',
+        'SAR': 'SARANA', 'DLM': 'PENDAFTARAN_LOMBA', 'DKG': 'PENDAFTARAN_KEGIATAN', 'RSV': 'RESERVASI_SARANA',
+        'KUN': 'KUNJUNGAN', 'LOG': 'LOG_AKTIVITAS', 'PGT': 'PENGATURAN'}
+# kolom kunci asing yang ditambahkan per entitas: (nama kolom, tabel induk)
+FK = {'BRT': [('user_id', 'ADM')], 'JSP': [('spmb_id', 'SPM')], 'DLM': [('lomba_id', 'LMB'), ('diverifikasi_oleh', 'ADM')],
+      'DKG': [('kegiatan_id', 'KGT'), ('diverifikasi_oleh', 'ADM')], 'RSV': [('sarana_id', 'SAR'), ('diverifikasi_oleh', 'ADM')],
+      'KUN': [('diverifikasi_oleh', 'ADM')], 'LOG': [('user_id', 'ADM')]}
+# relasi: (induk, notasi, anak, label); notasi crow's foot. '..' = konsep tanpa FK
+REL = [('ADM', '||--o{', 'BRT', 'menulis'), ('SPM', '||--o{', 'JSP', 'memiliki'), ('LMB', '||--o{', 'DLM', 'memiliki'),
+       ('KGT', '||--o{', 'DKG', 'memiliki'), ('SAR', '||--o{', 'RSV', 'digunakan'),
+       ('ADM', '|o--o{', 'KUN', 'memverifikasi'), ('ADM', '|o--o{', 'DLM', 'memverifikasi'),
+       ('ADM', '|o--o{', 'DKG', 'memverifikasi'), ('ADM', '|o--o{', 'RSV', 'memverifikasi'),
+       ('ADM', '|o--o{', 'LOG', 'menghasilkan')]
+REL += [('ADM', '||..o{', k, 'mengelola') for k in ('PRF', 'GUR', 'PRS', 'GAL', 'PGM', 'SPM', 'DOK', 'LMB', 'KGT', 'SAR', 'PGT')]
+
+def tipe(a):
+    if a.startswith(('tanggal', 'tampil_sampai', 'deadline')) or a in ('waktu',): return 'datetime' if a == 'waktu' else 'date'
+    if a.startswith('jam') or a == 'jadwal_konfirmasi': return 'time' if a.startswith('jam') else 'datetime'
+    if a in ('aktif', 'setuju_data'): return 'boolean'
+    if a in ('kuota', 'kapasitas', 'tahun', 'urutan'): return 'int'
+    if a in ('isi', 'sejarah', 'visi', 'misi', 'sambutan', 'persyaratan', 'deskripsi', 'keperluan', 'struktur_organisasi'): return 'text'
+    return 'string'
+
+o = ['erDiagram']
+for k, _, _, atr in ent:
+    o.append(f'    {NAMA[k]} {{')
+    for a in atr:
+        a = re.sub(r' \(.*\)', '', a)
+        if a.startswith('id_'): o.append(f'        int {a} PK')
+        elif a == 'kunci': o.append(f'        string {a} PK')
+        else: o.append(f'        {tipe(a)} {a}' + (' UK' if a in ('kode_unik', 'username', 'slug') else ''))
+    for c, induk in FK.get(k, []):
+        o.append(f'        int {c} FK')
+    o.append('    }')
+for p, n, a, l in REL:
+    o.append(f'    {NAMA[p]} {n} {NAMA[a]} : {l}')
+for p in sys.argv[1:]:
+    open(p, 'w', encoding='utf-8', newline='\n').write('\n'.join(o) + '\n')
+print(len(o), 'baris')
