@@ -614,7 +614,8 @@ html { scroll-padding-top: 130px; }
 .hamburger { margin-left: 8px; flex-shrink: 0; min-width: 44px; }
 .header-masuk { flex-shrink: 0; }
 .site-header .brand { min-width: 0; }
-.header-masuk { display: none; margin-left: auto; color: #fff; font-weight: 600; padding: 0 8px; }
+.header-masuk { display: none; margin-left: auto; background: var(--accent); color: var(--on-accent); font-weight: 700; padding: 0 14px; height: 40px; border-radius: var(--r-md); text-decoration: none; }
+.header-masuk:hover { background: var(--accent); filter: brightness(.95); text-decoration: none; }
 @media (max-width: 1100px) { .header-masuk { display: inline-flex; align-items: center; } }
 /* Menu HP lebih tinggi dari layar: dibuat bisa digulir agar tautan paling bawah tetap terjangkau */
 .mobile-nav { max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; }
