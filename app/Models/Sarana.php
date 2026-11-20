@@ -8,7 +8,8 @@ class Sarana extends Model
 {
     protected $table = 'sarana';
 
-    public const KATEGORI = ['ruang' => 'Ruang', 'alat' => 'Alat'];
+    // Kunci 'alat' dipertahankan (data lama); tampil sebagai "Barang".
+    public const KATEGORI = ['ruang' => 'Ruang', 'alat' => 'Barang'];
 
     public const STATUS = ['tersedia' => 'Tersedia', 'perbaikan' => 'Dalam perbaikan'];
 

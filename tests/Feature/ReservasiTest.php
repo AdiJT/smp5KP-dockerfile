@@ -142,4 +142,25 @@ class ReservasiTest extends TestCase
         $this->get('/reservasi')->assertOk()->assertDontSee('Kalender Pemakaian Sarana')->assertDontSee('id="kalender"', false);
         $this->get('/')->assertDontSee('#kalender', false);
     }
+
+    public function test_barang_punya_kode_spesifikasi_dan_jumlah_ruang_selalu_satu(): void
+    {
+        $admin = User::factory()->peran('reservasi')->create();
+
+        $this->actingAs($admin)->post('/admin/sarana', ['nama_sarana' => 'Proyektor', 'kategori' => 'alat', 'kode_barang' => ' INV-001 ', 'spesifikasi' => 'Epson 3300 lumen', 'jumlah' => 4, 'status' => 'tersedia'])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post('/admin/sarana', ['nama_sarana' => 'Aula', 'kategori' => 'ruang', 'jumlah' => 9, 'status' => 'tersedia'])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->post('/admin/sarana', ['nama_sarana' => 'Kursi', 'kategori' => 'alat', 'status' => 'tersedia'])->assertSessionHasNoErrors();
+
+        $p = Sarana::where('nama_sarana', 'Proyektor')->first();
+        $this->assertSame('INV-001', $p->kode_barang);
+        $this->assertSame(4, $p->jumlah);
+        $this->assertSame(1, Sarana::where('nama_sarana', 'Aula')->first()->jumlah);
+        $this->assertSame(1, Sarana::where('nama_sarana', 'Kursi')->first()->jumlah);
+
+        // Kode barang unik, tapi boleh kosong berkali-kali dan boleh dipertahankan saat mengedit diri sendiri.
+        $this->actingAs($admin)->post('/admin/sarana', ['nama_sarana' => 'Proyektor 2', 'kategori' => 'alat', 'kode_barang' => 'INV-001', 'status' => 'tersedia'])->assertSessionHasErrors('kode_barang');
+        $this->actingAs($admin)->put("/admin/sarana/{$p->id}", ['nama_sarana' => 'Proyektor', 'kategori' => 'alat', 'kode_barang' => 'INV-001', 'jumlah' => 3, 'status' => 'tersedia'])->assertSessionHasNoErrors();
+        $this->assertSame(3, $p->fresh()->jumlah);
+    }
 }

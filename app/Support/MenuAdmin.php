@@ -27,7 +27,7 @@ class MenuAdmin
             ['Kegiatan', 'admin.kegiatan.index', ['admin.kegiatan.*', 'admin.pendaftaran-kegiatan.*'], 'kegiatan'],
             ['Lomba', 'admin.lomba.index', ['admin.lomba.*', 'admin.pendaftaran-lomba.*'], 'lomba'],
             ['Reservasi', 'admin.reservasi.index', ['admin.reservasi.*'], 'reservasi'],
-            ['Sarana', 'admin.sarana.index', ['admin.sarana.*'], 'reservasi'],
+            ['Sarana & Barang', 'admin.sarana.index', ['admin.sarana.*'], 'reservasi'],
         ],
         'Sistem' => [
             ['Kelola Akun', 'admin.akun.index', ['admin.akun.*'], 'operator'],
