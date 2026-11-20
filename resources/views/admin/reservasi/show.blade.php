@@ -39,13 +39,13 @@
             </section>
 
             <section class="card">
-              <h3>Peminjaman lain yang sudah disetujui (sarana/barang yang sama, rentang {{ $reservasi->rentang() }})</h3>
+              <h3 style="font-size:16px">Peminjaman lain yang sudah disetujui (sarana/barang yang sama, rentang {{ $reservasi->rentang() }})</h3>
               @forelse ($jadwalLain as $j)
                 <div class="spread mt-16 small"><span>{{ $j->rentang() }}@if ($j->waktu()), {{ $j->waktu() }}@endif <span class="muted">({{ $j->namaSarana() }})</span></span><span class="muted">{{ $j->unit ?: $j->nama }} &bull; {{ $j->kode_unik }}</span></div>
               @empty
                 <p class="small muted mt-8">Belum ada peminjaman lain yang disetujui pada rentang itu.</p>
               @endforelse
-              <p class="hint mt-16">Daftar ini hanya bantuan. Bandingkan tanggal, jam, dan stok sendiri sebelum menyetujui.</p>
+              <p class="small muted mt-16">Daftar ini hanya bantuan. Bandingkan tanggal, jam, dan stok sendiri sebelum menyetujui.</p>
             </section>
           </div>
 

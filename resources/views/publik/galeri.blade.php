@@ -26,7 +26,7 @@
         @if ($galeri->isEmpty())
           <div class="card center" style="padding:40px"><h3>Belum ada foto</h3></div>
         @else
-          <div class="grid grid-3">
+          <div class="grid grid-3 gallery-grid">
             @foreach ($galeri as $g)
               <figure class="card">
                 <div class="media ratio-4-3 has-img"><img src="{{ $g->fotoUrl() }}" alt="{{ $g->judul }}" loading="lazy"></div>
