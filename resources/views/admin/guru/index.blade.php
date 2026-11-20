@@ -9,6 +9,17 @@
           <div class="note-box note-info" role="status" style="margin:0 0 20px">{{ session('sukses') }}</div>
         @endif
 
+        @if (count($ganda))
+          <div class="note-box note-danger" role="alert" style="margin:0 0 20px">
+            <strong>{{ count($ganda) }} data kemungkinan ganda</strong> (nama atau NIP sama). Ditandai <span class="badge badge-warning">Ganda</span> di daftar.
+            @if (request('ganda'))
+              <a class="card-link" style="display:inline" href="{{ route('admin.guru.index') }}">Tampilkan semua</a>
+            @else
+              <a class="card-link" style="display:inline" href="{{ route('admin.guru.index', ['ganda' => 1]) }}">Tampilkan hanya yang ganda</a>
+            @endif
+          </div>
+        @endif
+
         <div class="spread" style="margin-bottom:24px">
           <div>
             <h2 style="font-size:20px">Daftar Guru &amp; Staf</h2>
@@ -43,7 +54,7 @@
               <tbody>
                 @forelse ($guru as $g)
                   <tr>
-                    <td data-label="Nama">{{ $g->nama_guru }}</td>
+                    <td data-label="Nama">{{ $g->nama_guru }}@if (in_array($g->id, $ganda, true)) <span class="badge badge-warning">Ganda</span>@endif</td>
                     <td data-label="NIP"><span class="table-code">{{ $g->nip ?: '-' }}</span></td>
                     <td data-label="Jabatan">{{ $g->jabatan }}</td>
                     <td data-label="Kategori">{{ \App\Models\GuruStaf::KATEGORI[$g->kategori] ?? $g->kategori }}</td>

@@ -19,6 +19,9 @@
             <label for="nama_guru">Nama lengkap (beserta gelar) <span class="req">*</span></label>
             <input id="nama_guru" name="nama_guru" type="text" maxlength="150" value="{{ old('nama_guru', $guru->nama_guru) }}" required>
             <div class="error-text">{{ $errors->first('nama_guru') }}</div>
+            @if ($errors->has('nama_guru') && str_contains($errors->first('nama_guru'), 'sudah ada') || old('tetap_simpan'))
+              <label class="check" style="margin-top:8px"><input type="checkbox" name="tetap_simpan" value="1" @checked(old('tetap_simpan'))> Tetap simpan (ini orang yang berbeda, namanya kebetulan sama)</label>
+            @endif
           </div>
 
           <div class="grid-2-sm">

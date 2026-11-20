@@ -15,12 +15,14 @@ class GuruController extends Controller
 
     public function index(Request $request)
     {
+        $ganda = GuruStaf::idGanda();
         $guru = GuruStaf::urut()
+            ->when($request->ganda, fn ($q) => $q->whereIn('id', $ganda))
             ->when($request->q, fn ($q, $kata) => $q->where(fn ($w) => $w->where('nama_guru', 'like', "%$kata%")->orWhere('jabatan', 'like', "%$kata%")))
             ->when($request->kategori, fn ($q, $k) => $q->where('kategori', $k))
             ->paginate(20)->withQueryString();
 
-        return view('admin.guru.index', compact('guru'));
+        return view('admin.guru.index', compact('guru', 'ganda'));
     }
 
     public function create()
@@ -30,7 +32,7 @@ class GuruController extends Controller
 
     public function store(GuruRequest $request)
     {
-        $data = $request->safe()->except('foto');
+        $data = $request->safe()->except(['foto', 'tetap_simpan']);
         $data['foto'] = $this->simpanFoto($request, 'foto', 'guru');
 
         GuruStaf::create($data);
@@ -45,7 +47,7 @@ class GuruController extends Controller
 
     public function update(GuruRequest $request, GuruStaf $guru)
     {
-        $data = $request->safe()->except('foto');
+        $data = $request->safe()->except(['foto', 'tetap_simpan']);
         if ($baru = $this->simpanFoto($request, 'foto', 'guru', $guru->foto)) {
             $data['foto'] = $baru;
         }
