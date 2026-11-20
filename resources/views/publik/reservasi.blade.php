@@ -6,9 +6,9 @@
   <main>
     <section class="page-head">
       <div class="container">
-        <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><span>Layanan</span><span>/</span><span>Reservasi Sarana</span></div>
+        <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><span>Layanan</span><span>/</span><span>Peminjaman Sarana &amp; Barang</span></div>
         <h1>Peminjaman Sarana &amp; Barang</h1>
-        <p class="lead">Ajukan pemakaian ruang atau alat sekolah. @if (config('smpn5.kalender_reservasi'))Periksa <a class="card-link" style="display:inline" href="#kalender">Kalender Pemakaian Sarana</a> terlebih dahulu agar jadwal tidak bentrok.@endif</p>
+        <p class="lead">Ajukan peminjaman ruang atau barang sekolah, lalu cetak surat peminjaman yang terisi otomatis. @if (config('smpn5.kalender_reservasi'))Periksa <a class="card-link" style="display:inline" href="#kalender">Kalender Pemakaian Sarana</a> terlebih dahulu agar jadwal tidak bentrok.@endif</p>
       </div>
     </section>
 

@@ -1,8 +1,8 @@
 @extends('layouts.admin')
 
 @section('title', 'Verifikasi Reservasi')
-@section('judul', 'Verifikasi Reservasi')
-@section('subjudul', 'Sistem tidak memblokir bentrok otomatis. Periksa jadwal lain sebelum menyetujui.')
+@section('judul', 'Verifikasi Peminjaman')
+@section('subjudul', 'Sistem tidak memblokir bentrok otomatis. Periksa jadwal dan stok sebelum menyetujui.')
 
 @section('content')
         @if (session('sukses'))
@@ -18,9 +18,9 @@
               <dl class="inline mt-16">
                 <div><dt>Sarana / Barang</dt><dd>
                   @foreach ($reservasi->item as $i)
-                    <div>{{ $i->sarana->nama_sarana }}@if ($i->sarana->kode_barang) <span class="tiny muted">({{ $i->sarana->kode_barang }})</span>@endif &times; {{ $i->jumlah }}
-                      @if ($i->sarana->kategori === 'alat')<div class="tiny muted">Stok {{ $i->sarana->jumlah }}; sudah disetujui dipinjam pada rentang ini: {{ $stok[$i->sarana_id]['terpakai'] }}</div>@endif
-                    </div>
+                    <span style="display:block;margin-bottom:6px">{{ $i->sarana->nama_sarana }}@if ($i->sarana->kode_barang) <span class="tiny muted">({{ $i->sarana->kode_barang }})</span>@endif &times; {{ $i->jumlah }}
+                      @if ($i->sarana->kategori === 'alat')<span class="tiny muted" style="display:block">Stok {{ $i->sarana->jumlah }}; sudah disetujui dipinjam pada rentang ini: {{ $stok[$i->sarana_id]['terpakai'] }}</span>@endif
+                    </span>
                   @endforeach
                 </dd></div>
                 <div><dt>Tanggal pinjam</dt><dd>{{ $reservasi->tanggal->translatedFormat('l, j F Y') }}</dd></div>
