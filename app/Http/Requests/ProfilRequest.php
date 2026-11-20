@@ -13,6 +13,8 @@ class ProfilRequest extends FormRequest
 
         return [
             'nama_sekolah' => ['required', 'string', 'max:150'],
+            'judul_beranda' => ['nullable', 'string', 'max:150'],
+            'teks_beranda' => ['nullable', 'string', 'max:300'],
             'npsn' => ['nullable', 'string', 'max:20'],
             'akreditasi' => ['nullable', 'string', 'max:30'],
             'nama_kepala_sekolah' => ['nullable', 'string', 'max:150'],
@@ -35,6 +37,6 @@ class ProfilRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['npsn' => 'NPSN', 'foto_kepala_sekolah' => 'foto kepala sekolah', 'struktur_organisasi' => 'gambar struktur organisasi', 'foto_gedung' => 'foto gedung sekolah', 'foto_latar' => 'foto latar beranda'];
+        return ['npsn' => 'NPSN', 'judul_beranda' => 'judul beranda', 'teks_beranda' => 'kalimat di bawah judul', 'foto_kepala_sekolah' => 'foto kepala sekolah', 'struktur_organisasi' => 'gambar struktur organisasi', 'foto_gedung' => 'foto gedung sekolah', 'foto_latar' => 'foto latar beranda'];
     }
 }

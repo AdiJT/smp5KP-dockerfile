@@ -67,6 +67,19 @@
               <div class="error-text">{{ $errors->first('sambutan') }}</div>
             </div>
 
+            <div class="field {{ $errors->has('judul_beranda') ? 'invalid' : '' }}">
+              <label for="judul_beranda">Judul Beranda</label>
+              <input id="judul_beranda" name="judul_beranda" type="text" maxlength="150" value="{{ old('judul_beranda', $profil->judul_beranda) }}" placeholder="{{ \App\Models\ProfilSekolah::JUDUL_BERANDA_BAWAAN }}">
+              <div class="hint">Judul besar di bagian atas beranda. Kosongkan untuk memakai teks bawaan.</div>
+              <div class="error-text">{{ $errors->first('judul_beranda') }}</div>
+            </div>
+            <div class="field {{ $errors->has('teks_beranda') ? 'invalid' : '' }}">
+              <label for="teks_beranda">Kalimat di Bawah Judul Beranda</label>
+              <textarea id="teks_beranda" name="teks_beranda" rows="2" maxlength="300" placeholder="{{ \App\Models\ProfilSekolah::TEKS_BERANDA_BAWAAN }}">{{ old('teks_beranda', $profil->teks_beranda) }}</textarea>
+              <div class="hint">Maksimal 300 karakter. Kosongkan untuk memakai teks bawaan.</div>
+              <div class="error-text">{{ $errors->first('teks_beranda') }}</div>
+            </div>
+
             <div class="field {{ $errors->has('foto_latar') ? 'invalid' : '' }}">
               <label for="foto_latar">Foto Latar Beranda (bagian atas, di belakang tulisan "Selamat datang")</label>
               @if ($profil->foto_latar)

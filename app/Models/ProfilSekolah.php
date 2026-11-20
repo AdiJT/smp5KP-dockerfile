@@ -23,6 +23,21 @@ class ProfilSekolah extends Model
         return $this->{$kolom} ? Storage::disk('public')->url($this->{$kolom}) : null;
     }
 
+    public const JUDUL_BERANDA_BAWAAN = 'Belajar, Berkarya, dan Berprestasi di SMPN 5 Kupang';
+
+    public const TEKS_BERANDA_BAWAAN = 'Informasi sekolah, prestasi siswa, dan layanan administrasi dalam satu tempat.';
+
+    /** Judul dan kalimat beranda; kosong di admin = kembali ke teks bawaan. */
+    public function judulBeranda(): string
+    {
+        return filled($this->judul_beranda) ? $this->judul_beranda : self::JUDUL_BERANDA_BAWAAN;
+    }
+
+    public function teksBeranda(): string
+    {
+        return filled($this->teks_beranda) ? $this->teks_beranda : self::TEKS_BERANDA_BAWAAN;
+    }
+
     /** Misi ditulis satu baris satu butir. */
     public function daftarMisi(): array
     {

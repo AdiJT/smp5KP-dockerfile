@@ -157,4 +157,19 @@ class ProfilTest extends TestCase
             $this->get($url)->assertOk()->assertSee('punya-latar')->assertSee('profil/latar.png');
         }
     }
+
+    public function test_judul_dan_kalimat_beranda_bisa_diubah_dan_kosong_kembali_ke_bawaan(): void
+    {
+        $op = User::factory()->create();
+        $this->get('/')->assertOk()->assertSee(ProfilSekolah::JUDUL_BERANDA_BAWAAN)->assertSee(ProfilSekolah::TEKS_BERANDA_BAWAAN);
+
+        $this->actingAs($op)->put('/admin/profil', $this->data(['judul_beranda' => 'Unggul dan Berakhlak', 'teks_beranda' => 'Selamat datang <b>di</b> sekolah kami.']))->assertSessionHasNoErrors();
+        $this->get('/')->assertSee('Unggul dan Berakhlak')->assertDontSee(ProfilSekolah::JUDUL_BERANDA_BAWAAN)
+            ->assertSee('Selamat datang &lt;b&gt;di&lt;/b&gt; sekolah kami.', false);
+
+        $this->actingAs($op)->put('/admin/profil', $this->data(['judul_beranda' => '', 'teks_beranda' => '']));
+        $this->get('/')->assertSee(ProfilSekolah::JUDUL_BERANDA_BAWAAN);
+
+        $this->actingAs($op)->put('/admin/profil', $this->data(['judul_beranda' => str_repeat('a', 151)]))->assertSessionHasErrors('judul_beranda');
+    }
 }

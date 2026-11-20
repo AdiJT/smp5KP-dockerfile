@@ -37,8 +37,8 @@
       <div class="container split">
         <div>
           <div class="eyebrow">Selamat datang</div>
-          <h1 class="mt-8">Belajar, Berkarya, dan Berprestasi di SMPN 5 Kupang</h1>
-          <p class="lead">Informasi sekolah, prestasi siswa, dan layanan administrasi dalam satu tempat.</p>
+          <h1 class="mt-8">{{ $profil->judulBeranda() }}</h1>
+          <p class="lead">{{ $profil->teksBeranda() }}</p>
           <div class="hero-actions">
             <a class="btn btn-accent" href="{{ route('kunjungan.create') }}">Ajukan Layanan</a>
             <a class="btn btn-outline" href="{{ route('profil') }}">Lihat Profil Sekolah</a>
