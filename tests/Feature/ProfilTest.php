@@ -128,4 +128,22 @@ class ProfilTest extends TestCase
         Storage::disk('public')->assertMissing($path);
         $this->get('/')->assertSee('Foto: Gedung sekolah');
     }
+
+    public function test_foto_latar_beranda_dipakai_dengan_penggelap_dan_bisa_dihapus(): void
+    {
+        Storage::fake('public');
+        $op = User::factory()->create();
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+
+        $this->get('/')->assertOk()->assertDontSee('hero-foto');
+
+        $this->actingAs($op)->put('/admin/profil', $this->data(['foto_latar' => UploadedFile::fake()->createWithContent('latar.png', $png)]))->assertSessionHasNoErrors();
+        $path = ProfilSekolah::first()->foto_latar;
+        $this->get('/')->assertOk()->assertSee('hero-foto')->assertSee($path);
+
+        $this->actingAs($op)->put('/admin/profil', $this->data(['hapus' => ['foto_latar']]));
+        $this->assertNull(ProfilSekolah::first()->foto_latar);
+        Storage::disk('public')->assertMissing($path);
+        $this->get('/')->assertDontSee('hero-foto');
+    }
 }

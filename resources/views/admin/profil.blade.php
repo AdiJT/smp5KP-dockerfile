@@ -67,6 +67,17 @@
               <div class="error-text">{{ $errors->first('sambutan') }}</div>
             </div>
 
+            <div class="field {{ $errors->has('foto_latar') ? 'invalid' : '' }}">
+              <label for="foto_latar">Foto Latar Beranda (bagian atas, di belakang tulisan "Selamat datang")</label>
+              @if ($profil->foto_latar)
+                <img src="{{ $profil->urlFoto('foto_latar') }}" alt="Foto latar saat ini" style="max-width:280px;border-radius:8px">
+                <label class="check"><input type="checkbox" name="hapus[]" value="foto_latar"> Hapus foto ini (berlaku setelah Simpan Perubahan)</label>
+              @endif
+              <input id="foto_latar" name="foto_latar" type="file" accept=".jpg,.jpeg,.png">
+              <div class="hint">JPG atau PNG, maksimal 5 MB. Foto mendatar beresolusi tinggi paling bagus (misalnya 1920&times;1080). Foto otomatis digelapkan agar tulisan tetap jelas. Jika kosong, latar polos.</div>
+              <div class="error-text">{{ $errors->first('foto_latar') }}</div>
+            </div>
+
             <div class="field {{ $errors->has('foto_gedung') ? 'invalid' : '' }}">
               <label for="foto_gedung">Foto Gedung Sekolah (tampil di beranda)</label>
               @if ($profil->foto_gedung)

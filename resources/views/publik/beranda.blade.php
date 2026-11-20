@@ -32,7 +32,7 @@
     </section>
     @endif
 
-    <section class="hero">
+    <section class="hero{{ $profil->foto_latar ? ' hero-foto' : '' }}" @if ($profil->foto_latar) style="--latar: url('{{ $profil->urlFoto('foto_latar') }}')" @endif>
       <div class="container split">
         <div>
           <div class="eyebrow">Selamat datang</div>
