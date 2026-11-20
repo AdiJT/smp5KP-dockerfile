@@ -33,6 +33,7 @@
     @endif
 
     <section class="hero{{ $profil->foto_latar ? ' hero-foto' : '' }}" @if ($profil->foto_latar) style="--latar: url('{{ $profil->urlFoto('foto_latar') }}')" @endif>
+      <img class="hero-logo" src="{{ asset('assets/img/logo.png') }}" alt="" aria-hidden="true">
       <div class="container split">
         <div>
           <div class="eyebrow">Selamat datang</div>

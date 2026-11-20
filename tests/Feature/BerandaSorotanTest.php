@@ -54,4 +54,10 @@ class BerandaSorotanTest extends TestCase
     {
         $this->actingAs(User::factory()->peran('galeri')->create())->post('/admin/berita', $this->berita(['sorotan' => '1']))->assertForbidden();
     }
+
+    public function test_logo_sekolah_hanya_ada_di_beranda(): void
+    {
+        $this->get('/')->assertOk()->assertSee('class="hero-logo"', false);
+        $this->get('/profil')->assertOk()->assertDontSee('hero-logo');
+    }
 }
