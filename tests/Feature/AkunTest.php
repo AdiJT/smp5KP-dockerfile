@@ -152,6 +152,39 @@ class AkunTest extends TestCase
         $this->actingAs($operator)->get("/admin/akun/{$u->id}/edit")->assertOk()->assertSee('name="peran[]"', false);
     }
 
+    public function test_operator_menghapus_akun_pengelola_tapi_riwayatnya_tetap(): void
+    {
+        $operator = User::factory()->create(['username' => 'operator']);
+        $u = User::factory()->peran('berita')->create(['username' => 'humas']);
+        $berita = \App\Models\Berita::create(['judul' => 'B', 'slug' => 'b', 'kategori' => 'Kegiatan', 'isi' => 'x', 'tanggal' => today(), 'status' => 'terbit', 'user_id' => $u->id]);
+
+        $this->actingAs($operator)->delete("/admin/akun/{$u->id}")->assertRedirect('/admin/akun')->assertSessionHas('sukses');
+
+        $this->assertDatabaseMissing('users', ['id' => $u->id]);
+        $this->assertNull($berita->fresh()->user_id); // berita tetap ada
+        $this->assertDatabaseHas('log_aktivitas', ['modul' => 'Akun', 'aksi' => 'hapus', 'objek' => 'humas']);
+    }
+
+    public function test_operator_tidak_bisa_menghapus_akun_sendiri_atau_operator(): void
+    {
+        $operator = User::factory()->create(['username' => 'operator']);
+        $lain = User::factory()->create(['username' => 'operator2']);
+
+        $this->actingAs($operator)->delete("/admin/akun/{$operator->id}")->assertSessionHasErrors('akun');
+        $this->actingAs($operator)->delete("/admin/akun/{$lain->id}")->assertSessionHasErrors('akun');
+        $this->assertDatabaseHas('users', ['id' => $operator->id]);
+        $this->assertDatabaseHas('users', ['id' => $lain->id]);
+    }
+
+    public function test_pengelola_tidak_bisa_menghapus_akun(): void
+    {
+        $u = User::factory()->peran('berita')->create();
+        $target = User::factory()->peran('galeri')->create();
+
+        $this->actingAs($u)->delete("/admin/akun/{$target->id}")->assertForbidden();
+        $this->assertDatabaseHas('users', ['id' => $target->id]);
+    }
+
     public function test_halaman_breeze_lama_sudah_tidak_ada(): void
     {
         $u = User::factory()->create();

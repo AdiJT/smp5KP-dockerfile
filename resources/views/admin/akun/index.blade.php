@@ -5,6 +5,9 @@
 @section('subjudul', 'Hanya operator yang dapat membuat dan mengubah akun, termasuk password.')
 
 @section('content')
+        @if ($errors->has('akun'))
+          <div class="note-box note-danger" role="alert" style="margin:0 0 20px">{{ $errors->first('akun') }}</div>
+        @endif
         @if (session('sukses'))
           <div class="note-box note-info" role="status" style="margin:0 0 20px">{{ session('sukses') }}</div>
         @endif
@@ -29,7 +32,15 @@
                     <td data-label="Email">{{ $a->email }}</td>
                     <td data-label="Role">{{ $a->namaPeran() }}</td>
                     <td data-label="Status"><span class="badge {{ $a->aktif ? 'badge-success' : 'badge-neutral' }}">{{ $a->aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
-                    <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.akun.edit', $a) }}">Edit</a></div></td>
+                    <td data-label="Aksi"><div class="table-actions">
+                      <a href="{{ route('admin.akun.edit', $a) }}">Edit</a>
+                      @unless ($a->adalahOperator() || $a->is(auth()->user()))
+                        <form method="POST" action="{{ route('admin.akun.destroy', $a) }}" onsubmit="return confirm('Hapus akun {{ $a->username }}? Akun tidak bisa dikembalikan. Berita dan riwayat yang pernah dibuatnya tetap ada.')">
+                          @csrf @method('DELETE')
+                          <button class="btn btn-text btn-sm danger" type="submit">Hapus</button>
+                        </form>
+                      @endunless
+                    </div></td>
                   </tr>
                 @endforeach
               </tbody>

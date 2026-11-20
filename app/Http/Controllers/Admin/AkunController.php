@@ -50,4 +50,16 @@ class AkunController extends Controller
 
         return redirect()->route('admin.akun.index')->with('sukses', "Akun {$akun->username} diperbarui.");
     }
+
+    /** Hapus akun pengelola. Akun operator (termasuk akun sendiri) tidak bisa dihapus. Riwayat berita, verifikasi, dan log tetap ada (penulisnya jadi kosong). */
+    public function destroy(User $akun)
+    {
+        if ($akun->adalahOperator() || $akun->is(auth()->user())) {
+            return redirect()->route('admin.akun.index')->withErrors(['akun' => 'Akun Operator dan akun Anda sendiri tidak bisa dihapus.']);
+        }
+
+        $akun->delete();
+
+        return redirect()->route('admin.akun.index')->with('sukses', "Akun {$akun->username} dihapus.");
+    }
 }
