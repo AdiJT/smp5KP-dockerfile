@@ -90,6 +90,9 @@
                 <a class="agenda-item" href="{{ route('prestasi.show', $p) }}" data-pr data-year="{{ $p->tahun }}" data-level="{{ $p->tingkat }}" style="padding:16px 20px;color:inherit">
                   <div class="date-block"><strong>{{ $p->tahun }}</strong><span>{{ $p->namaTingkat() }}</span></div>
                   <div><h3>{{ $p->nama_prestasi }}</h3><p class="small muted">{{ $p->peraih }}</p></div>
+                  @if ($p->fotoUrl())
+                    <img class="prestasi-foto" src="{{ $p->fotoUrl() }}" alt="Foto {{ $p->nama_prestasi }}" loading="lazy">
+                  @endif
                 </a>
               @endforeach
             </div>

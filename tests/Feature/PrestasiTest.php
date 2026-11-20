@@ -83,4 +83,14 @@ class PrestasiTest extends TestCase
         $this->actingAs($admin)->get('/admin/prestasi/create')->assertOk();
         $this->actingAs($admin)->get("/admin/prestasi/{$p->id}/edit")->assertOk();
     }
+
+    public function test_daftar_prestasi_menampilkan_foto_masing_masing_di_kanan(): void
+    {
+        \App\Models\Prestasi::create(['nama_prestasi' => 'Dengan Foto', 'peraih' => 'A', 'tingkat' => 'kota', 'tahun' => 2026, 'foto' => 'prestasi/a.png']);
+        \App\Models\Prestasi::create(['nama_prestasi' => 'Tanpa Foto', 'peraih' => 'B', 'tingkat' => 'kota', 'tahun' => 2026]);
+
+        $html = $this->get('/berita')->assertOk()->getContent();
+        $this->assertSame(1, substr_count($html, 'class="prestasi-foto"'));
+        $this->assertStringContainsString('prestasi/a.png', $html);
+    }
 }
