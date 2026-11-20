@@ -173,8 +173,9 @@ img, svg { display: block; }
 .hero-media { position: relative; }
 .hero-media .media { aspect-ratio: 4 / 3; }
 /* Foto gedung: sedikit lebih kecil dan tanpa garis tepi */
-.hero-media .media.has-img { border: 0; width: 88%; margin-left: auto; }
-@media (max-width: 900px) { .hero-media .media.has-img { width: 100%; } }
+.hero-media.punya-foto { width: 88%; margin-left: auto; } /* kotak SPMB ikut mengecil karena berada di dalam .hero-media */
+.hero-media .media.has-img { border: 0; }
+@media (max-width: 900px) { .hero-media.punya-foto { width: 100%; } }
 .floating-card {
   position: absolute; left: 20px; bottom: 20px; right: 20px;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md);

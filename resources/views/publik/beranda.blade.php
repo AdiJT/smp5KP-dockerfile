@@ -46,7 +46,7 @@
           <p class="trust">{{ collect([$profil->akreditasi ? 'Akreditasi '.$profil->akreditasi : null, $profil->npsn ? 'NPSN '.$profil->npsn : null])->filter()->implode(' • ') }}</p>
           @endif
         </div>
-        <div class="hero-media">
+        <div class="hero-media{{ $profil->foto_gedung ? ' punya-foto' : '' }}">
           @if ($profil->foto_gedung)
             <div class="media ratio-4-3 has-img"><img src="{{ $profil->urlFoto('foto_gedung') }}" alt="Gedung {{ $profil->nama_sekolah }}"></div>
           @else
