@@ -12,15 +12,15 @@ for node in ast.parse(open('tools/buat-erd.py', encoding='utf-8').read()).body:
 
 NAMA = {'ADM': 'ADMIN', 'PRF': 'PROFIL_SEKOLAH', 'GUR': 'GURU_STAF', 'BRT': 'BERITA', 'PRS': 'PRESTASI', 'GAL': 'GALERI',
         'PGM': 'PENGUMUMAN', 'DOK': 'DOKUMEN', 'SPM': 'SPMB', 'JSP': 'JADWAL_SPMB', 'LMB': 'LOMBA', 'KGT': 'KEGIATAN',
-        'SAR': 'SARANA', 'DLM': 'PENDAFTARAN_LOMBA', 'DKG': 'PENDAFTARAN_KEGIATAN', 'RSV': 'RESERVASI_SARANA',
+        'SAR': 'SARANA', 'ITM': 'RESERVASI_ITEM', 'DLM': 'PENDAFTARAN_LOMBA', 'DKG': 'PENDAFTARAN_KEGIATAN', 'RSV': 'RESERVASI_SARANA',
         'KUN': 'KUNJUNGAN', 'LOG': 'LOG_AKTIVITAS', 'PGT': 'PENGATURAN'}
 # kolom kunci asing yang ditambahkan per entitas: (nama kolom, tabel induk)
 FK = {'BRT': [('user_id', 'ADM')], 'JSP': [('spmb_id', 'SPM')], 'DLM': [('lomba_id', 'LMB'), ('diverifikasi_oleh', 'ADM')],
-      'DKG': [('kegiatan_id', 'KGT'), ('diverifikasi_oleh', 'ADM')], 'RSV': [('sarana_id', 'SAR'), ('diverifikasi_oleh', 'ADM')],
+      'DKG': [('kegiatan_id', 'KGT'), ('diverifikasi_oleh', 'ADM')], 'RSV': [('diverifikasi_oleh', 'ADM')], 'ITM': [('reservasi_id', 'RSV'), ('sarana_id', 'SAR')],
       'KUN': [('diverifikasi_oleh', 'ADM')], 'LOG': [('user_id', 'ADM')]}
 # relasi: (induk, notasi, anak, label); notasi crow's foot. '..' = konsep tanpa FK
 REL = [('ADM', '|o--o{', 'BRT', 'menulis'), ('SPM', '||--o{', 'JSP', 'memiliki'), ('LMB', '||--o{', 'DLM', 'memiliki'),
-       ('KGT', '||--o{', 'DKG', 'memiliki'), ('SAR', '||--o{', 'RSV', 'digunakan'),
+       ('KGT', '||--o{', 'DKG', 'memiliki'), ('SAR', '||--o{', 'ITM', 'dipinjam'), ('RSV', '||--o{', 'ITM', 'memuat'),
        ('ADM', '|o--o{', 'KUN', 'memverifikasi'), ('ADM', '|o--o{', 'DLM', 'memverifikasi'),
        ('ADM', '|o--o{', 'DKG', 'memverifikasi'), ('ADM', '|o--o{', 'RSV', 'memverifikasi'),
        ('ADM', '|o--o{', 'LOG', 'menghasilkan')]

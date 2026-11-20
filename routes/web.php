@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\KunjunganController as AdminKunjunganController;
 use App\Http\Controllers\Admin\LombaController as AdminLombaController;
 use App\Http\Controllers\Admin\PrestasiController as AdminPrestasiController;
 use App\Http\Controllers\Admin\ProfilController as AdminProfilController;
+use App\Http\Controllers\Admin\PengaturanSuratController;
 use App\Http\Controllers\Admin\ReservasiController as AdminReservasiController;
 use App\Http\Controllers\Admin\SaranaController as AdminSaranaController;
 use App\Http\Controllers\Admin\SpmbController as AdminSpmbController;
@@ -116,6 +117,8 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
         });
 
         Route::middleware('peran:reservasi')->group(function () {
+            Route::get('pengaturan-surat', [PengaturanSuratController::class, 'edit'])->name('pengaturan-surat');
+            Route::put('pengaturan-surat', [PengaturanSuratController::class, 'update'])->name('pengaturan-surat.update');
             Route::get('reservasi/{reservasi}/surat', [SuratPeminjamanController::class, 'admin'])->name('reservasi.surat');
             Route::resource('reservasi', AdminReservasiController::class)->only(['index', 'show', 'update'])->parameters(['reservasi' => 'reservasi']);
             Route::resource('sarana', AdminSaranaController::class)->except('show')->parameters(['sarana' => 'sarana']);

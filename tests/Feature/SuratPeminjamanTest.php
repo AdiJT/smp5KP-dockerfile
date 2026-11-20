@@ -98,4 +98,34 @@ class SuratPeminjamanTest extends TestCase
         $html = $this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890'])->getContent();
         $this->assertSame(2, substr_count($html, '<tr class="kosong">')); // 2 barang + 2 baris kosong = 4
     }
+
+    public function test_pengelola_reservasi_mengedit_teks_surat_dan_tercatat_tanpa_isi(): void
+    {
+        $r = $this->ajukan();
+        $pengelola = User::factory()->peran('reservasi')->create(['username' => 'tu']);
+
+        $this->actingAs($pengelola)->get('/admin/pengaturan-surat')->assertOk()->assertSee('Pengaturan Surat Peminjaman');
+        $this->actingAs($pengelola)->put('/admin/pengaturan-surat', ['kop_3' => 'SMPN 5 KUPANG BARU', 'nama_kepala_tu' => 'Ibu Kepala TU', 'judul' => '', 'penutup' => ''])
+            ->assertRedirect('/admin/pengaturan-surat')->assertSessionHasNoErrors();
+
+        $this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890'])->assertOk()
+            ->assertSee('SMPN 5 KUPANG BARU')->assertSee('Ibu Kepala TU')->assertSee('BUKTI PEMINJAMAN BARANG');
+
+        $log = \App\Models\LogAktivitas::where('modul', 'Pengaturan Surat')->firstOrFail();
+        $this->assertSame('reservasi', $log->peran);
+        $this->assertStringContainsString('kop_3', $log->kolom);
+        $this->assertStringNotContainsString('SMPN 5 KUPANG BARU', json_encode($log->toArray())); // isi tidak dicatat
+
+        // Disimpan ulang tanpa perubahan: tidak menambah log.
+        $this->actingAs($pengelola)->put('/admin/pengaturan-surat', ['kop_3' => 'SMPN 5 KUPANG BARU', 'nama_kepala_tu' => 'Ibu Kepala TU']);
+        $this->assertSame(1, \App\Models\LogAktivitas::where('modul', 'Pengaturan Surat')->count());
+    }
+
+    public function test_pengaturan_surat_dibatasi_dan_hanya_untuk_role_reservasi(): void
+    {
+        $this->actingAs(User::factory()->peran('galeri')->create())->put('/admin/pengaturan-surat', ['kop_3' => 'x'])->assertForbidden();
+        $this->assertNull(Pengaturan::find('surat_kop_3'));
+
+        $this->actingAs(User::factory()->peran('reservasi')->create())->put('/admin/pengaturan-surat', ['penutup' => str_repeat('a', 601)])->assertSessionHasErrors('penutup');
+    }
 }

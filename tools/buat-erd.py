@@ -19,10 +19,11 @@ ENT = [
     ('JSP', 'Jadwal SPMB', 'kanan', ['id_jadwal', 'tahap', 'tanggal_mulai', 'tanggal_selesai', 'keterangan']),
     ('LMB', 'Lomba', 'kiri', ['id_lomba', 'nama_lomba', 'kategori', 'deskripsi', 'tanggal_buka', 'deadline', 'kuota']),
     ('KGT', 'Kegiatan', 'kiri', ['id_kegiatan', 'nama_kegiatan', 'deskripsi', 'tanggal', 'jam_mulai', 'jam_selesai', 'lokasi', 'kuota']),
-    ('SAR', 'Sarana', 'kiri', ['id_sarana', 'nama_sarana', 'kategori', 'kapasitas', 'status']),
+    ('SAR', 'Sarana & Barang', 'kiri', ['id_sarana', 'nama_sarana', 'kode_barang', 'kategori', 'spesifikasi', 'kapasitas', 'jumlah', 'status']),
     ('DLM', 'Pendaftaran Lomba', 'kiri', ['id_daftar_lomba', 'kode_unik', 'nama', 'asal_instansi', 'kelas', 'no_hp', 'judul_karya', 'file_karya', 'nama_file_asli', 'setuju_data', 'status', 'catatan_panitia', 'juara']),
     ('DKG', 'Pendaftaran Kegiatan', 'kiri', ['id_daftar_kegiatan', 'kode_unik', 'nama', 'asal_instansi', 'no_hp', 'setuju_data', 'status', 'catatan_admin']),
-    ('RSV', 'Reservasi Sarana', 'kiri', ['id_reservasi', 'kode_unik', 'nama', 'unit', 'no_hp', 'tanggal', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data', 'status', 'catatan_admin']),
+    ('RSV', 'Reservasi Sarana', 'kiri', ['id_reservasi', 'kode_unik', 'nama', 'jabatan', 'unit', 'no_hp', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data', 'status', 'catatan_admin']),
+    ('ITM', 'Item Peminjaman', 'kiri', ['id_item', 'jumlah']),
     ('KUN', 'Kunjungan', 'kiri', ['id_kunjungan', 'kode_unik', 'nama', 'instansi', 'no_hp', 'jenis_kunjungan', 'tanggal', 'keperluan', 'file_surat', 'nama_file_surat', 'setuju_data', 'status', 'jadwal_konfirmasi', 'catatan_admin']),
     ('LOG', 'Log Aktivitas', 'kanan', ['id_log', 'nama_akun', 'peran', 'aksi', 'modul', 'objek', 'kolom', 'ip', 'waktu']),
     ('PGT', 'Pengaturan', 'kanan', ['kunci', 'nilai']),
@@ -30,7 +31,7 @@ ENT = [
 
 REL = [
     ('R1', 'Mengelola Konten'), ('R2', 'Menulis'), ('R3', 'Memiliki'),
-    ('R4', 'Mengelola Layanan'), ('R5', 'Memiliki'), ('R6', 'Memiliki'), ('R7', 'Digunakan'),
+    ('R4', 'Mengelola Layanan'), ('R5', 'Memiliki'), ('R6', 'Memiliki'), ('R7', 'Dipinjam'), ('R11', 'Memuat'),
     ('R8', 'Memverifikasi'),
     ('R9', 'Menghasilkan'), ('R10', 'Mengatur'),
 ]
@@ -47,7 +48,8 @@ GARIS = [
     ('R4', '1', 'ADM'), ('LMB', 'N', 'R4'), ('KGT', 'N', 'R4'), ('SAR', 'N', 'R4'),
     ('LMB', '1', 'R5'), ('DLM', 'N', 'R5'),
     ('KGT', '1', 'R6'), ('DKG', 'N', 'R6'),
-    ('SAR', '1', 'R7'), ('RSV', 'N', 'R7'),
+    ('SAR', '1', 'R7'), ('ITM', 'N', 'R7'),
+    ('RSV', '1', 'R11'), ('R11', 'N', 'ITM'),
     ('R8', '1', 'ADM'), ('KUN', 'N', 'R8'), ('DLM', 'N', 'R8'), ('DKG', 'N', 'R8'), ('RSV', 'N', 'R8'),
     ('ADM', '1', 'R9'), ('R9', 'N', 'LOG'),
     ('ADM', '1', 'R10'), ('R10', 'N', 'PGT'),
