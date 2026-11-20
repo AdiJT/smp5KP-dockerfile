@@ -65,7 +65,7 @@
                     <div class="hint">Surat berisi data pribadi, jadi hanya terbuka untuk pendaftar.</div>
                     <div class="error-text">{{ $errors->first('hp4') }}</div>
                   </div>
-                  <button class="btn btn-primary" type="submit">Unduh Surat (Word)</button>
+                  <button class="btn btn-primary" type="submit">Lihat Surat</button>
                 </form>
               @endif
               @if (config('smpn5.karya_lomba') && $pengajuan instanceof \App\Models\PendaftaranLomba && $pengajuan->status === 'revisi')

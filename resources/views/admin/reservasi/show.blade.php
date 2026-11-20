@@ -9,7 +9,7 @@
           <div class="note-box note-info" role="status" style="margin:0 0 20px">{{ session('sukses') }}</div>
         @endif
         <a class="btn btn-text" href="{{ route('admin.reservasi.index') }}">&larr; Kembali ke daftar</a>
-        <a class="btn btn-outline" href="{{ route('admin.reservasi.surat', $reservasi) }}">Unduh Surat Peminjaman</a>
+        <a class="btn btn-outline" href="{{ route('admin.reservasi.surat', $reservasi) }}">Lihat Surat Peminjaman</a>
 
         <div class="admin-grid mt-16">
           <div class="stack-24">
