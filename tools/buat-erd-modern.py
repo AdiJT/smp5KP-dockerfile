@@ -1,6 +1,6 @@
-"""Bangun docs/erd-modern.mmd (notasi crow's foot, Mermaid erDiagram) dari ENT di tools/buat-erd.py.
+"""Bangun docs/diagram/erd/erd-modern.mmd (notasi crow's foot, Mermaid erDiagram) dari ENT di tools/buat-erd.py.
 
-Pakai:  python tools/buat-erd-modern.py docs/erd-modern.mmd
+Pakai:  python tools/buat-erd-modern.py docs/diagram/erd/erd-modern.mmd
 Paste isi ke https://mermaid.live. Garis penuh = FK di database; putus-putus = relasi konsep (hak akses, tanpa FK).
 """
 import ast, re, sys
