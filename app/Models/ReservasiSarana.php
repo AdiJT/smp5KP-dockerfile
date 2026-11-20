@@ -12,7 +12,7 @@ class ReservasiSarana extends Model
 
     public const AWALAN_KODE = 'RSV';
 
-    public const NAMA_LAYANAN = 'Reservasi Sarana';
+    public const NAMA_LAYANAN = 'Peminjaman Sarana & Barang';
 
     protected $table = 'reservasi_sarana';
 

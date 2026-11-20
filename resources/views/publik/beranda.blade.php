@@ -94,8 +94,8 @@
           </article>
           <article class="card service-card">
             <div class="icon-tile blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4"/></svg></div>
-            <h3>Reservasi Sarana</h3>
-            <p class="small muted">Ajukan pemakaian aula, ruang, atau alat.</p>
+            <h3>Sarana &amp; Barang</h3>
+            <p class="small muted">Pinjam aula, ruang, atau barang sekolah.</p>
             <a class="card-link" href="{{ route('reservasi.index') }}">Ajukan <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           </article>
           <article class="card service-card">

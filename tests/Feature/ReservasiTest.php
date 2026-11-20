@@ -45,7 +45,7 @@ class ReservasiTest extends TestCase
 
         $r = ReservasiSarana::firstOrFail();
         $this->assertMatchesRegularExpression('/^RSV-[A-Z0-9]{8}$/', $r->kode_unik);
-        $this->post('/cek-status', ['kode' => $r->kode_unik])->assertSee('Reservasi Sarana')->assertSee('08.00–12.00 WITA')->assertSee('Menunggu');
+        $this->post('/cek-status', ['kode' => $r->kode_unik])->assertSee('Peminjaman Sarana & Barang')->assertSee('08.00–12.00 WITA')->assertSee('Menunggu');
     }
 
     public function test_validasi_jam_tanggal_dan_sarana_perbaikan(): void

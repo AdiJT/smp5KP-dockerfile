@@ -49,7 +49,7 @@
           <div class="drop">
             <a href="{{ route('kunjungan.create') }}">Kunjungan Tamu</a>
             <a href="{{ route('lomba.index') }}">Pendaftaran Lomba</a>
-            <a href="{{ route('reservasi.index') }}">Reservasi Sarana</a>
+            <a href="{{ route('reservasi.index') }}">Sarana &amp; Barang</a>
             <a href="{{ route('kegiatan.index') }}">Pendaftaran Kegiatan</a>
             @if (config('smpn5.kalender_reservasi'))<a href="{{ route('reservasi.index') }}#kalender">Kalender Pemakaian Sarana</a>@endif
           </div>
@@ -73,7 +73,7 @@
       <a href="{{ route('dokumen') }}">Dokumen &amp; Tautan</a>
       <a href="{{ route('kunjungan.create') }}">Kunjungan Tamu</a>
       <a href="{{ route('lomba.index') }}">Pendaftaran Lomba</a>
-      <a href="{{ route('reservasi.index') }}">Reservasi Sarana</a>
+      <a href="{{ route('reservasi.index') }}">Sarana &amp; Barang</a>
       <a href="{{ route('kegiatan.index') }}">Pendaftaran Kegiatan</a>
       <div class="mobile-actions">
         <a class="btn btn-outline btn-block" href="{{ route('cek-status') }}">Cek Status</a>
@@ -107,7 +107,7 @@
           <div class="footer-links">
             <a href="{{ route('kunjungan.create') }}">Kunjungan Tamu</a>
             <a href="{{ route('lomba.index') }}">Pendaftaran Lomba</a>
-            <a href="{{ route('reservasi.index') }}">Reservasi Sarana</a>
+            <a href="{{ route('reservasi.index') }}">Sarana &amp; Barang</a>
             <a href="{{ route('kegiatan.index') }}">Pendaftaran Kegiatan</a>
             @if (config('smpn5.kalender_reservasi'))<a href="{{ route('reservasi.index') }}#kalender">Kalender Pemakaian Sarana</a>@endif
           </div>
