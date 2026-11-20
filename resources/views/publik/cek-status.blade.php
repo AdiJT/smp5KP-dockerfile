@@ -55,7 +55,7 @@
                 <div class="note-box {{ $pengajuan->status === 'ditolak' ? 'note-danger' : 'note-info' }}"><strong>Catatan Admin</strong><p class="mt-8">{{ $pengajuan->catatan() }}</p></div>
               @endif
               @if ($pengajuan instanceof \App\Models\ReservasiSarana)
-                <form class="mt-24" method="POST" action="{{ route('reservasi.surat.cek') }}" target="_blank">
+                <form class="mt-24" method="POST" action="{{ route('reservasi.surat.cek') }}">
                   @csrf
                   <input type="hidden" name="kode" value="{{ $pengajuan->kode_unik }}">
                   <h3>Surat Peminjaman</h3>
@@ -65,7 +65,7 @@
                     <div class="hint">Surat berisi data pribadi, jadi hanya terbuka untuk pendaftar.</div>
                     <div class="error-text">{{ $errors->first('hp4') }}</div>
                   </div>
-                  <button class="btn btn-primary" type="submit">Buka Surat untuk Dicetak</button>
+                  <button class="btn btn-primary" type="submit">Unduh Surat (Word)</button>
                 </form>
               @endif
               @if (config('smpn5.karya_lomba') && $pengajuan instanceof \App\Models\PendaftaranLomba && $pengajuan->status === 'revisi')

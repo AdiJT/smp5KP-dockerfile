@@ -2,46 +2,127 @@
 
 namespace Tests\Feature;
 
+use App\Models\LogAktivitas;
 use App\Models\Pengaturan;
 use App\Models\ReservasiSarana;
 use App\Models\Sarana;
 use App\Models\User;
+use App\Support\SuratDocx;
+use DOMDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
+use ZipArchive;
 
 class SuratPeminjamanTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function ajukan(): ReservasiSarana
+    protected function setUp(): void
     {
-        $p = Sarana::create(['nama_sarana' => 'Proyektor', 'kode_barang' => 'INV-PRJ-01', 'spesifikasi' => 'Epson 3300 lumen', 'kategori' => 'alat', 'jumlah' => 3, 'status' => 'tersedia']);
-        $aula = Sarana::create(['nama_sarana' => 'Aula Serbaguna', 'kategori' => 'ruang', 'kapasitas' => 200, 'jumlah' => 1, 'status' => 'tersedia']);
-
-        $this->post('/reservasi', ['item' => [['sarana_id' => $p->id, 'jumlah' => 2], ['sarana_id' => $aula->id, 'jumlah' => 1]],
-            'nama' => 'Maria Goreti', 'jabatan' => 'Ketua OSIS', 'unit' => 'OSIS SMPN 5', 'no_hp' => '0812 3456 7890',
-            'tanggal' => now()->addDays(3)->toDateString(), 'tanggal_kembali' => now()->addDays(4)->toDateString(),
-            'jam_mulai' => '08:00', 'jam_selesai' => '12:00', 'keperluan' => 'Pentas seni akhir semester', 'setuju' => '1', 'setuju_data' => '1'])
-            ->assertSessionHasNoErrors();
-
-        return ReservasiSarana::firstOrFail();
+        parent::setUp();
+        Storage::fake('local');
     }
 
-    public function test_halaman_sukses_memuat_tautan_surat_bertanda_tangan_yang_terisi_otomatis(): void
+    private function ajukan(array $barang = null, array $ubah = []): ReservasiSarana
+    {
+        if ($barang === null) {
+            $p = Sarana::create(['nama_sarana' => 'Proyektor', 'kode_barang' => 'INV-PRJ-01', 'spesifikasi' => 'Epson 3300 lumen', 'kategori' => 'alat', 'jumlah' => 3, 'status' => 'tersedia']);
+            $aula = Sarana::create(['nama_sarana' => 'Aula Serbaguna', 'kategori' => 'ruang', 'kapasitas' => 200, 'jumlah' => 1, 'status' => 'tersedia']);
+            $barang = [['sarana_id' => $p->id, 'jumlah' => 2], ['sarana_id' => $aula->id, 'jumlah' => 1]];
+        }
+
+        $this->post('/reservasi', array_merge(['item' => $barang,
+            'nama' => 'Maria Goreti', 'jabatan' => 'Ketua OSIS', 'unit' => 'OSIS SMPN 5', 'no_hp' => '0812 3456 7890',
+            'tanggal' => now()->addDays(3)->toDateString(), 'tanggal_kembali' => now()->addDays(4)->toDateString(),
+            'jam_mulai' => '08:00', 'jam_selesai' => '12:00', 'keperluan' => 'Pentas seni akhir semester', 'setuju' => '1', 'setuju_data' => '1'], $ubah))
+            ->assertSessionHasNoErrors();
+
+        return ReservasiSarana::latest('id')->firstOrFail();
+    }
+
+    /** XML mentah word/document.xml dari isi berkas .docx. */
+    private function xmlDocx(string $isi): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'uji');
+        file_put_contents($path, $isi);
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($path) === true, 'respons bukan berkas docx yang valid');
+        $xml = $zip->getFromName('word/document.xml');
+        $zip->close();
+        unlink($path);
+
+        return $xml;
+    }
+
+    /** Teks polos dokumen (tanpa tag). */
+    private function teksDocx(string $isi): string
+    {
+        return html_entity_decode(strip_tags(str_replace('</w:p>', "\n", $this->xmlDocx($isi))), ENT_QUOTES | ENT_XML1);
+    }
+
+    public function test_surat_terisi_otomatis_dari_template_sekolah_lewat_tautan_halaman_sukses(): void
     {
         $r = $this->ajukan();
 
-        $html = $this->withSession(['kode' => $r->kode_unik])->get('/pengajuan/sukses')->assertOk()->assertSee('Cetak / Unduh Surat Peminjaman')->getContent();
+        $html = $this->withSession(['kode' => $r->kode_unik])->get('/pengajuan/sukses')->assertOk()->assertSee('Unduh Surat Peminjaman (Word)')->getContent();
         preg_match('#href="([^"]*reservasi/surat/[^"]+)"#', html_entity_decode($html), $m);
         $this->assertNotEmpty($m, 'tautan surat tidak ditemukan');
 
-        $this->get($m[1])->assertOk()
-            ->assertSee('BUKTI PEMINJAMAN BARANG')->assertSee($r->kode_unik)
-            ->assertSee('Maria Goreti')->assertSee('Ketua OSIS')->assertSee('OSIS SMPN 5')->assertSee('Pentas seni akhir semester')
-            ->assertSee('INV-PRJ-01')->assertSee('Epson 3300 lumen')->assertSee('Proyektor')->assertSee('Aula Serbaguna')
-            ->assertSee(now()->addDays(4)->translatedFormat('j F Y'))->assertSee('DINAS PEMERINTAH KOTA KUPANG')
-            ->assertSee('Menunggu persetujuan')->assertDontSee('0812 3456 7890')->assertDontSee('081234567890');
+        $respons = $this->get($m[1])->assertOk()
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        $this->assertStringContainsString('Surat Peminjaman '.$r->kode_unik.'.docx', $respons->headers->get('Content-Disposition'));
+
+        $teks = $this->teksDocx($respons->getContent());
+        foreach (['BUKTI PEMINJAMAN BARANG', 'Kode Pengajuan: '.$r->kode_unik, 'Maria Goreti', 'Ketua OSIS, OSIS SMPN 5', 'Pentas seni akhir semester',
+            'INV-PRJ-01', 'Epson 3300 lumen', 'Proyektor', 'Aula Serbaguna', 'Menyatakan', 'Selanjutnya', 'Kepala Tata Usaha',
+            now()->addDays(4)->translatedFormat('j F Y'), '08.00–12.00 WITA'] as $diharapkan) {
+            $this->assertStringContainsString($diharapkan, $teks);
+        }
+        $this->assertStringNotContainsString('{{', $teks, 'ada penanda yang belum terisi');
+        $this->assertStringNotContainsString('081234567890', $teks); // nomor HP tidak ikut tercetak
+        $this->assertSame(1, preg_match('/Kupang, '.preg_quote($r->created_at->translatedFormat('j F Y'), '/').'/', $teks));
+    }
+
+    public function test_kop_dan_logo_dari_berkas_sekolah_tetap_ada(): void
+    {
+        $r = $this->ajukan();
+        $isi = $this->get(URL::temporarySignedRoute('reservasi.surat', now()->addHour(), ['kode' => $r->kode_unik]))->getContent();
+
+        $path = tempnam(sys_get_temp_dir(), 'uji');
+        file_put_contents($path, $isi);
+        $zip = new ZipArchive;
+        $zip->open($path);
+        $header = $zip->getFromName('word/header1.xml');
+        $ada = $zip->locateName('word/media/image1.png') !== false;
+        $zip->close();
+        unlink($path);
+
+        $this->assertStringContainsString('DINAS PEMERINTAH KOTA KUPANG', strip_tags($header));
+        $this->assertTrue($ada, 'gambar logo/kop hilang');
+    }
+
+    public function test_baris_kelima_hanya_ada_bila_dipakai_dan_xml_tetap_valid_dengan_karakter_khusus(): void
+    {
+        $dua = $this->ajukan();
+        $xml2 = $this->xmlDocx($this->get(URL::temporarySignedRoute('reservasi.surat', now()->addHour(), ['kode' => $dua->kode_unik]))->getContent());
+
+        $barang = collect(range(1, 5))->map(fn ($n) => ['sarana_id' => Sarana::create(['nama_sarana' => "Kursi & Meja <$n>", 'kategori' => 'alat', 'jumlah' => 9, 'status' => 'tersedia'])->id, 'jumlah' => 1])->all();
+        $lima = $this->ajukan($barang, ['keperluan' => 'Acara "Seni" & Budaya <2026>']);
+        $isi5 = $this->get(URL::temporarySignedRoute('reservasi.surat', now()->addHour(), ['kode' => $lima->kode_unik]))->getContent();
+        $xml5 = $this->xmlDocx($isi5);
+
+        $hitungBaris = fn ($x) => preg_match_all('/<w:tr[ >]/', $x);
+        $this->assertSame(6, $hitungBaris($xml2)); // judul + 4 baris barang + 1 baris tanda tangan
+        $this->assertSame(7, $hitungBaris($xml5)); // + baris ke-5
+
+        $dom = new DOMDocument;
+        $this->assertTrue($dom->loadXML($xml5), 'XML tidak valid setelah diisi karakter khusus');
+        $teks = $this->teksDocx($isi5);
+        $this->assertStringContainsString('Kursi & Meja <5>', $teks);
+        $this->assertStringContainsString('Acara "Seni" & Budaya <2026>', $teks);
     }
 
     public function test_tautan_surat_diubah_atau_tanpa_tanda_tangan_ditolak(): void
@@ -58,74 +139,100 @@ class SuratPeminjamanTest extends TestCase
     {
         $r = $this->ajukan();
 
-        $this->post('/cek-status', ['kode' => $r->kode_unik])->assertOk()->assertSee('Buka Surat untuk Dicetak');
+        $this->post('/cek-status', ['kode' => $r->kode_unik])->assertOk()->assertSee('Unduh Surat (Word)');
 
-        $this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890'])->assertOk()->assertSee('BUKTI PEMINJAMAN BARANG')->assertSee($r->kode_unik);
-        $this->post('/reservasi/surat', ['kode' => strtolower($r->kode_unik), 'hp4' => '7890'])->assertOk()->assertSee('BUKTI PEMINJAMAN BARANG');
+        $this->assertStringContainsString($r->kode_unik, $this->teksDocx($this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890'])->assertOk()->getContent()));
+        $this->post('/reservasi/surat', ['kode' => strtolower($r->kode_unik), 'hp4' => '7890'])->assertOk();
         $this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '0000'])->assertSessionHasErrors(['hp4' => 'Kode atau 4 digit nomor WhatsApp tidak cocok.']);
         $this->post('/reservasi/surat', ['kode' => 'RSV-TIDAKADA', 'hp4' => '7890'])->assertSessionHasErrors(['hp4' => 'Kode atau 4 digit nomor WhatsApp tidak cocok.']);
         $this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => 'abcd'])->assertSessionHasErrors('hp4');
     }
 
-    public function test_admin_mencetak_surat_dan_status_disetujui_tertulis(): void
+    public function test_admin_mengunduh_surat_hanya_role_reservasi(): void
     {
         $r = $this->ajukan();
-        $r->forceFill(['status' => 'disetujui'])->save();
 
         $this->get("/admin/reservasi/{$r->id}/surat")->assertRedirect('/login');
         $this->actingAs(User::factory()->peran('galeri')->create())->get("/admin/reservasi/{$r->id}/surat")->assertForbidden();
 
         $admin = User::factory()->peran('reservasi')->create();
-        $this->actingAs($admin)->get("/admin/reservasi/{$r->id}")->assertOk()->assertSee('Cetak Surat Peminjaman');
-        $this->actingAs($admin)->get("/admin/reservasi/{$r->id}/surat")->assertOk()->assertSee('Disetujui')->assertSee('Kembali ke rincian')->assertSee($r->kode_unik);
+        $this->actingAs($admin)->get("/admin/reservasi/{$r->id}")->assertOk()->assertSee('Unduh Surat Peminjaman');
+        $this->assertStringContainsString($r->kode_unik, $this->teksDocx($this->actingAs($admin)->get("/admin/reservasi/{$r->id}/surat")->assertOk()->getContent()));
     }
 
-    public function test_teks_surat_bisa_ditimpa_pengaturan_dan_kosong_kembali_ke_bawaan(): void
+    public function test_nama_kepala_tu_tercetak_atau_titik_titik_bila_kosong(): void
     {
         $r = $this->ajukan();
-        Pengaturan::simpan('surat_kop_3', 'UPTD SMPN 5 KUPANG (UJI)');
-        Pengaturan::simpan('surat_nama_kepala_tu', 'Bapak Kepala TU, S.Pd.');
-        Pengaturan::simpan('surat_judul', '');
+        $admin = User::factory()->peran('reservasi')->create(['username' => 'tu']);
+        $ambil = fn () => $this->teksDocx($this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890'])->getContent());
 
-        $this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890'])->assertOk()
-            ->assertSee('UPTD SMPN 5 KUPANG (UJI)')->assertSee('Bapak Kepala TU, S.Pd.')->assertSee('BUKTI PEMINJAMAN BARANG');
-    }
+        $this->assertStringContainsString('. . . . . . . . . . . . . . . . . . . . . . . .', $ambil());
 
-    public function test_tabel_barang_minimal_empat_baris_seperti_template(): void
-    {
-        $r = $this->ajukan();
+        $this->actingAs($admin)->put('/admin/pengaturan-surat', ['nama_kepala_tu' => 'Bapak Kepala TU, S.Pd.'])->assertRedirect('/admin/pengaturan-surat');
+        $this->assertStringContainsString('Bapak Kepala TU, S.Pd.', $ambil());
 
-        $html = $this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890'])->getContent();
-        $this->assertSame(2, substr_count($html, '<tr class="kosong">')); // 2 barang + 2 baris kosong = 4
-    }
-
-    public function test_pengelola_reservasi_mengedit_teks_surat_dan_tercatat_tanpa_isi(): void
-    {
-        $r = $this->ajukan();
-        $pengelola = User::factory()->peran('reservasi')->create(['username' => 'tu']);
-
-        $this->actingAs($pengelola)->get('/admin/pengaturan-surat')->assertOk()->assertSee('Pengaturan Surat Peminjaman');
-        $this->actingAs($pengelola)->put('/admin/pengaturan-surat', ['kop_3' => 'SMPN 5 KUPANG BARU', 'nama_kepala_tu' => 'Ibu Kepala TU', 'judul' => '', 'penutup' => ''])
-            ->assertRedirect('/admin/pengaturan-surat')->assertSessionHasNoErrors();
-
-        $this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890'])->assertOk()
-            ->assertSee('SMPN 5 KUPANG BARU')->assertSee('Ibu Kepala TU')->assertSee('BUKTI PEMINJAMAN BARANG');
-
-        $log = \App\Models\LogAktivitas::where('modul', 'Pengaturan Surat')->firstOrFail();
+        $log = LogAktivitas::where('modul', 'Pengaturan Surat')->firstOrFail();
         $this->assertSame('reservasi', $log->peran);
-        $this->assertStringContainsString('kop_3', $log->kolom);
-        $this->assertStringNotContainsString('SMPN 5 KUPANG BARU', json_encode($log->toArray())); // isi tidak dicatat
-
-        // Disimpan ulang tanpa perubahan: tidak menambah log.
-        $this->actingAs($pengelola)->put('/admin/pengaturan-surat', ['kop_3' => 'SMPN 5 KUPANG BARU', 'nama_kepala_tu' => 'Ibu Kepala TU']);
-        $this->assertSame(1, \App\Models\LogAktivitas::where('modul', 'Pengaturan Surat')->count());
+        $this->assertStringNotContainsString('Bapak Kepala TU', json_encode($log->toArray())); // isi tidak dicatat
     }
 
-    public function test_pengaturan_surat_dibatasi_dan_hanya_untuk_role_reservasi(): void
+    public function test_halaman_pengaturan_dan_unduh_template_bawaan(): void
     {
-        $this->actingAs(User::factory()->peran('galeri')->create())->put('/admin/pengaturan-surat', ['kop_3' => 'x'])->assertForbidden();
-        $this->assertNull(Pengaturan::find('surat_kop_3'));
+        $admin = User::factory()->peran('reservasi')->create();
 
-        $this->actingAs(User::factory()->peran('reservasi')->create())->put('/admin/pengaturan-surat', ['penutup' => str_repeat('a', 601)])->assertSessionHasErrors('penutup');
+        $this->actingAs($admin)->get('/admin/pengaturan-surat')->assertOk()->assertSee('Pengaturan Surat Peminjaman')->assertSee('berkas bawaan sekolah');
+        $this->assertStringContainsString('{{KODE}}', $this->xmlDocx($this->actingAs($admin)->get('/admin/pengaturan-surat/template')->assertOk()->streamedContent()));
+
+        $this->actingAs(User::factory()->peran('galeri')->create())->get('/admin/pengaturan-surat')->assertForbidden();
+        $this->actingAs(User::factory()->peran('galeri')->create())->post('/admin/pengaturan-surat/template', [])->assertForbidden();
+    }
+
+    public function test_ganti_template_valid_dipakai_dan_bisa_dikembalikan(): void
+    {
+        $r = $this->ajukan();
+        $admin = User::factory()->peran('reservasi')->create();
+
+        // Template pengganti: berkas bawaan dengan satu kalimat diubah (penanda tetap utuh).
+        $isi = file_get_contents(resource_path(SuratDocx::TEMPLATE_BAWAAN));
+        $path = tempnam(sys_get_temp_dir(), 'tpl');
+        file_put_contents($path, $isi);
+        $zip = new ZipArchive;
+        $zip->open($path);
+        $zip->addFromString('word/document.xml', str_replace('BUKTI PEMINJAMAN BARANG', 'TANDA TERIMA PEMINJAMAN', $zip->getFromName('word/document.xml')));
+        $zip->close();
+        $baru = UploadedFile::fake()->createWithContent('template.docx', file_get_contents($path));
+        unlink($path);
+
+        $this->actingAs($admin)->post('/admin/pengaturan-surat/template', ['template' => $baru])->assertRedirect('/admin/pengaturan-surat')->assertSessionHasNoErrors();
+        $this->assertTrue(SuratDocx::adaTemplateKustom());
+
+        $teks = $this->teksDocx($this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890'])->getContent());
+        $this->assertStringContainsString('TANDA TERIMA PEMINJAMAN', $teks);
+        $this->assertStringContainsString($r->kode_unik, $teks);
+
+        $this->actingAs($admin)->delete('/admin/pengaturan-surat/template')->assertRedirect('/admin/pengaturan-surat');
+        $this->assertFalse(SuratDocx::adaTemplateKustom());
+        $this->assertStringContainsString('BUKTI PEMINJAMAN BARANG', $this->teksDocx($this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890'])->getContent()));
+    }
+
+    public function test_template_pengganti_yang_rusak_atau_tanpa_penanda_ditolak(): void
+    {
+        $admin = User::factory()->peran('reservasi')->create();
+
+        $bukanDocx = UploadedFile::fake()->createWithContent('palsu.docx', 'ini bukan zip');
+        $this->actingAs($admin)->post('/admin/pengaturan-surat/template', ['template' => $bukanDocx])->assertSessionHasErrors('template');
+
+        $path = tempnam(sys_get_temp_dir(), 'tpl');
+        $zip = new ZipArchive;
+        $zip->open($path, ZipArchive::OVERWRITE);
+        $zip->addFromString('word/document.xml', '<w:document><w:body><w:p><w:r><w:t>Tanpa penanda apa pun</w:t></w:r></w:p></w:body></w:document>');
+        $zip->close();
+        $tanpaPenanda = UploadedFile::fake()->createWithContent('kosong.docx', file_get_contents($path));
+        unlink($path);
+        $this->actingAs($admin)->post('/admin/pengaturan-surat/template', ['template' => $tanpaPenanda])->assertSessionHasErrors('template');
+
+        $this->actingAs($admin)->post('/admin/pengaturan-surat/template', ['template' => UploadedFile::fake()->create('gambar.png', 10)])->assertSessionHasErrors('template');
+        $this->assertFalse(SuratDocx::adaTemplateKustom());
+        $this->assertNull(Pengaturan::find('surat_template'));
     }
 }

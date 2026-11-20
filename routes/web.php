@@ -119,6 +119,9 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
         Route::middleware('peran:reservasi')->group(function () {
             Route::get('pengaturan-surat', [PengaturanSuratController::class, 'edit'])->name('pengaturan-surat');
             Route::put('pengaturan-surat', [PengaturanSuratController::class, 'update'])->name('pengaturan-surat.update');
+            Route::get('pengaturan-surat/template', [PengaturanSuratController::class, 'unduh'])->name('pengaturan-surat.template');
+            Route::post('pengaturan-surat/template', [PengaturanSuratController::class, 'unggah'])->name('pengaturan-surat.unggah');
+            Route::delete('pengaturan-surat/template', [PengaturanSuratController::class, 'kembalikan'])->name('pengaturan-surat.reset');
             Route::get('reservasi/{reservasi}/surat', [SuratPeminjamanController::class, 'admin'])->name('reservasi.surat');
             Route::resource('reservasi', AdminReservasiController::class)->only(['index', 'show', 'update'])->parameters(['reservasi' => 'reservasi']);
             Route::resource('sarana', AdminSaranaController::class)->except('show')->parameters(['sarana' => 'sarana']);

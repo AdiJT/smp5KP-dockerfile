@@ -54,8 +54,8 @@
 
             @if ($pengajuan instanceof \App\Models\ReservasiSarana)
               <div class="note-box note-info mt-24">
-                <strong>Surat peminjaman sudah siap.</strong> Cetak, minta paraf resmi, lalu bawa saat mengambil barang.
-                <div class="mt-16"><a class="btn btn-accent" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('reservasi.surat', now()->addHours(2), ['kode' => $pengajuan->kode_unik]) }}" target="_blank" rel="noopener">Cetak / Unduh Surat Peminjaman</a></div>
+                <strong>Surat peminjaman sudah siap.</strong> Unduh (berkas Word), cetak, minta paraf resmi, lalu bawa saat mengambil barang.
+                <div class="mt-16"><a class="btn btn-accent" href="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('reservasi.surat', now()->addHours(2), ['kode' => $pengajuan->kode_unik]) }}">Unduh Surat Peminjaman (Word)</a></div>
                 <p class="tiny muted mt-8">Tautan ini berlaku 2 jam. Setelah itu buka lewat Cek Status dengan kode dan 4 digit terakhir nomor WhatsApp.</p>
               </div>
             @endif

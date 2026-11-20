@@ -2,40 +2,64 @@
 
 @section('title', 'Pengaturan Surat')
 @section('judul', 'Pengaturan Surat Peminjaman')
-@section('subjudul', 'Atur teks surat peminjaman yang dicetak pemohon. Kolom kosong memakai teks bawaan template sekolah.')
+@section('subjudul', 'Surat peminjaman memakai berkas Word template sekolah dan terisi otomatis dari form pemohon.')
 
 @section('content')
         @if (session('sukses'))
           <div class="note-box note-info" role="status" style="margin:0 0 20px">{{ session('sukses') }}</div>
         @endif
 
-        <form class="card" method="POST" action="{{ route('admin.pengaturan-surat.update') }}" style="max-width:760px">
-          @csrf @method('PUT')
-          <h2 style="font-size:20px">Teks Surat</h2>
-          <p class="small muted mt-8">Data peminjam, daftar barang, kode pengajuan, dan tanggal terisi otomatis dari form pemohon dan tidak diatur di sini.</p>
+        <div class="stack-24" style="max-width:760px">
+          <form class="card" method="POST" action="{{ route('admin.pengaturan-surat.update') }}">
+            @csrf @method('PUT')
+            <h2 style="font-size:20px">Tanda Tangan</h2>
+            <div class="field mt-24 {{ $errors->has('nama_kepala_tu') ? 'invalid' : '' }}">
+              <label for="nama_kepala_tu">Nama Kepala Tata Usaha</label>
+              <input id="nama_kepala_tu" name="nama_kepala_tu" type="text" maxlength="100" value="{{ old('nama_kepala_tu', $namaKtu) }}" placeholder="Kosong = titik-titik, diisi tangan">
+              <div class="hint">Tercetak di bawah "Mengetahui, Kepala Tata Usaha".</div>
+              <div class="error-text">{{ $errors->first('nama_kepala_tu') }}</div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Simpan</button>
+              <button class="btn btn-outline" type="reset">Batalkan Perubahan</button>
+            </div>
+          </form>
 
-          @if ($errors->any())
-            <div class="note-box note-danger" role="alert">Periksa kembali isian yang bertanda merah.</div>
-          @endif
+          <section class="card">
+            <h2 style="font-size:20px">Template Surat</h2>
+            <p class="small muted mt-8">Template sekarang: <strong>{{ $kustom ? 'berkas pengganti yang Anda unggah' : 'berkas bawaan sekolah (Surat Peminjaman.docx)' }}</strong>.</p>
 
-          <div class="mt-24">
-            @foreach (\App\Support\SuratPeminjaman::LABEL as $kunci => $label)
-              <div class="field {{ $errors->has($kunci) ? 'invalid' : '' }}">
-                <label for="{{ $kunci }}">{{ $label }}</label>
-                @if (in_array($kunci, ['pernyataan', 'penutup', 'kop_alamat'], true))
-                  <textarea id="{{ $kunci }}" name="{{ $kunci }}" rows="{{ $kunci === 'penutup' ? 4 : 2 }}" placeholder="{{ \App\Support\SuratPeminjaman::BAWAAN[$kunci] }}">{{ old($kunci, $nilai[$kunci]) }}</textarea>
-                @else
-                  <input id="{{ $kunci }}" name="{{ $kunci }}" type="text" value="{{ old($kunci, $nilai[$kunci]) }}" placeholder="{{ \App\Support\SuratPeminjaman::BAWAAN[$kunci] ?: 'Kosong = diisi tangan setelah dicetak' }}">
-                @endif
-                <div class="error-text">{{ $errors->first($kunci) }}</div>
+            <div class="form-actions" style="margin-top:16px">
+              <a class="btn btn-outline" href="{{ route('admin.pengaturan-surat.template') }}">Unduh Template untuk Diedit</a>
+              @if ($kustom)
+                <form method="POST" action="{{ route('admin.pengaturan-surat.reset') }}" onsubmit="return confirm('Kembalikan ke template bawaan sekolah?')" style="display:inline">
+                  @csrf @method('DELETE')
+                  <button class="btn btn-text danger" type="submit">Kembalikan ke Bawaan</button>
+                </form>
+              @endif
+            </div>
+
+            <form method="POST" action="{{ route('admin.pengaturan-surat.unggah') }}" enctype="multipart/form-data" class="mt-24">
+              @csrf
+              <div class="field {{ $errors->has('template') ? 'invalid' : '' }}">
+                <label for="template">Ganti Template (.docx)</label>
+                <input id="template" name="template" type="file" accept=".docx">
+                <div class="hint">Maksimal 3 MB. Unduh template di atas, edit di Word (kop, kalimat, tata letak), lalu unggah kembali. <strong>Jangan hapus atau ubah penanda yang diapit dua kurung kurawal</strong>: aplikasi mengganti penanda itu dengan data pemohon.</div>
+                <div class="error-text">{{ $errors->first('template') }}</div>
               </div>
-            @endforeach
-          </div>
+              <button class="btn btn-primary" type="submit">Unggah Template</button>
+            </form>
 
-          <div class="form-actions">
-            <button class="btn btn-primary" type="submit">Simpan Teks Surat</button>
-            <button class="btn btn-outline" type="reset">Batalkan Perubahan</button>
-          </div>
-          <p class="hint mt-16">Untuk melihat hasilnya, buka satu pengajuan di menu Reservasi lalu klik "Cetak Surat Peminjaman".</p>
-        </form>
+            <details class="mt-24">
+              <summary class="small" style="cursor:pointer">Daftar penanda yang tersedia</summary>
+              <table class="mt-8" style="font-size:13px">
+                <tbody>
+                  @foreach ($penanda as $token => $arti)
+                    <tr><td style="padding:4px 12px 4px 0;white-space:nowrap"><code>{{ $token }}</code></td><td>{{ $arti }}</td></tr>
+                  @endforeach
+                </tbody>
+              </table>
+            </details>
+          </section>
+        </div>
 @endsection

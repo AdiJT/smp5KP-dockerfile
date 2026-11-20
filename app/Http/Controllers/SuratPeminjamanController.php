@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\ReservasiSarana;
-use App\Support\SuratPeminjaman;
+use App\Support\SuratDocx;
 use Illuminate\Http\Request;
 
 /**
- * Surat peminjaman digital (terisi otomatis dari form) untuk dicetak dan dimintakan paraf.
- * Surat memuat data pribadi, jadi hanya bisa dibuka lewat: (1) tautan bertanda tangan sementara dari halaman sukses,
+ * Surat peminjaman (berkas Word dari template sekolah) terisi otomatis dari data form.
+ * Surat memuat data pribadi, jadi hanya bisa diunduh lewat: (1) tautan bertanda tangan sementara dari halaman sukses,
  * (2) kode + 4 digit terakhir HP dari Cek Status, atau (3) admin yang login.
  */
 class SuratPeminjamanController extends Controller
@@ -16,7 +16,7 @@ class SuratPeminjamanController extends Controller
     /** Tautan bertanda tangan dari halaman sukses (middleware 'signed' menolak URL yang diubah atau kedaluwarsa). */
     public function bertanda(string $kode)
     {
-        return $this->tampil(ReservasiSarana::where('kode_unik', $kode)->firstOrFail());
+        return $this->unduh(ReservasiSarana::where('kode_unik', $kode)->firstOrFail());
     }
 
     /** Dari Cek Status: kode + 4 digit terakhir nomor WhatsApp. Pesan galat sama untuk kode atau HP yang salah. */
@@ -31,19 +31,21 @@ class SuratPeminjamanController extends Controller
             return back()->withErrors(['hp4' => 'Kode atau 4 digit nomor WhatsApp tidak cocok.'])->withInput($request->only('kode'));
         }
 
-        return $this->tampil($reservasi);
+        return $this->unduh($reservasi);
     }
 
-    /** Admin (login + role reservasi): cetak surat dari halaman rincian. */
+    /** Admin (login + role reservasi): unduh surat dari halaman rincian. */
     public function admin(ReservasiSarana $reservasi)
     {
-        return $this->tampil($reservasi, true);
+        return $this->unduh($reservasi);
     }
 
-    private function tampil(ReservasiSarana $reservasi, bool $admin = false)
+    private function unduh(ReservasiSarana $reservasi)
     {
-        $reservasi->load('item.sarana');
-
-        return view('surat.peminjaman', ['r' => $reservasi, 'teks' => SuratPeminjaman::teks(), 'admin' => $admin]);
+        return response(SuratDocx::buat($reservasi), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'Content-Disposition' => 'attachment; filename="Surat Peminjaman '.$reservasi->kode_unik.'.docx"',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 }
