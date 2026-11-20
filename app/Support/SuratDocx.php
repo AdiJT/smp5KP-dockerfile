@@ -78,6 +78,7 @@ class SuratDocx
             '{{KODE}}' => $r->kode_unik,
             '{{PEMINJAM_NAMA}}' => $r->nama,
             '{{PEMINJAM_JABATAN}}' => ($r->jabatan ?: '-').($r->unit ? ', '.$r->unit : ''),
+            '{{PEMINJAM_WA}}' => $r->no_hp,
             '{{KEPERLUAN}}' => preg_replace('/\s+/', ' ', $r->keperluan),
             '{{RENTANG}}' => $rentang,
             '{{TANGGAL_SURAT}}' => $r->created_at->translatedFormat('j F Y'),

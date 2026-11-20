@@ -36,10 +36,10 @@ xml = ganti_satu(r'(<w:t xml:space="preserve">keperluan</w:t>|<w:t>keperluan</w:
 xml = ganti_satu(r'<w:p [^>]*>(?:(?!</w:p>).)*?<w:t xml:space="preserve">\. \.  \. \. [^<]*</w:t></w:r></w:p>', '', xml)
 xml = ganti_satu(r'<w:t xml:space="preserve">\. \. \. \. [^<]*oleh </w:t>', '<w:t xml:space="preserve">pada {{RENTANG}}, oleh </w:t>', xml)
 
-# 3. Nama dan jabatan peminjam: pasangan titik-titik KEDUA (pasangan pertama = pemberi pinjaman, diisi tangan).
+# 3. Nama, jabatan, dan nomor WA peminjam: titik-titik ke-3 sampai ke-5 (dua pertama = pemberi pinjaman, diisi tangan).
 titik = list(re.finditer(r'<w:t xml:space="preserve">: \. \. [^<]*</w:t>', xml))
-assert len(titik) == 4, len(titik)
-for m, token in ((titik[3], '{{PEMINJAM_JABATAN}}'), (titik[2], '{{PEMINJAM_NAMA}}')):  # dari belakang agar indeks tidak bergeser
+assert len(titik) == 5, len(titik)  # 2 untuk pemberi pinjaman + nama, jabatan, nomor WA peminjam
+for m, token in ((titik[4], '{{PEMINJAM_WA}}'), (titik[3], '{{PEMINJAM_JABATAN}}'), (titik[2], '{{PEMINJAM_NAMA}}')):  # dari belakang agar indeks tidak bergeser
     xml = xml[:m.start()] + f'<w:t xml:space="preserve">: {token}</w:t>' + xml[m.end():]
 
 # 4. Tabel barang: token tiap sel pada 4 baris, lalu baris ke-5 (salinan baris ke-4).
@@ -77,7 +77,7 @@ assert len(sel) == 3
 titik_panjang = '<w:t>. . . . . . . . . . . . . . . . . . . . . . . .</w:t>'
 assert titik_panjang in sel[1]
 sel1 = sel[1].replace(titik_panjang, '<w:t xml:space="preserve">{{KEPALA_TU}}</w:t>', 1)
-sel2 = ganti_satu(r'(<w:t>Kupang</w:t></w:r><w:proofErr w:type="spellEnd"/><w:r>(?:<w:rPr>(?:(?!</w:rPr>).)*</w:rPr>)?)<w:t>[^<]</w:t>',
+sel2 = ganti_satu(r'(<w:t>Kupang</w:t></w:r><w:proofErr w:type="spellEnd"/><w:r(?: [^>]*)?>(?:<w:rPr>(?:(?!</w:rPr>).)*</w:rPr>)?)<w:t>[^<]</w:t>',
                   lambda m: m.group(1) + '<w:t xml:space="preserve">, {{TANGGAL_SURAT}}</w:t>', sel[2])
 blok2 = blok2.replace(sel[1], sel1, 1).replace(sel[2], sel2, 1)
 xml = xml.replace(blok, blok2, 1)

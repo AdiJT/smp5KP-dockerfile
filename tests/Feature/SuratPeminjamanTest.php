@@ -8,6 +8,7 @@ use App\Models\ReservasiSarana;
 use App\Models\Sarana;
 use App\Models\User;
 use App\Support\SuratDocx;
+use App\Support\SuratPdf;
 use DOMDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -24,9 +25,16 @@ class SuratPeminjamanTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
+        SuratPdf::$pengubah = null;
     }
 
-    private function ajukan(array $barang = null, array $ubah = []): ReservasiSarana
+    protected function tearDown(): void
+    {
+        SuratPdf::$pengubah = null;
+        parent::tearDown();
+    }
+
+    private function ajukan(?array $barang = null, array $ubah = []): ReservasiSarana
     {
         if ($barang === null) {
             $p = Sarana::create(['nama_sarana' => 'Proyektor', 'kode_barang' => 'INV-PRJ-01', 'spesifikasi' => 'Epson 3300 lumen', 'kategori' => 'alat', 'jumlah' => 3, 'status' => 'tersedia']);
@@ -67,7 +75,7 @@ class SuratPeminjamanTest extends TestCase
     {
         $r = $this->ajukan();
 
-        $html = $this->withSession(['kode' => $r->kode_unik])->get('/pengajuan/sukses')->assertOk()->assertSee('Unduh Surat Peminjaman (Word)')->getContent();
+        $html = $this->withSession(['kode' => $r->kode_unik])->get('/pengajuan/sukses')->assertOk()->assertSee('Unduh Surat Peminjaman (PDF)')->getContent();
         preg_match('#href="([^"]*reservasi/surat/[^"]+)"#', html_entity_decode($html), $m);
         $this->assertNotEmpty($m, 'tautan surat tidak ditemukan');
 
@@ -82,7 +90,6 @@ class SuratPeminjamanTest extends TestCase
             $this->assertStringContainsString($diharapkan, $teks);
         }
         $this->assertStringNotContainsString('{{', $teks, 'ada penanda yang belum terisi');
-        $this->assertStringNotContainsString('081234567890', $teks); // nomor HP tidak ikut tercetak
         $this->assertSame(1, preg_match('/Kupang, '.preg_quote($r->created_at->translatedFormat('j F Y'), '/').'/', $teks));
     }
 
@@ -139,7 +146,7 @@ class SuratPeminjamanTest extends TestCase
     {
         $r = $this->ajukan();
 
-        $this->post('/cek-status', ['kode' => $r->kode_unik])->assertOk()->assertSee('Unduh Surat (Word)');
+        $this->post('/cek-status', ['kode' => $r->kode_unik])->assertOk()->assertSee('Unduh Surat (PDF)');
 
         $this->assertStringContainsString($r->kode_unik, $this->teksDocx($this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890'])->assertOk()->getContent()));
         $this->post('/reservasi/surat', ['kode' => strtolower($r->kode_unik), 'hp4' => '7890'])->assertOk();
@@ -234,5 +241,51 @@ class SuratPeminjamanTest extends TestCase
         $this->actingAs($admin)->post('/admin/pengaturan-surat/template', ['template' => UploadedFile::fake()->create('gambar.png', 10)])->assertSessionHasErrors('template');
         $this->assertFalse(SuratDocx::adaTemplateKustom());
         $this->assertNull(Pengaturan::find('surat_template'));
+    }
+
+    public function test_unduhan_berupa_pdf_bila_mesin_konversi_tersedia_dan_docx_bila_tidak(): void
+    {
+        $r = $this->ajukan();
+        $url = URL::temporarySignedRoute('reservasi.surat', now()->addHour(), ['kode' => $r->kode_unik]);
+
+        // Tanpa mesin konversi (SURAT_PDF=off di tes): berkas Word.
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+
+        // Dengan mesin konversi: PDF dari isi docx yang sudah terisi.
+        $diterima = null;
+        SuratPdf::$pengubah = function ($docx) use (&$diterima) {
+            $diterima = $docx;
+
+            return "%PDF-1.4\nuji";
+        };
+        $respons = $this->get($url)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $respons->getContent());
+        $this->assertStringContainsString('Surat Peminjaman '.$r->kode_unik.'.pdf', $respons->headers->get('Content-Disposition'));
+        $this->assertStringContainsString($r->kode_unik, $this->teksDocx($diterima)); // yang dikonversi = surat yang sudah terisi
+        $this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890'])->assertHeader('Content-Type', 'application/pdf');
+
+        // Konversi gagal (mesin mengembalikan null): jatuh kembali ke Word, bukan galat.
+        SuratPdf::$pengubah = fn () => null;
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    }
+
+    public function test_admin_bisa_meminta_versi_word_untuk_diedit_walau_pdf_aktif(): void
+    {
+        $r = $this->ajukan();
+        $admin = User::factory()->peran('reservasi')->create();
+        SuratPdf::$pengubah = fn () => '%PDF-1.4 uji';
+
+        $this->actingAs($admin)->get("/admin/reservasi/{$r->id}/surat")->assertHeader('Content-Type', 'application/pdf');
+        $word = $this->actingAs($admin)->get("/admin/reservasi/{$r->id}/surat?format=docx")->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        $this->assertStringContainsString($r->kode_unik, $this->teksDocx($word->getContent()));
+        $this->actingAs($admin)->get('/admin/pengaturan-surat')->assertOk()->assertSee('PDF belum tersedia');
+    }
+
+    public function test_nomor_wa_peminjam_tercetak_di_surat(): void
+    {
+        $r = $this->ajukan();
+        $teks = $this->teksDocx($this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890'])->getContent());
+
+        $this->assertStringContainsString($r->no_hp, $teks);
     }
 }

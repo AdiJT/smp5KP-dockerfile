@@ -10,6 +10,15 @@
         @endif
 
         <div class="stack-24" style="max-width:760px">
+          <section class="card">
+            <h2 style="font-size:20px">Format Unduhan</h2>
+            @if ($mesinPdf)
+              <p class="small mt-8"><span class="badge badge-success">PDF aktif</span> Surat diunduh pemohon sebagai <strong>PDF</strong> (dikonversi memakai {{ $mesinPdf }}).</p>
+            @else
+              <p class="small mt-8"><span class="badge badge-warning">PDF belum tersedia</span> Surat diunduh sebagai berkas <strong>Word (.docx)</strong>. Untuk PDF otomatis, komputer atau server perlu LibreOffice (atau Microsoft Word di Windows). Lihat panduan.</p>
+            @endif
+          </section>
+
           <form class="card" method="POST" action="{{ route('admin.pengaturan-surat.update') }}">
             @csrf @method('PUT')
             <h2 style="font-size:20px">Tanda Tangan</h2>
