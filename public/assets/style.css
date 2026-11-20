@@ -162,12 +162,12 @@ img, svg { display: block; }
 /* Hero */
 .hero { padding: 64px 0 72px; }
 .hero h1 { max-width: 620px; }
-/* Logo sekolah setengah terlihat di ujung kiri bagian atas beranda, menyatu dengan latar */
+/* Logo sekolah tampil penuh di sisi kiri bagian atas beranda, semi-transparan agar menyatu dengan latar */
 .hero { position: relative; overflow: hidden; }
 .hero > .container { position: relative; z-index: 1; }
-.hero-logo { position: absolute; left: 0; top: 50%; width: 380px; height: 380px; object-fit: contain; transform: translate(-50%, -50%); opacity: .14; pointer-events: none; user-select: none; }
-.hero-foto .hero-logo { opacity: .32; }
-@media (max-width: 900px) { .hero-logo { width: 240px; height: 240px; } }
+.hero-logo { position: absolute; left: 3%; top: 50%; width: 300px; height: 300px; object-fit: contain; transform: translateY(-50%); opacity: .22; pointer-events: none; user-select: none; }
+.hero-foto .hero-logo { opacity: .45; }
+@media (max-width: 900px) { .hero-logo { width: 200px; height: 200px; left: 50%; transform: translate(-50%, -50%); } }
 .hero p.lead { font-size: 17px; color: var(--muted); max-width: 560px; margin-top: 16px; }
 .hero-foto { background-image: linear-gradient(rgba(10, 22, 52, .72), rgba(10, 22, 52, .72)), var(--latar); background-size: cover; background-position: center; color: #fff; }
 .hero-foto .eyebrow { color: var(--accent); }
