@@ -168,6 +168,11 @@ img, svg { display: block; }
 .hero-foto p.lead, .hero-foto .trust { color: rgba(255, 255, 255, .88); }
 .hero-foto .btn-outline { background: transparent; border-color: rgba(255, 255, 255, .7); color: #fff; }
 .hero-foto .btn-outline:hover { background: rgba(255, 255, 255, .14); }
+.running-text { background: rgba(10, 22, 52, .94); color: #fff; overflow: hidden; white-space: nowrap; font-size: 14px; font-weight: 600; border-top: 1px solid rgba(255, 255, 255, .15); }
+.running-track { display: inline-block; padding: 10px 0 10px 100%; animation: teks-berjalan var(--durasi, 25s) linear infinite; }
+.running-text:hover .running-track { animation-play-state: paused; }
+@keyframes teks-berjalan { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .running-text { white-space: normal; } .running-track { animation: none; padding: 10px 20px; } }
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 .trust { margin-top: 20px; font-size: 13px; color: var(--muted); }
 .hero-media { position: relative; }

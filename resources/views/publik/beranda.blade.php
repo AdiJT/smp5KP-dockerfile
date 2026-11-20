@@ -64,6 +64,11 @@
         </div>
       </div>
     </section>
+    @if (filled($teksBerjalan))
+    <div class="running-text" role="marquee" aria-label="Pengumuman berjalan" style="--durasi: {{ max(15, (int) (mb_strlen($teksBerjalan) / 6)) }}s">
+      <div class="running-track"><span>{{ $teksBerjalan }}</span></div>
+    </div>
+    @endif
 
     <section class="section">
       <div class="container">

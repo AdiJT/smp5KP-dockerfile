@@ -11,6 +11,22 @@
 
         <div class="admin-grid">
           <div class="stack-24">
+            <form class="card" method="POST" action="{{ route('admin.spmb.teks') }}">
+              @csrf @method('PUT')
+              <h2 style="font-size:20px">Teks Berjalan Beranda</h2>
+              <p class="small muted mt-8">Tampil sebagai tulisan bergerak tepat di bawah foto latar beranda.</p>
+              <div class="field mt-24 {{ $errors->has('teks_berjalan') ? 'invalid' : '' }}">
+                <label for="teks_berjalan">Isi teks berjalan</label>
+                <textarea id="teks_berjalan" name="teks_berjalan" rows="3" maxlength="500" placeholder="Contoh: Penerimaan murid baru dibuka 1 Juni  |  Libur semester mulai 20 Desember">{{ old('teks_berjalan', $teksBerjalan) }}</textarea>
+                <div class="hint">Satu baris = satu pesan; beberapa pesan dipisah tanda titik di tampilan. Maksimal 500 karakter. Kosongkan lalu simpan untuk menyembunyikan.</div>
+                <div class="error-text">{{ $errors->first('teks_berjalan') }}</div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Simpan Teks Berjalan</button>
+                <button class="btn btn-outline" type="reset">Batalkan Perubahan</button>
+              </div>
+            </form>
+
             <form class="card" method="POST" action="{{ route('admin.spmb.banner') }}">
               @csrf @method('PUT')
               <h2 style="font-size:20px">Banner Pengumuman</h2>

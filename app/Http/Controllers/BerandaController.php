@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Berita;
+use App\Models\Pengaturan;
 
 class BerandaController extends Controller
 {
@@ -10,6 +11,8 @@ class BerandaController extends Controller
     {
         return view('publik.beranda', [
             'berita' => Berita::terbit()->take(3)->get(),
+            // Satu baris = satu pesan, digabung dengan pemisah titik.
+            'teksBerjalan' => collect(preg_split('/\R/', (string) Pengaturan::ambil('teks_berjalan', '')))->map(fn ($t) => trim($t))->filter()->implode("   \u{2022}   "),
             // Berita yang ditandai pengelola agar tampil paling atas (maks 3, hanya yang terbit).
             'sorotan' => Berita::terbit()->where('sorotan', true)->take(3)->get(),
         ]);

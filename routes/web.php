@@ -84,6 +84,7 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
             Route::get('spmb', [AdminSpmbController::class, 'edit'])->name('spmb');
             Route::put('spmb/banner', [AdminSpmbController::class, 'simpanBanner'])->name('spmb.banner');
             Route::put('spmb/info', [AdminSpmbController::class, 'simpanSpmb'])->name('spmb.info');
+            Route::put('spmb/teks-berjalan', [AdminSpmbController::class, 'simpanTeksBerjalan'])->name('spmb.teks');
             Route::post('spmb/jadwal', [AdminSpmbController::class, 'tambahJadwal'])->name('spmb.jadwal.tambah');
             Route::delete('spmb/jadwal/{jadwal}', [AdminSpmbController::class, 'hapusJadwal'])->name('spmb.jadwal.hapus');
         });

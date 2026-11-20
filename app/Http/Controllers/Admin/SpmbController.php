@@ -7,8 +7,11 @@ use App\Http\Requests\JadwalSpmbRequest;
 use App\Http\Requests\PengumumanRequest;
 use App\Http\Requests\SpmbRequest;
 use App\Models\JadwalSpmb;
+use App\Models\LogAktivitas;
+use App\Models\Pengaturan;
 use App\Models\Pengumuman;
 use App\Models\Spmb;
+use Illuminate\Http\Request;
 
 /**
  * Satu halaman admin untuk banner pengumuman dan informasi SPMB tahun ajaran berjalan.
@@ -21,7 +24,19 @@ class SpmbController extends Controller
         return view('admin.spmb', [
             'banner' => Pengumuman::latest('id')->first() ?? new Pengumuman(['aktif' => true]),
             'spmb' => Spmb::with('jadwal')->latest('id')->first() ?? new Spmb(['status' => 'segera']),
+            'teksBerjalan' => Pengaturan::ambil('teks_berjalan', ''),
         ]);
+    }
+
+    /** Teks berjalan di bawah foto latar beranda. Satu baris = satu pesan; dikosongkan = disembunyikan. */
+    public function simpanTeksBerjalan(Request $request)
+    {
+        $data = $request->validate(['teks_berjalan' => ['nullable', 'string', 'max:500']], [], ['teks_berjalan' => 'teks berjalan']);
+
+        Pengaturan::simpan('teks_berjalan', trim((string) ($data['teks_berjalan'] ?? '')));
+        LogAktivitas::catat('ubah', 'Teks Berjalan', 'teks_berjalan', 'nilai', 'spmb');
+
+        return redirect()->route('admin.spmb')->with('sukses', filled($data['teks_berjalan'] ?? null) ? 'Teks berjalan disimpan.' : 'Teks berjalan dikosongkan dan disembunyikan dari beranda.');
     }
 
     public function simpanBanner(PengumumanRequest $request)
