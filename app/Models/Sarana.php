@@ -16,8 +16,8 @@ class Sarana extends Model
     // Hanya diisi admin lewat Form Request (validated()).
     protected $guarded = [];
 
-    public function reservasi()
+    public function item()
     {
-        return $this->hasMany(ReservasiSarana::class);
+        return $this->hasMany(ReservasiItem::class);
     }
 }

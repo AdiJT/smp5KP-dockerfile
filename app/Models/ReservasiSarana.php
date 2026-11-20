@@ -17,13 +17,13 @@ class ReservasiSarana extends Model
     protected $table = 'reservasi_sarana';
 
     // Hanya kolom isian pemohon. status, kode_unik, catatan, diverifikasi_oleh diisi lewat kode.
-    protected $fillable = ['sarana_id', 'nama', 'unit', 'no_hp', 'tanggal', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data'];
+    protected $fillable = ['nama', 'jabatan', 'unit', 'no_hp', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data'];
 
-    protected $casts = ['tanggal' => 'date', 'setuju_data' => 'boolean'];
+    protected $casts = ['tanggal' => 'date', 'tanggal_kembali' => 'date', 'setuju_data' => 'boolean'];
 
-    public function sarana()
+    public function item()
     {
-        return $this->belongsTo(Sarana::class);
+        return $this->hasMany(ReservasiItem::class, 'reservasi_id');
     }
 
     public function verifikator()
@@ -38,21 +38,43 @@ class ReservasiSarana extends Model
             ->orderBy('tanggal')->orderBy('jam_mulai');
     }
 
-    /** "07.30–10.00 WITA" (MySQL mengembalikan jam sebagai 07:30:00). */
-    public function waktu(): string
+    /** "07.30–10.00 WITA" (MySQL mengembalikan jam sebagai 07:30:00); null bila jam tidak diisi. */
+    public function waktu(): ?string
     {
+        if (! $this->jam_mulai || ! $this->jam_selesai) {
+            return null;
+        }
         $jam = fn ($t) => str_replace(':', '.', substr($t, 0, 5));
 
         return $jam($this->jam_mulai).'–'.$jam($this->jam_selesai).' WITA';
     }
 
+    /** "Proyektor (2), Aula Serbaguna" untuk daftar dan ringkasan. */
+    public function namaSarana(): string
+    {
+        $this->loadMissing('item.sarana');
+
+        return $this->item->map(fn ($i) => $i->sarana->nama_sarana.($i->jumlah > 1 ? ' ('.$i->jumlah.')' : ''))->implode(', ');
+    }
+
+    /** Rentang pinjam "20 Nov 2026 – 22 Nov 2026" atau satu tanggal bila kembali di hari yang sama. */
+    public function rentang(): string
+    {
+        $mulai = $this->tanggal->translatedFormat('j F Y');
+
+        return $this->tanggal_kembali && ! $this->tanggal_kembali->isSameDay($this->tanggal)
+            ? $mulai.' – '.$this->tanggal_kembali->translatedFormat('j F Y')
+            : $mulai;
+    }
+
     /** Data yang aman ditampilkan di halaman sukses dan Cek Status (tanpa nomor HP). */
     public function ringkasan(): array
     {
-        return [
-            'Sarana' => $this->sarana->nama_sarana,
-            'Tanggal' => $this->tanggal->translatedFormat('l, j F Y'),
+        return array_filter([
+            'Sarana / Barang' => $this->namaSarana(),
+            'Tanggal pinjam' => $this->tanggal->translatedFormat('l, j F Y'),
+            'Tanggal kembali' => $this->tanggal_kembali?->translatedFormat('l, j F Y'),
             'Waktu' => $this->waktu(),
-        ];
+        ]);
     }
 }

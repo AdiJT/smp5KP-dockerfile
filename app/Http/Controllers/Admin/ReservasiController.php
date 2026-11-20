@@ -10,7 +10,7 @@ class ReservasiController extends Controller
 {
     public function index(Request $request)
     {
-        $reservasi = ReservasiSarana::with('sarana')
+        $reservasi = ReservasiSarana::with('item.sarana')
             ->when($request->status, fn ($q, $s) => $q->where('status', $s))
             ->when($request->q, fn ($q, $kata) => $q->where(fn ($w) => $w
                 ->where('nama', 'like', "%$kata%")->orWhere('unit', 'like', "%$kata%")->orWhere('kode_unik', 'like', "%$kata%")))
@@ -24,14 +24,26 @@ class ReservasiController extends Controller
 
     public function show(ReservasiSarana $reservasi)
     {
-        // Bahan pengecekan MANUAL: jadwal lain yang sudah disetujui untuk sarana dan tanggal yang sama.
-        // Sistem tidak memblokir bentrok; keputusan tetap di tangan admin.
-        $jadwalLain = ReservasiSarana::where('sarana_id', $reservasi->sarana_id)
-            ->whereDate('tanggal', $reservasi->tanggal)
-            ->where('status', 'disetujui')->whereKeyNot($reservasi->id)
-            ->orderBy('jam_mulai')->get();
+        $reservasi->load('item.sarana');
+        $mulai = $reservasi->tanggal;
+        $akhir = $reservasi->tanggal_kembali ?? $reservasi->tanggal;
 
-        return view('admin.reservasi.show', compact('reservasi', 'jadwalLain'));
+        // Bahan pengecekan MANUAL: peminjaman lain yang sudah disetujui, memuat sarana/barang yang sama,
+        // dan rentang tanggalnya beririsan. Sistem tidak memblokir bentrok; keputusan tetap di tangan admin.
+        $lain = ReservasiSarana::with('item.sarana')
+            ->whereHas('item', fn ($q) => $q->whereIn('sarana_id', $reservasi->item->pluck('sarana_id')))
+            ->where('status', 'disetujui')->whereKeyNot($reservasi->id)
+            ->whereDate('tanggal', '<=', $akhir)
+            ->whereRaw('coalesce(tanggal_kembali, tanggal) >= ?', [$mulai->toDateString()])
+            ->orderBy('tanggal')->orderBy('jam_mulai')->get();
+
+        // Per baris: stok vs jumlah yang sudah disetujui dipinjam pada rentang itu.
+        $stok = $reservasi->item->mapWithKeys(fn ($i) => [$i->sarana_id => [
+            'stok' => $i->sarana->jumlah,
+            'terpakai' => $lain->flatMap->item->where('sarana_id', $i->sarana_id)->sum('jumlah'),
+        ]]);
+
+        return view('admin.reservasi.show', ['reservasi' => $reservasi, 'jadwalLain' => $lain, 'stok' => $stok]);
     }
 
     public function update(Request $request, ReservasiSarana $reservasi)

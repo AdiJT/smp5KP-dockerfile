@@ -10,7 +10,7 @@ class SaranaController extends Controller
 {
     public function index()
     {
-        return view('admin.sarana.index', ['sarana' => Sarana::withCount('reservasi')->orderBy('nama_sarana')->get()]);
+        return view('admin.sarana.index', ['sarana' => Sarana::withCount('item')->orderBy('nama_sarana')->get()]);
     }
 
     public function create()
@@ -39,8 +39,8 @@ class SaranaController extends Controller
 
     public function destroy(Sarana $sarana)
     {
-        if ($sarana->reservasi()->exists()) {
-            return back()->withErrors(['hapus' => 'Sarana yang sudah pernah direservasi tidak bisa dihapus. Ubah statusnya menjadi "Dalam perbaikan" jika tidak bisa dipinjam.']);
+        if ($sarana->item()->exists()) {
+            return back()->withErrors(['hapus' => 'Sarana/barang yang sudah pernah dipinjam tidak bisa dihapus. Ubah statusnya menjadi "Dalam perbaikan" jika tidak bisa dipinjam.']);
         }
         $sarana->delete();
 

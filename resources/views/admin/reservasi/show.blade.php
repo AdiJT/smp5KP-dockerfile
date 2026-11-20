@@ -15,10 +15,18 @@
             <section class="card">
               <div class="row"><span class="mono small">{{ $reservasi->kode_unik }}</span>@include('partials.status-badge', ['status' => $reservasi->status])</div>
               <dl class="inline mt-16">
-                <div><dt>Sarana</dt><dd>{{ $reservasi->sarana->nama_sarana }}</dd></div>
-                <div><dt>Tanggal</dt><dd>{{ $reservasi->tanggal->translatedFormat('l, j F Y') }}</dd></div>
-                <div><dt>Waktu</dt><dd>{{ $reservasi->waktu() }}</dd></div>
-                <div><dt>Pemohon</dt><dd>{{ $reservasi->nama }}</dd></div>
+                <div><dt>Sarana / Barang</dt><dd>
+                  @foreach ($reservasi->item as $i)
+                    <div>{{ $i->sarana->nama_sarana }}@if ($i->sarana->kode_barang) <span class="tiny muted">({{ $i->sarana->kode_barang }})</span>@endif &times; {{ $i->jumlah }}
+                      @if ($i->sarana->kategori === 'alat')<div class="tiny muted">Stok {{ $i->sarana->jumlah }}; sudah disetujui dipinjam pada rentang ini: {{ $stok[$i->sarana_id]['terpakai'] }}</div>@endif
+                    </div>
+                  @endforeach
+                </dd></div>
+                <div><dt>Tanggal pinjam</dt><dd>{{ $reservasi->tanggal->translatedFormat('l, j F Y') }}</dd></div>
+                <div><dt>Tanggal kembali</dt><dd>{{ $reservasi->tanggal_kembali?->translatedFormat('l, j F Y') ?? '-' }}</dd></div>
+                @if ($reservasi->waktu())<div><dt>Waktu</dt><dd>{{ $reservasi->waktu() }}</dd></div>@endif
+                <div><dt>Peminjam</dt><dd>{{ $reservasi->nama }}</dd></div>
+                <div><dt>Jabatan</dt><dd>{{ $reservasi->jabatan ?: '-' }}</dd></div>
                 <div><dt>Instansi / Unit</dt><dd>{{ $reservasi->unit ?: '-' }}</dd></div>
                 <div><dt>No. WhatsApp</dt><dd>{{ $reservasi->no_hp }}</dd></div>
                 <div><dt>Keperluan</dt><dd>{{ $reservasi->keperluan }}</dd></div>
@@ -30,13 +38,13 @@
             </section>
 
             <section class="card">
-              <h3>Jadwal lain yang sudah disetujui ({{ $reservasi->sarana->nama_sarana }}, {{ $reservasi->tanggal->translatedFormat('j M Y') }})</h3>
+              <h3>Peminjaman lain yang sudah disetujui (sarana/barang yang sama, rentang {{ $reservasi->rentang() }})</h3>
               @forelse ($jadwalLain as $j)
-                <div class="spread mt-16 small"><span>{{ $j->waktu() }}</span><span class="muted">{{ $j->unit ?: $j->nama }} &bull; {{ $j->kode_unik }}</span></div>
+                <div class="spread mt-16 small"><span>{{ $j->rentang() }}@if ($j->waktu()), {{ $j->waktu() }}@endif <span class="muted">({{ $j->namaSarana() }})</span></span><span class="muted">{{ $j->unit ?: $j->nama }} &bull; {{ $j->kode_unik }}</span></div>
               @empty
-                <p class="small muted mt-8">Belum ada jadwal lain yang disetujui pada hari itu.</p>
+                <p class="small muted mt-8">Belum ada peminjaman lain yang disetujui pada rentang itu.</p>
               @endforelse
-              <p class="hint mt-16">Daftar ini hanya bantuan. Bandingkan jamnya sendiri sebelum menyetujui.</p>
+              <p class="hint mt-16">Daftar ini hanya bantuan. Bandingkan tanggal, jam, dan stok sendiri sebelum menyetujui.</p>
             </section>
           </div>
 

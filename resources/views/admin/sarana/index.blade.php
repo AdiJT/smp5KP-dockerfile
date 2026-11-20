@@ -32,7 +32,7 @@
                     <td data-label="Kategori">{{ \App\Models\Sarana::KATEGORI[$s->kategori] ?? $s->kategori }}</td>
                     <td data-label="Jumlah">{{ $s->kategori === 'ruang' ? ($s->kapasitas ? $s->kapasitas.' orang' : '-') : $s->jumlah }}</td>
                     <td data-label="Status"><span class="badge {{ $s->status === 'tersedia' ? 'badge-success' : 'badge-warning' }}">{{ \App\Models\Sarana::STATUS[$s->status] ?? $s->status }}</span></td>
-                    <td data-label="Peminjaman">{{ $s->reservasi_count }}</td>
+                    <td data-label="Peminjaman">{{ $s->item_count }}</td>
                     <td data-label="Aksi">
                       <div class="table-actions">
                         <a href="{{ route('admin.sarana.edit', $s) }}">Edit</a>

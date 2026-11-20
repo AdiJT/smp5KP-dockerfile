@@ -19,14 +19,18 @@ class ReservasiTest extends TestCase
 
     private function data(Sarana $s, array $ubah = []): array
     {
-        return array_merge(['sarana_id' => $s->id, 'nama' => 'Budi Pemohon Rahasia', 'unit' => 'Komite Sekolah', 'no_hp' => '081234567890',
-            'tanggal' => now()->addDays(5)->toDateString(), 'jam_mulai' => '08:00', 'jam_selesai' => '12:00',
+        return array_merge(['item' => [['sarana_id' => $s->id, 'jumlah' => 1]], 'nama' => 'Budi Pemohon Rahasia', 'jabatan' => 'Ketua Komite', 'unit' => 'Komite Sekolah',
+            'no_hp' => '081234567890', 'tanggal' => now()->addDays(5)->toDateString(), 'tanggal_kembali' => now()->addDays(5)->toDateString(),
+            'jam_mulai' => '08:00', 'jam_selesai' => '12:00',
             'keperluan' => 'Rapat komite membahas data rahasia', 'setuju' => '1', 'setuju_data' => '1'], $ubah);
     }
 
-    private function reservasi(Sarana $s, string $status = 'menunggu', array $ubah = []): ReservasiSarana
+    /** Pengajuan langsung di database (tanpa lewat form), lengkap dengan baris sarana/barangnya. */
+    private function reservasi(Sarana $s, string $status = 'menunggu', array $ubah = [], int $jumlah = 1): ReservasiSarana
     {
-        $r = ReservasiSarana::create(array_merge($this->data($s), ['setuju_data' => true], $ubah));
+        $d = $this->data($s, $ubah);
+        $r = ReservasiSarana::create(collect($d)->except(['item', 'setuju'])->all() + ['setuju_data' => true]);
+        $r->item()->create(['sarana_id' => $s->id, 'jumlah' => $jumlah]);
         $r->forceFill(['status' => $status])->save();
 
         return $r;
@@ -51,7 +55,7 @@ class ReservasiTest extends TestCase
 
         $this->post('/reservasi', $this->data($s, ['jam_mulai' => '12:00', 'jam_selesai' => '08:00']))->assertSessionHasErrors('jam_selesai');
         $this->post('/reservasi', $this->data($s, ['tanggal' => now()->toDateString()]))->assertSessionHasErrors('tanggal');
-        $this->post('/reservasi', $this->data($rusak))->assertSessionHasErrors(['sarana_id' => 'Sarana tidak tersedia untuk direservasi.']);
+        $this->post('/reservasi', $this->data($rusak))->assertSessionHasErrors(['item.0.sarana_id' => 'Sarana/barang tidak tersedia untuk dipinjam.']);
         $this->post('/reservasi', $this->data($s, ['website' => 'spam']))->assertSessionHasErrors('website');
         $this->get('/reservasi')->assertDontSee('Proyektor');
         $this->assertDatabaseCount('reservasi_sarana', 0);
@@ -162,5 +166,55 @@ class ReservasiTest extends TestCase
         $this->actingAs($admin)->post('/admin/sarana', ['nama_sarana' => 'Proyektor 2', 'kategori' => 'alat', 'kode_barang' => 'INV-001', 'status' => 'tersedia'])->assertSessionHasErrors('kode_barang');
         $this->actingAs($admin)->put("/admin/sarana/{$p->id}", ['nama_sarana' => 'Proyektor', 'kategori' => 'alat', 'kode_barang' => 'INV-001', 'jumlah' => 3, 'status' => 'tersedia'])->assertSessionHasNoErrors();
         $this->assertSame(3, $p->fresh()->jumlah);
+    }
+
+    public function test_satu_pengajuan_beberapa_barang_dengan_jumlah_dan_stok(): void
+    {
+        $aula = $this->sarana();
+        $proyektor = $this->sarana(['nama_sarana' => 'Proyektor', 'kategori' => 'alat', 'kode_barang' => 'INV-1', 'jumlah' => 3]);
+
+        $this->post('/reservasi', $this->data($aula, ['item' => [
+            ['sarana_id' => $aula->id, 'jumlah' => 1], ['sarana_id' => '', 'jumlah' => ''], ['sarana_id' => $proyektor->id, 'jumlah' => 2],
+        ]]))->assertSessionHasNoErrors()->assertRedirect('/pengajuan/sukses');
+
+        $r = ReservasiSarana::firstOrFail();
+        $this->assertCount(2, $r->item); // baris kosong dibuang
+        $this->assertSame('Aula Serbaguna, Proyektor (2)', $r->namaSarana());
+        $this->assertSame('Ketua Komite', $r->jabatan);
+        $this->post('/cek-status', ['kode' => $r->kode_unik])->assertSee('Proyektor (2)');
+
+        // Melebihi stok, duplikat, kosong semua, dan lebih dari 5 baris.
+        $this->post('/reservasi', $this->data($proyektor, ['item' => [['sarana_id' => $proyektor->id, 'jumlah' => 4]]]))->assertSessionHasErrors('item.0.jumlah');
+        $this->post('/reservasi', $this->data($proyektor, ['item' => [['sarana_id' => $proyektor->id, 'jumlah' => 1], ['sarana_id' => $proyektor->id, 'jumlah' => 1]]]))->assertSessionHasErrors('item.0.sarana_id');
+        $this->post('/reservasi', $this->data($proyektor, ['item' => [['sarana_id' => '', 'jumlah' => 1]]]))->assertSessionHasErrors('item');
+        $enam = collect(range(1, 6))->map(fn ($n) => ['sarana_id' => $this->sarana(['nama_sarana' => "B$n", 'kategori' => 'alat', 'jumlah' => 5])->id, 'jumlah' => 1])->all();
+        $this->post('/reservasi', $this->data($proyektor, ['item' => $enam]))->assertSessionHasErrors('item');
+        $this->assertDatabaseCount('reservasi_sarana', 1);
+    }
+
+    public function test_jam_opsional_tanggal_kembali_dan_jabatan_wajib(): void
+    {
+        $s = $this->sarana(['nama_sarana' => 'Kursi', 'kategori' => 'alat', 'jumlah' => 10]);
+
+        $this->post('/reservasi', $this->data($s, ['jam_mulai' => '', 'jam_selesai' => '']))->assertSessionHasNoErrors();
+        $this->post('/reservasi', $this->data($s, ['jam_mulai' => '08:00', 'jam_selesai' => '']))->assertSessionHasErrors('jam_selesai');
+        $this->post('/reservasi', $this->data($s, ['tanggal_kembali' => now()->addDay()->toDateString()]))->assertSessionHasErrors('tanggal_kembali');
+        $this->post('/reservasi', $this->data($s, ['jabatan' => '']))->assertSessionHasErrors('jabatan');
+        $this->assertDatabaseCount('reservasi_sarana', 1);
+        $this->assertNull(ReservasiSarana::first()->waktu());
+    }
+
+    public function test_admin_melihat_peminjaman_lain_yang_beririsan_dan_stok_terpakai(): void
+    {
+        $admin = User::factory()->create();
+        $p = $this->sarana(['nama_sarana' => 'Proyektor', 'kategori' => 'alat', 'jumlah' => 5]);
+        $besok = now()->addDays(5);
+        $lain = $this->reservasi($p, 'disetujui', ['unit' => 'OSIS', 'tanggal' => $besok->copy()->subDays(2)->toDateString(), 'tanggal_kembali' => $besok->copy()->addDay()->toDateString(), 'jam_mulai' => null, 'jam_selesai' => null], 2);
+        $jauh = $this->reservasi($p, 'disetujui', ['unit' => 'Unit Jauh', 'tanggal' => $besok->copy()->addDays(30)->toDateString(), 'tanggal_kembali' => $besok->copy()->addDays(31)->toDateString()]);
+        $r = $this->reservasi($p, 'menunggu', [], 1);
+
+        $this->actingAs($admin)->get("/admin/reservasi/{$r->id}")->assertOk()
+            ->assertSee($lain->kode_unik)->assertDontSee($jauh->kode_unik)
+            ->assertSee('Stok 5; sudah disetujui dipinjam pada rentang ini: 2');
     }
 }

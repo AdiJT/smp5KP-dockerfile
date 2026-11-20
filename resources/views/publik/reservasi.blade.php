@@ -7,7 +7,7 @@
     <section class="page-head">
       <div class="container">
         <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><span>Layanan</span><span>/</span><span>Reservasi Sarana</span></div>
-        <h1>Reservasi Sarana</h1>
+        <h1>Peminjaman Sarana &amp; Barang</h1>
         <p class="lead">Ajukan pemakaian ruang atau alat sekolah. @if (config('smpn5.kalender_reservasi'))Periksa <a class="card-link" style="display:inline" href="#kalender">Kalender Pemakaian Sarana</a> terlebih dahulu agar jadwal tidak bentrok.@endif</p>
       </div>
     </section>
@@ -17,28 +17,23 @@
         <form class="card" method="POST" action="{{ route('reservasi.store') }}">
           @csrf
           @include('partials.honeypot')
-          <h2 style="font-size:20px">Data Pemohon</h2>
-          <p class="small muted mt-8">Field bertanda <span class="req">*</span> wajib diisi.</p>
+          <h2 style="font-size:20px">Data Peminjam</h2>
+          <p class="small muted mt-8">Field bertanda <span class="req">*</span> wajib diisi. Setelah dikirim, Anda mendapat surat peminjaman yang bisa dicetak untuk dimintakan paraf.</p>
 
           @if ($errors->any())
             <div class="note-box note-danger" role="alert">Periksa kembali isian yang bertanda merah.</div>
           @endif
 
           <div class="mt-24">
-            <div class="field {{ $errors->has('sarana_id') ? 'invalid' : '' }}">
-              <label for="sarana_id">Pilih Sarana <span class="req">*</span></label>
-              <select id="sarana_id" name="sarana_id" required @disabled($sarana->isEmpty())>
-                <option value="">{{ $sarana->isEmpty() ? 'Belum ada sarana yang bisa direservasi' : 'Pilih sarana' }}</option>
-                @foreach ($sarana as $s)
-                  <option value="{{ $s->id }}" @selected((string) old('sarana_id') === (string) $s->id)>{{ $s->nama_sarana }}{{ $s->kapasitas ? ' (kapasitas '.$s->kapasitas.')' : '' }}</option>
-                @endforeach
-              </select>
-              <div class="error-text">{{ $errors->first('sarana_id') }}</div>
-            </div>
             <div class="field {{ $errors->has('nama') ? 'invalid' : '' }}">
-              <label for="nama">Nama Pemohon <span class="req">*</span></label>
+              <label for="nama">Nama Lengkap <span class="req">*</span></label>
               <input id="nama" name="nama" type="text" maxlength="150" value="{{ old('nama') }}" placeholder="Contoh: Paulus Neno" required autocomplete="name">
               <div class="error-text">{{ $errors->first('nama') }}</div>
+            </div>
+            <div class="field {{ $errors->has('jabatan') ? 'invalid' : '' }}">
+              <label for="jabatan">Jabatan <span class="req">*</span></label>
+              <input id="jabatan" name="jabatan" type="text" maxlength="100" value="{{ old('jabatan') }}" placeholder="Contoh: Ketua Komite / Guru / Ketua OSIS" required>
+              <div class="error-text">{{ $errors->first('jabatan') }}</div>
             </div>
             <div class="field {{ $errors->has('unit') ? 'invalid' : '' }}">
               <label for="unit">Instansi / Unit</label>
@@ -49,30 +44,68 @@
             <div class="field {{ $errors->has('no_hp') ? 'invalid' : '' }}">
               <label for="no_hp">Nomor WhatsApp <span class="req">*</span></label>
               <input id="no_hp" name="no_hp" type="tel" inputmode="tel" maxlength="20" value="{{ old('no_hp') }}" placeholder="08xx xxxx xxxx" required autocomplete="tel">
-              <div class="hint">Hanya dilihat admin.</div>
+              <div class="hint">Hanya dilihat admin. 4 digit terakhirnya dipakai untuk membuka kembali surat peminjaman lewat Cek Status.</div>
               <div class="error-text">{{ $errors->first('no_hp') }}</div>
             </div>
-            <div class="field {{ $errors->has('tanggal') ? 'invalid' : '' }}">
-              <label for="tanggal">Tanggal Pakai <span class="req">*</span></label>
-              <input id="tanggal" name="tanggal" type="date" min="{{ now()->addDay()->toDateString() }}" value="{{ old('tanggal') }}" required>
-              <div class="error-text">{{ $errors->first('tanggal') }}</div>
+          </div>
+
+          <h2 style="font-size:20px" class="mt-32">Yang Dipinjam</h2>
+          <p class="small muted mt-8">Pilih sampai {{ $maksItem }} sarana atau barang. Kosongkan baris yang tidak dipakai.</p>
+          @if ($errors->has('item') || $errors->has('item.*'))
+            <div class="note-box note-danger" role="alert">{{ $errors->first('item') ?: collect($errors->get('item.*'))->flatten()->first() }}</div>
+          @endif
+          <div class="mt-16">
+            @for ($i = 0; $i < $maksItem; $i++)
+              <div class="grid-2-sm" style="grid-template-columns:minmax(0,1fr) 110px;align-items:end">
+                <div class="field {{ $errors->has("item.$i.sarana_id") ? 'invalid' : '' }}">
+                  <label for="item_{{ $i }}">{{ $i === 0 ? 'Sarana / Barang 1 *' : 'Sarana / Barang '.($i + 1) }}</label>
+                  <select id="item_{{ $i }}" name="item[{{ $i }}][sarana_id]" @required($i === 0) @disabled($sarana->isEmpty())>
+                    <option value="">{{ $sarana->isEmpty() ? 'Belum ada sarana atau barang yang bisa dipinjam' : ($i === 0 ? 'Pilih sarana / barang' : '(kosong)') }}</option>
+                    @foreach ($sarana as $s)
+                      <option value="{{ $s->id }}" @selected((string) old("item.$i.sarana_id") === (string) $s->id)>{{ $s->nama_sarana }}{{ $s->kategori === 'ruang' ? ($s->kapasitas ? ' (ruang, kapasitas '.$s->kapasitas.')' : ' (ruang)') : ' (stok '.$s->jumlah.')' }}</option>
+                    @endforeach
+                  </select>
+                  <div class="error-text">{{ $errors->first("item.$i.sarana_id") }}</div>
+                </div>
+                <div class="field {{ $errors->has("item.$i.jumlah") ? 'invalid' : '' }}">
+                  <label for="jumlah_{{ $i }}">Jumlah</label>
+                  <input id="jumlah_{{ $i }}" name="item[{{ $i }}][jumlah]" type="number" min="1" value="{{ old("item.$i.jumlah", 1) }}">
+                  <div class="error-text">{{ $errors->first("item.$i.jumlah") }}</div>
+                </div>
+              </div>
+            @endfor
+          </div>
+
+          <h2 style="font-size:20px" class="mt-32">Waktu Peminjaman</h2>
+          <div class="mt-16">
+            <div class="grid-2-sm">
+              <div class="field {{ $errors->has('tanggal') ? 'invalid' : '' }}">
+                <label for="tanggal">Tanggal Pinjam <span class="req">*</span></label>
+                <input id="tanggal" name="tanggal" type="date" min="{{ now()->addDay()->toDateString() }}" value="{{ old('tanggal') }}" required>
+                <div class="error-text">{{ $errors->first('tanggal') }}</div>
+              </div>
+              <div class="field {{ $errors->has('tanggal_kembali') ? 'invalid' : '' }}">
+                <label for="tanggal_kembali">Tanggal Pengembalian <span class="req">*</span></label>
+                <input id="tanggal_kembali" name="tanggal_kembali" type="date" min="{{ now()->addDay()->toDateString() }}" value="{{ old('tanggal_kembali') }}" required>
+                <div class="error-text">{{ $errors->first('tanggal_kembali') }}</div>
+              </div>
             </div>
             <div class="grid-2-sm">
               <div class="field {{ $errors->has('jam_mulai') ? 'invalid' : '' }}">
-                <label for="jam_mulai">Jam Mulai <span class="req">*</span></label>
-                <input id="jam_mulai" name="jam_mulai" type="time" value="{{ old('jam_mulai') }}" required>
+                <label for="jam_mulai">Jam Mulai (untuk ruang)</label>
+                <input id="jam_mulai" name="jam_mulai" type="time" value="{{ old('jam_mulai') }}">
                 <div class="error-text">{{ $errors->first('jam_mulai') }}</div>
               </div>
               <div class="field {{ $errors->has('jam_selesai') ? 'invalid' : '' }}">
-                <label for="jam_selesai">Jam Selesai <span class="req">*</span></label>
-                <input id="jam_selesai" name="jam_selesai" type="time" value="{{ old('jam_selesai') }}" required>
+                <label for="jam_selesai">Jam Selesai (untuk ruang)</label>
+                <input id="jam_selesai" name="jam_selesai" type="time" value="{{ old('jam_selesai') }}">
                 <div class="error-text">{{ $errors->first('jam_selesai') }}</div>
               </div>
             </div>
             <div class="field {{ $errors->has('keperluan') ? 'invalid' : '' }}">
               <label for="keperluan">Keperluan <span class="req">*</span></label>
-              <textarea id="keperluan" name="keperluan" maxlength="300" placeholder="Jelaskan kegiatan yang akan menggunakan sarana" required data-counter="hitungReservasi">{{ old('keperluan') }}</textarea>
-              <div class="spread"><div class="hint">Hanya dibaca admin. Maksimal 300 karakter.</div><div class="hint" id="hitungReservasi">0/300</div></div>
+              <textarea id="keperluan" name="keperluan" maxlength="300" placeholder="Jelaskan kegiatan yang akan menggunakan sarana atau barang ini" required data-counter="hitungReservasi">{{ old('keperluan') }}</textarea>
+              <div class="spread"><div class="hint">Tercetak di surat peminjaman. Maksimal 300 karakter.</div><div class="hint" id="hitungReservasi">0/300</div></div>
               <div class="error-text">{{ $errors->first('keperluan') }}</div>
             </div>
             <div class="field {{ $errors->has('setuju') ? 'invalid' : '' }}">
@@ -95,16 +128,16 @@
             <button class="btn btn-primary" type="submit" @disabled($sarana->isEmpty())>Kirim Pengajuan</button>
             <a class="btn btn-text" href="{{ route('beranda') }}">Batal</a>
           </div>
-          <p class="form-note">Setelah dikirim, Anda akan menerima kode untuk mengecek status reservasi.</p>
+          <p class="form-note">Setelah dikirim, Anda mendapat kode untuk mengecek status dan surat peminjaman untuk dicetak.</p>
         </form>
 
         <aside class="stack-24">
           <div class="card">
-            <h3>Alur Reservasi</h3>
+            <h3>Alur Peminjaman</h3>
             <div class="stepper mt-16">
-              <div class="step active"><span class="step-num">1</span><div><strong>Ajukan sarana dan jadwal</strong><span>Pilih sarana, tanggal, dan jam.</span></div></div>
-              <div class="step"><span class="step-num">2</span><div><strong>Pemeriksaan manual</strong><span>Admin mengecek bentrok jadwal.</span></div></div>
-              <div class="step"><span class="step-num">3</span><div><strong>Cek status</strong><span>Disetujui atau ditolak.</span></div></div>
+              <div class="step active"><span class="step-num">1</span><div><strong>Isi form peminjaman</strong><span>Pilih sarana/barang dan tanggal.</span></div></div>
+              <div class="step"><span class="step-num">2</span><div><strong>Cetak surat dan minta paraf</strong><span>Surat terisi otomatis dengan kode Anda.</span></div></div>
+              <div class="step"><span class="step-num">3</span><div><strong>Verifikasi admin</strong><span>Cek status: disetujui atau ditolak.</span></div></div>
             </div>
           </div>
           <div class="card">
@@ -140,7 +173,7 @@
               <div class="agenda-item">
                 <div class="date-block"><strong>{{ $r->tanggal->format('j') }}</strong><span>{{ $r->tanggal->translatedFormat('M') }}</span></div>
                 <div>
-                  <h3>{{ $r->sarana->nama_sarana }}</h3>
+                  <h3>{{ $r->namaSarana() }}</h3>
                   <div class="row mt-8"><span class="badge badge-info">Terpakai</span><span class="tiny muted">{{ $r->tanggal->translatedFormat('l') }}, {{ $r->waktu() }}@if ($r->unit) &bull; {{ $r->unit }}@endif</span></div>
                 </div>
               </div>
