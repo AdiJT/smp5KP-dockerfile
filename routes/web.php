@@ -27,6 +27,7 @@ use App\Http\Controllers\PrestasiPublikController;
 use App\Http\Controllers\ProfilPublikController;
 use App\Http\Controllers\ReservasiController;
 use App\Http\Controllers\SpmbPublikController;
+use App\Http\Controllers\SuratPeminjamanController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -47,6 +48,8 @@ Route::post('/lomba', [LombaController::class, 'store'])->middleware('throttle:1
 Route::post('/lomba/revisi', [LombaController::class, 'revisi'])->middleware('throttle:5,1,revisi')->name('lomba.revisi');
 Route::get('/reservasi', [ReservasiController::class, 'index'])->name('reservasi.index');
 Route::post('/reservasi', [ReservasiController::class, 'store'])->middleware('throttle:10,1,reservasi')->name('reservasi.store');
+Route::get('/reservasi/surat/{kode}', [SuratPeminjamanController::class, 'bertanda'])->middleware(['signed', 'throttle:30,1,surat-bertanda'])->name('reservasi.surat');
+Route::post('/reservasi/surat', [SuratPeminjamanController::class, 'cek'])->middleware('throttle:10,1,surat-cek')->name('reservasi.surat.cek');
 Route::get('/kegiatan', [KegiatanController::class, 'index'])->name('kegiatan.index');
 Route::post('/kegiatan', [KegiatanController::class, 'store'])->middleware('throttle:10,1,kegiatan')->name('kegiatan.store');
 Route::get('/pengajuan/sukses', [PengajuanController::class, 'sukses'])->name('pengajuan.sukses');
@@ -113,6 +116,7 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
         });
 
         Route::middleware('peran:reservasi')->group(function () {
+            Route::get('reservasi/{reservasi}/surat', [SuratPeminjamanController::class, 'admin'])->name('reservasi.surat');
             Route::resource('reservasi', AdminReservasiController::class)->only(['index', 'show', 'update'])->parameters(['reservasi' => 'reservasi']);
             Route::resource('sarana', AdminSaranaController::class)->except('show')->parameters(['sarana' => 'sarana']);
         });

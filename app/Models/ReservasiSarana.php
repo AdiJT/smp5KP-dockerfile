@@ -31,6 +31,12 @@ class ReservasiSarana extends Model
         return $this->belongsTo(User::class, 'diverifikasi_oleh');
     }
 
+    /** Verifikasi pemilik untuk membuka surat: 4 digit terakhir nomor WhatsApp yang didaftarkan. */
+    public function cocokHp(string $empatDigit): bool
+    {
+        return hash_equals(substr($this->no_hp, -4), $empatDigit);
+    }
+
     /** Isi kalender publik: hanya yang disetujui, mulai hari ini. */
     public function scopeKalender(Builder $q): Builder
     {

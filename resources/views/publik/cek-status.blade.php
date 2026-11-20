@@ -54,6 +54,20 @@
               @if (filled($pengajuan->catatan()))
                 <div class="note-box {{ $pengajuan->status === 'ditolak' ? 'note-danger' : 'note-info' }}"><strong>Catatan Admin</strong><p class="mt-8">{{ $pengajuan->catatan() }}</p></div>
               @endif
+              @if ($pengajuan instanceof \App\Models\ReservasiSarana)
+                <form class="mt-24" method="POST" action="{{ route('reservasi.surat.cek') }}" target="_blank">
+                  @csrf
+                  <input type="hidden" name="kode" value="{{ $pengajuan->kode_unik }}">
+                  <h3>Surat Peminjaman</h3>
+                  <div class="field mt-16 {{ $errors->has('hp4') ? 'invalid' : '' }}">
+                    <label for="hp4_surat">4 digit terakhir nomor WhatsApp yang didaftarkan <span class="req">*</span></label>
+                    <input id="hp4_surat" name="hp4" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" required>
+                    <div class="hint">Surat berisi data pribadi, jadi hanya terbuka untuk pendaftar.</div>
+                    <div class="error-text">{{ $errors->first('hp4') }}</div>
+                  </div>
+                  <button class="btn btn-primary" type="submit">Buka Surat untuk Dicetak</button>
+                </form>
+              @endif
               @if (config('smpn5.karya_lomba') && $pengajuan instanceof \App\Models\PendaftaranLomba && $pengajuan->status === 'revisi')
                 <form class="mt-24" method="POST" action="{{ route('lomba.revisi') }}" enctype="multipart/form-data">
                   @csrf
