@@ -66,4 +66,12 @@ class BerandaSorotanTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Dikembangkan oleh Program Studi Ilmu Komputer, Universitas Nusa Cendana')
             ->assertSee('name="author"', false)->assertSee('UPTD SMP Negeri 5 Kota Kupang');
     }
+
+    public function test_berita_terbaru_tampil_di_atas_layanan_digital(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertLessThan(strpos($html, 'Layanan Digital'), strpos($html, 'Berita Terbaru'));
+        $this->assertLessThan(strpos($html, 'Berita Terbaru'), strpos($html, 'class="hero')); // judul/hero tetap paling atas
+    }
 }

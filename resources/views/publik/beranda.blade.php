@@ -71,6 +71,35 @@
     </div>
     @endif
 
+    <section class="section" style="background:var(--surface);border-block:1px solid var(--border)">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Publikasi</div>
+            <h2 class="mt-8">Berita Terbaru</h2>
+          </div>
+          <a class="btn btn-text" href="{{ route('berita.index') }}">Lihat semua berita</a>
+        </div>
+        <div class="grid grid-3">
+          @forelse ($berita as $b)
+            <article class="card news-card">
+              @if ($b->gambar)
+                <div class="media ratio-16-9 has-img"><img src="{{ $b->gambarUrl() }}" alt="{{ $b->judul }}" loading="lazy"></div>
+              @else
+                <div class="media ratio-16-9">{{ $b->kategori }}</div>
+              @endif
+              <div class="meta"><span>{{ $b->tanggal->translatedFormat('j F Y') }}</span><span>&bull;</span><span>{{ $b->kategori }}</span></div>
+              <h3>{{ $b->judul }}</h3>
+              @if ($b->ringkasan)<p>{{ $b->ringkasan }}</p>@endif
+              <a class="card-link" href="{{ route('berita.show', $b) }}">Baca selengkapnya</a>
+            </article>
+          @empty
+            <p class="muted">Belum ada berita.</p>
+          @endforelse
+        </div>
+      </div>
+    </section>
+
     <section class="section">
       <div class="container">
         <div class="section-head">
@@ -120,35 +149,6 @@
         <div class="grid grid-2">
           <a class="card link-card" href="{{ route('dokumen') }}#dokumen"><span class="tag">Unduhan</span><h3>Dokumen &amp; Kurikulum</h3><p class="small muted">Kurikulum, kalender pendidikan, jadwal pelajaran.</p></a>
           <a class="card link-card" href="{{ route('dokumen') }}#tautan"><span class="tag">Tata Usaha</span><h3>Cetak Kwitansi</h3><p class="small muted">Permintaan cetak kwitansi pembayaran.</p></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" style="background:var(--surface);border-block:1px solid var(--border)">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">Publikasi</div>
-            <h2 class="mt-8">Berita Terbaru</h2>
-          </div>
-          <a class="btn btn-text" href="{{ route('berita.index') }}">Lihat semua berita</a>
-        </div>
-        <div class="grid grid-3">
-          @forelse ($berita as $b)
-            <article class="card news-card">
-              @if ($b->gambar)
-                <div class="media ratio-16-9 has-img"><img src="{{ $b->gambarUrl() }}" alt="{{ $b->judul }}" loading="lazy"></div>
-              @else
-                <div class="media ratio-16-9">{{ $b->kategori }}</div>
-              @endif
-              <div class="meta"><span>{{ $b->tanggal->translatedFormat('j F Y') }}</span><span>&bull;</span><span>{{ $b->kategori }}</span></div>
-              <h3>{{ $b->judul }}</h3>
-              @if ($b->ringkasan)<p>{{ $b->ringkasan }}</p>@endif
-              <a class="card-link" href="{{ route('berita.show', $b) }}">Baca selengkapnya</a>
-            </article>
-          @empty
-            <p class="muted">Belum ada berita.</p>
-          @endforelse
         </div>
       </div>
     </section>
