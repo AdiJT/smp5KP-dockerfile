@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\ReservasiSarana;
 use App\Support\SuratDocx;
-use App\Support\SuratPdf;
 use Illuminate\Http\Request;
 
 /**
@@ -35,22 +34,17 @@ class SuratPeminjamanController extends Controller
         return $this->unduh($reservasi);
     }
 
-    /** Admin (login + role reservasi): unduh surat dari halaman rincian. ?format=docx memberi berkas Word untuk diedit. */
-    public function admin(Request $request, ReservasiSarana $reservasi)
+    /** Admin (login + role reservasi): unduh surat dari halaman rincian. */
+    public function admin(ReservasiSarana $reservasi)
     {
-        return $this->unduh($reservasi, $request->query('format') === 'docx');
+        return $this->unduh($reservasi);
     }
 
-    /** PDF bila mesin konversi tersedia; jika tidak (atau diminta), berkas Word. */
-    private function unduh(ReservasiSarana $reservasi, bool $word = false)
+    private function unduh(ReservasiSarana $reservasi)
     {
-        $docx = SuratDocx::buat($reservasi);
-        $pdf = $word ? null : SuratPdf::dariDocx($docx);
-        $nama = 'Surat Peminjaman '.$reservasi->kode_unik.($pdf ? '.pdf' : '.docx');
-
-        return response($pdf ?? $docx, 200, [
-            'Content-Type' => $pdf ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'Content-Disposition' => 'attachment; filename="'.$nama.'"',
+        return response(SuratDocx::buat($reservasi), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'Content-Disposition' => 'attachment; filename="Surat Peminjaman '.$reservasi->kode_unik.'.docx"',
             'Cache-Control' => 'private, no-store',
         ]);
     }

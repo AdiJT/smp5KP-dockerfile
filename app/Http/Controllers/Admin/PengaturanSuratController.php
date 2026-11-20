@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\LogAktivitas;
 use App\Models\Pengaturan;
 use App\Support\SuratDocx;
-use App\Support\SuratPdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -18,7 +17,6 @@ class PengaturanSuratController extends Controller
         return view('admin.pengaturan-surat', [
             'namaKtu' => (string) Pengaturan::ambil('surat_nama_kepala_tu', ''),
             'kustom' => SuratDocx::adaTemplateKustom(),
-            'mesinPdf' => SuratPdf::mesin(),
             'penanda' => [
                 '{{KODE}}' => 'Kode pengajuan (wajib)',
                 '{{PEMINJAM_NAMA}}' => 'Nama peminjam (wajib)',

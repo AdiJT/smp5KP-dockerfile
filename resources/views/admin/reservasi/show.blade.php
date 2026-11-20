@@ -10,7 +10,6 @@
         @endif
         <a class="btn btn-text" href="{{ route('admin.reservasi.index') }}">&larr; Kembali ke daftar</a>
         <a class="btn btn-outline" href="{{ route('admin.reservasi.surat', $reservasi) }}">Unduh Surat Peminjaman</a>
-        <a class="btn btn-text" href="{{ route('admin.reservasi.surat', [$reservasi, 'format' => 'docx']) }}">Unduh versi Word (untuk diedit)</a>
 
         <div class="admin-grid mt-16">
           <div class="stack-24">
