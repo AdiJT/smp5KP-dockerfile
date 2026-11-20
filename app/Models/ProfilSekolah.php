@@ -38,6 +38,26 @@ class ProfilSekolah extends Model
         return filled($this->teks_beranda) ? $this->teks_beranda : self::TEKS_BERANDA_BAWAAN;
     }
 
+    /** Kata kunci pencarian lokasi: nama sekolah + alamat. */
+    private function kataKunciPeta(): string
+    {
+        return trim($this->nama_sekolah.' '.$this->alamat);
+    }
+
+    /** Alamat iframe peta: tautan embed dari admin bila ada, selain itu pencarian Google Maps (tanpa kunci API). */
+    public function urlPetaEmbed(): string
+    {
+        return filled($this->peta_embed)
+            ? $this->peta_embed
+            : 'https://www.google.com/maps?q='.rawurlencode($this->kataKunciPeta()).'&output=embed';
+    }
+
+    /** Tautan "Buka di Google Maps" / petunjuk arah (skema URL resmi Google Maps, tanpa kunci API). */
+    public function urlBukaPeta(): string
+    {
+        return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($this->kataKunciPeta());
+    }
+
     /** Misi ditulis satu baris satu butir. */
     public function daftarMisi(): array
     {

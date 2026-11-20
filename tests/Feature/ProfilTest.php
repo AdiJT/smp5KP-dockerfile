@@ -172,4 +172,39 @@ class ProfilTest extends TestCase
 
         $this->actingAs($op)->put('/admin/profil', $this->data(['judul_beranda' => str_repeat('a', 151)]))->assertSessionHasErrors('judul_beranda');
     }
+
+    public function test_peta_tampil_di_beranda_dan_profil_dengan_pencarian_bawaan(): void
+    {
+        ProfilSekolah::create(['nama_sekolah' => 'SMP Negeri 5 Kota Kupang', 'alamat' => 'Jl. Frans Seda, Kelapa Lima']);
+
+        foreach (['/', '/profil'] as $url) {
+            $this->get($url)->assertOk()->assertSee('id="lokasi"', false)->assertSee('Buka di Google Maps')
+                ->assertSee('https://www.google.com/maps?q=SMP%20Negeri%205%20Kota%20Kupang%20Jl.%20Frans%20Seda%2C%20Kelapa%20Lima&amp;output=embed', false)
+                ->assertSee('maps/search/?api=1&amp;query=SMP%20Negeri%205', false);
+        }
+    }
+
+    public function test_tautan_peta_dari_admin_dipakai_dan_kode_iframe_diambil_src_nya(): void
+    {
+        $op = User::factory()->create();
+        $src = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3000!2d123.6!3d-10.15';
+
+        $this->actingAs($op)->put('/admin/profil', $this->data(['peta_embed' => '<iframe src="'.$src.'" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"></iframe>']))->assertSessionHasNoErrors();
+        $this->assertSame($src, ProfilSekolah::first()->peta_embed);
+        $this->get('/')->assertSee($src, false);
+        $this->get('/profil')->assertSee($src, false);
+
+        $this->actingAs($op)->put('/admin/profil', $this->data(['peta_embed' => '']));
+        $this->assertNull(ProfilSekolah::first()->peta_embed);
+    }
+
+    public function test_tautan_peta_selain_google_maps_ditolak(): void
+    {
+        $op = User::factory()->create();
+
+        foreach (['http://www.google.com/maps/embed?pb=1', 'https://evil.example/maps/embed', 'javascript:alert(1)', 'https://www.google.com.evil.example/maps/', 'https://www.google.com/search?q=x'] as $salah) {
+            $this->actingAs($op)->put('/admin/profil', $this->data(['peta_embed' => $salah]))->assertSessionHasErrors('peta_embed');
+        }
+        $this->assertNull(ProfilSekolah::first()?->peta_embed);
+    }
 }

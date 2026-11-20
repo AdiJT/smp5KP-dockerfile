@@ -8,7 +8,7 @@ import sys
 # kode, nama tampil, sisi ('kanan' = konten, 'kiri' = layanan), atribut
 ENT = [
     ('ADM', 'Admin', 'tengah', ['id_admin', 'nama', 'username', 'email', 'password', 'peran (operator/pengelola)', 'aktif']),
-    ('PRF', 'Profil Sekolah', 'kanan', ['id_profil', 'nama_sekolah', 'npsn', 'akreditasi', 'nama_kepala_sekolah', 'foto_kepala_sekolah', 'foto_gedung', 'foto_latar', 'judul_beranda', 'teks_beranda', 'sambutan', 'sejarah', 'visi', 'misi', 'struktur_organisasi', 'alamat', 'telepon', 'email']),
+    ('PRF', 'Profil Sekolah', 'kanan', ['id_profil', 'nama_sekolah', 'npsn', 'akreditasi', 'nama_kepala_sekolah', 'foto_kepala_sekolah', 'foto_gedung', 'foto_latar', 'judul_beranda', 'teks_beranda', 'peta_embed', 'sambutan', 'sejarah', 'visi', 'misi', 'struktur_organisasi', 'alamat', 'telepon', 'email']),
     ('GUR', 'Guru / Staf', 'kanan', ['id_guru', 'nip', 'nama_guru', 'kategori', 'jabatan', 'mapel', 'foto', 'aktif', 'urutan']),
     ('BRT', 'Berita', 'kanan', ['id_berita', 'judul', 'slug', 'kategori', 'ringkasan', 'isi', 'gambar', 'tanggal', 'status', 'sorotan']),
     ('PRS', 'Prestasi', 'kanan', ['id_prestasi', 'nama_prestasi', 'peraih', 'tingkat', 'tahun', 'deskripsi', 'foto']),

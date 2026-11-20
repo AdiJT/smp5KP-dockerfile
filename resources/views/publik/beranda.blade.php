@@ -191,6 +191,18 @@
       </div>
     </section>
 
+    <section class="section" id="lokasi" style="background:var(--surface);border-block:1px solid var(--border)">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Lokasi</div>
+            <h2 class="mt-8">Kunjungi Sekolah Kami</h2>
+          </div>
+        </div>
+        @include('partials.lokasi')
+      </div>
+    </section>
+
     <section class="section-tight">
       <div class="container">
         <div class="cta-band">

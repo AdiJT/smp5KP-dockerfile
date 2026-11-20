@@ -67,6 +67,13 @@
               <div class="error-text">{{ $errors->first('sambutan') }}</div>
             </div>
 
+            <div class="field {{ $errors->has('peta_embed') ? 'invalid' : '' }}">
+              <label for="peta_embed">Tautan Peta Google Maps (opsional)</label>
+              <textarea id="peta_embed" name="peta_embed" rows="3" placeholder="https://www.google.com/maps/embed?pb=...">{{ old('peta_embed', $profil->peta_embed) }}</textarea>
+              <div class="hint">Di Google Maps: cari sekolah, klik <strong>Bagikan</strong>, tab <strong>Sematkan peta</strong>, lalu <strong>Salin HTML</strong> dan tempel di sini (kode iframe atau alamat <code>src</code>-nya). Kosong = peta dicari otomatis dari nama dan alamat sekolah, yang bisa kurang tepat.</div>
+              <div class="error-text">{{ $errors->first('peta_embed') }}</div>
+            </div>
+
             <div class="field {{ $errors->has('judul_beranda') ? 'invalid' : '' }}">
               <label for="judul_beranda">Judul Beranda</label>
               <input id="judul_beranda" name="judul_beranda" type="text" maxlength="150" value="{{ old('judul_beranda', $profil->judul_beranda) }}" placeholder="{{ \App\Models\ProfilSekolah::JUDUL_BERANDA_BAWAAN }}">

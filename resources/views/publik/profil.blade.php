@@ -20,6 +20,7 @@
           <a href="#visi-misi">Visi &amp; Misi</a>
           <a href="#struktur">Struktur Organisasi</a>
           <a href="#fasilitas">Fasilitas</a>
+          <a href="#lokasi">Lokasi</a>
         </nav>
 
         <div>
@@ -78,6 +79,11 @@
               </div>
             @endif
             <a class="btn btn-outline mt-24" href="{{ route('galeri', ['kategori' => 'Fasilitas']) }}">Lihat Fasilitas &amp; Galeri</a>
+          </section>
+
+          <section class="content-section" id="lokasi">
+            <h2>Lokasi</h2>
+            <div class="mt-16">@include('partials.lokasi')</div>
           </section>
         </div>
       </div>

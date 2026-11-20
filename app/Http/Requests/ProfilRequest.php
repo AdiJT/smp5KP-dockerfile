@@ -7,12 +7,23 @@ use Illuminate\Validation\Rule;
 
 class ProfilRequest extends FormRequest
 {
+    /** Admin boleh menempel seluruh kode <iframe> dari Google Maps; yang disimpan hanya isi src-nya. */
+    protected function prepareForValidation(): void
+    {
+        $peta = trim((string) $this->input('peta_embed'));
+        if (preg_match('/<iframe[^>]*\ssrc\s*=\s*["\']([^"\']+)["\']/i', $peta, $m)) {
+            $peta = html_entity_decode($m[1], ENT_QUOTES);
+        }
+        $this->merge(['peta_embed' => $peta !== '' ? $peta : null]);
+    }
+
     public function rules(): array
     {
         $gambar = ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:5120'];
 
         return [
             'nama_sekolah' => ['required', 'string', 'max:150'],
+            'peta_embed' => ['nullable', 'string', 'max:1500', 'regex:~^https://(www\.google\.com/maps|maps\.google\.com)(/|\?)~'],
             'judul_beranda' => ['nullable', 'string', 'max:150'],
             'teks_beranda' => ['nullable', 'string', 'max:300'],
             'npsn' => ['nullable', 'string', 'max:20'],
@@ -35,8 +46,13 @@ class ProfilRequest extends FormRequest
         ];
     }
 
+    public function messages(): array
+    {
+        return ['peta_embed.regex' => 'Tautan peta harus dari Google Maps (diawali https://www.google.com/maps). Tempel tautan embed atau kode iframe dari Google Maps.'];
+    }
+
     public function attributes(): array
     {
-        return ['npsn' => 'NPSN', 'judul_beranda' => 'judul beranda', 'teks_beranda' => 'kalimat di bawah judul', 'foto_kepala_sekolah' => 'foto kepala sekolah', 'struktur_organisasi' => 'gambar struktur organisasi', 'foto_gedung' => 'foto gedung sekolah', 'foto_latar' => 'foto latar beranda'];
+        return ['npsn' => 'NPSN', 'peta_embed' => 'tautan peta', 'judul_beranda' => 'judul beranda', 'teks_beranda' => 'kalimat di bawah judul', 'foto_kepala_sekolah' => 'foto kepala sekolah', 'struktur_organisasi' => 'gambar struktur organisasi', 'foto_gedung' => 'foto gedung sekolah', 'foto_latar' => 'foto latar beranda'];
     }
 }

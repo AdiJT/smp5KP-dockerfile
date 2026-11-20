@@ -658,6 +658,16 @@ html { scroll-padding-top: 130px; }
 .portrait.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 a.chip { display: inline-flex; align-items: center; }
 
+/* Peta lokasi (beranda dan profil) */
+.lokasi-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 32px; align-items: stretch; }
+.lokasi-info h3 { font-size: 20px; }
+.lokasi-peta { min-height: 340px; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--border); background: var(--primary-soft); }
+.lokasi-peta iframe { display: block; width: 100%; height: 100%; min-height: 340px; border: 0; }
+@media (max-width: 768px) {
+  .lokasi-grid { grid-template-columns: 1fr; gap: 20px; }
+  .lokasi-peta, .lokasi-peta iframe { min-height: 280px; }
+}
+
 /* Perapian tampilan HP */
 .hint { font-size: 12px; color: var(--muted); } /* teks bantuan di luar .field ukurannya sama */
 .table-actions { align-items: center; }
