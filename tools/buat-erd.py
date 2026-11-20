@@ -1,6 +1,6 @@
-"""Bangun docs/erd.mmd (notasi Chen, Mermaid) dari daftar entitas = struktur tabel di migration.
+"""Bangun docs/diagram/erd/erd-chen.mmd (notasi Chen, Mermaid) dari daftar entitas = struktur tabel di migration.
 
-Pakai:  python tools/buat-erd.py docs/erd.mmd
+Pakai:  python tools/buat-erd.py docs/diagram/erd/erd-chen.mmd
 Paste isi erd.mmd ke https://mermaid.live untuk dilihat atau diekspor ke PNG/SVG.
 """
 import sys
@@ -58,7 +58,13 @@ GARIS = [
 o = ['%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 150, "padding": 6, "curve": "basis"}}}%%',
      'flowchart LR',
      '    %% ==========================================',
-     '    %% ERD v4 - sesuai database terbaru (migration Laravel)',
+     '    %% ERD v5 - sesuai database terbaru (migration Laravel), 20 entitas = 20 tabel, 11 kunci asing',
+     '    %% Perubahan dari v4:',
+     '    %%   - Entitas baru Item Peminjaman (reservasi_item): satu peminjaman memuat sampai 5 sarana/barang beserta jumlahnya',
+     '    %%   - Sarana & Barang: tambah kode_barang, spesifikasi, jumlah (stok); relasi Digunakan diganti Dipinjam (ke Item Peminjaman)',
+     '    %%   - Reservasi Sarana: tambah jabatan dan tanggal_kembali (untuk surat peminjaman); jam menjadi opsional',
+     '    %%   - Profil Sekolah: tambah foto_gedung, foto_latar, judul_beranda, teks_beranda, peta_embed (tampilan beranda dan peta)',
+     '    %%   - Berita: tambah sorotan; Pendaftaran Lomba: tambah kelas (berkas karya opsional)',
      '    %% Perubahan dari v3:',
      '    %%   - Admin: tambah username, peran (operator atau pengelola, boleh lebih dari satu), aktif',
      '    %%   - Entitas baru Log Aktivitas (dihasilkan Admin; aktivitas pengunjung tercatat dengan user_id kosong)',
