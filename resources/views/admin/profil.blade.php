@@ -91,7 +91,7 @@
             <div class="field {{ $errors->has('misi') ? 'invalid' : '' }}">
               <label for="misi">Misi</label>
               <textarea id="misi" name="misi" rows="8">{{ old('misi', $profil->misi) }}</textarea>
-              <div class="hint">Satu baris satu butir misi. Nomor ditambahkan otomatis.</div>
+              <div class="hint">Satu baris satu butir misi. Tidak ada nomor otomatis: ketik sendiri nomornya (misalnya &quot;1. ...&quot;) bila ingin bernomor.</div>
               <div class="error-text">{{ $errors->first('misi') }}</div>
             </div>
 

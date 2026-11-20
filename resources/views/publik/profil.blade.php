@@ -44,11 +44,10 @@
             @endif
             @if ($profil->daftarMisi())
               <h3 class="mt-32">Misi</h3>
-              <ol class="mt-8">
-                @foreach ($profil->daftarMisi() as $misi)
-                  <li>{{ $misi }}</li>
-                @endforeach
-              </ol>
+              {{-- Tanpa nomor otomatis: tampil persis seperti yang diketik pengelola (satu baris = satu paragraf). --}}
+              @foreach ($profil->daftarMisi() as $misi)
+                <p class="mt-8">{{ $misi }}</p>
+              @endforeach
             @endif
             @if (blank($profil->visi) && ! $profil->daftarMisi())
               <p class="muted">Visi dan misi belum diisi.</p>
