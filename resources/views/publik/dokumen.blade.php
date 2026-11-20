@@ -3,7 +3,7 @@
 @section('title', 'Dokumen & Tautan')
 
 @section('content')
-  <main>
+  <main id="konten">
     <section class="page-head">
       <div class="container">
         <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><span>Akademik</span><span>/</span><span>Dokumen &amp; Tautan</span></div>

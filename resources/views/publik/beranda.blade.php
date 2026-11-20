@@ -3,7 +3,7 @@
 @section('title', 'Beranda')
 
 @section('content')
-  <main>
+  <main id="konten">
     @if ($sorotan->isNotEmpty())
     <section class="section" id="sorotan" style="padding-bottom:0">
       <div class="container">

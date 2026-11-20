@@ -5,11 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>@yield('title') &mdash; SMP Negeri 5 Kota Kupang</title>
   <meta name="author" content="Program Studi Ilmu Komputer, Universitas Nusa Cendana">
-  <meta name="description" content="Informasi sekolah, prestasi siswa, dan layanan administrasi SMP Negeri 5 Kota Kupang.">
+  <meta name="description" content="@yield('description', 'Informasi sekolah, prestasi siswa, dan layanan administrasi SMP Negeri 5 Kota Kupang.')">
+  @hasSection('robots')<meta name="robots" content="@yield('robots')">@endif
+  <link rel="canonical" href="{{ url()->current() }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SMP Negeri 5 Kota Kupang">
+  <meta property="og:title" content="@yield('title') &mdash; SMP Negeri 5 Kota Kupang">
+  <meta property="og:description" content="@yield('description', 'Informasi sekolah, prestasi siswa, dan layanan administrasi SMP Negeri 5 Kota Kupang.')">
+  <meta property="og:url" content="{{ url()->current() }}">
+  <meta property="og:image" content="@yield('og_image', asset('assets/img/logo.png'))">
   <link rel="icon" type="image/png" href="{{ asset('assets/img/logo.png') }}">
   <link rel="stylesheet" href="{{ asset('assets/style.css') }}">
 </head>
 <body @if ($profil->foto_latar) class="punya-latar" style="--latar: url('{{ $profil->urlFoto('foto_latar') }}')" @endif>
+  <a class="skip-link" href="#konten">Lewati ke konten utama</a>
   @php($aktif = fn (...$nama) => request()->routeIs(...$nama) ? 'active' : '')
   <header class="site-header">
     @if ($banner)

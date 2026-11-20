@@ -1,9 +1,11 @@
 @extends('layouts.publik')
 
 @section('title', $berita->judul)
+@section('description', \Illuminate\Support\Str::limit($berita->ringkasan ?: strip_tags($berita->isi), 155))
+@if ($berita->gambar)@section('og_image', $berita->gambarUrl() ? url($berita->gambarUrl()) : asset('assets/img/logo.png'))@endif
 
 @section('content')
-  <main>
+  <main id="konten">
     <section class="page-head">
       <div class="container">
         <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><a href="{{ route('berita.index') }}">Berita</a><span>/</span><span>{{ $berita->kategori }}</span></div>

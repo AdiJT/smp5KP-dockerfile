@@ -1,9 +1,10 @@
 @extends('layouts.publik')
 
 @section('title', $prestasi->nama_prestasi)
+@section('description', \Illuminate\Support\Str::limit($prestasi->deskripsi ?: $prestasi->nama_prestasi.' - '.$prestasi->peraih, 155))
 
 @section('content')
-  <main>
+  <main id="konten">
     <section class="page-head">
       <div class="container">
         <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><a href="{{ route('berita.index') }}#prestasi">Prestasi</a><span>/</span><span>{{ $prestasi->nama_prestasi }}</span></div>

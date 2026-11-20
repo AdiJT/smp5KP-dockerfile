@@ -1,9 +1,10 @@
 @extends('layouts.publik')
 
 @section('title', 'Cek Status Pengajuan')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
-  <main>
+  <main id="konten">
     <section class="page-head">
       <div class="container center">
         <h1>Cek Status Pengajuan</h1>

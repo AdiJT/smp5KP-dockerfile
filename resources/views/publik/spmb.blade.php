@@ -3,7 +3,7 @@
 @section('title', $spmb ? 'Informasi SPMB '.$spmb->tahun_ajaran : 'Informasi SPMB')
 
 @section('content')
-  <main>
+  <main id="konten">
     <section class="page-head">
       <div class="container">
         <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><span>SPMB</span></div>

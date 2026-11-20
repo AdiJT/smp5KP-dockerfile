@@ -1,9 +1,10 @@
 @extends('layouts.publik')
 
 @section('title', 'Pengajuan Berhasil')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
-  <main>
+  <main id="konten">
     <section class="section">
       <div class="container">
         @if (! $pengajuan)

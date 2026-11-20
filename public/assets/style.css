@@ -52,6 +52,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 img, svg { display: block; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--accent); color: var(--on-accent); padding: 10px 16px; border-radius: 8px; font-weight: 700; }
+.skip-link:focus { top: 8px; }
 [hidden] { display: none !important; }
 
 .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
