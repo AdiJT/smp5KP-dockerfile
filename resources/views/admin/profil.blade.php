@@ -107,6 +107,7 @@
 
             <div class="form-actions">
               <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
+              <button class="btn btn-outline" type="reset">Batalkan Perubahan</button>
             </div>
           </form>
 

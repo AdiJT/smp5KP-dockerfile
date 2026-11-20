@@ -61,6 +61,7 @@
             <div class="row">
               <button class="btn btn-danger" type="submit" name="aksi" value="tolak">Tolak</button>
               <button class="btn btn-primary" type="submit" name="aksi" value="setujui">Setujui</button>
+              <button class="btn btn-outline" type="reset">Batalkan Perubahan</button>
             </div>
           </form>
         </div>

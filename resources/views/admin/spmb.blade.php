@@ -41,6 +41,7 @@
               </label>
               <div class="form-actions">
                 <button class="btn btn-primary" type="submit">Simpan Banner</button>
+                <button class="btn btn-outline" type="reset">Batalkan Perubahan</button>
               </div>
             </form>
 
@@ -82,6 +83,7 @@
               </div>
               <div class="form-actions">
                 <button class="btn btn-primary" type="submit">Simpan Informasi</button>
+                <button class="btn btn-outline" type="reset">Batalkan Perubahan</button>
                 <a class="btn btn-text" href="{{ route('spmb') }}" target="_blank" rel="noopener">Lihat halaman SPMB</a>
               </div>
             </form>

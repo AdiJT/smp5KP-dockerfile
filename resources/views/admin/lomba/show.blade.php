@@ -53,6 +53,7 @@
               <div class="error-text">{{ $errors->first('juara') }}</div>
             </div>
             <button class="btn btn-primary" type="submit">Simpan</button>
+            <button class="btn btn-outline" type="reset">Batalkan Perubahan</button>
           </form>
         </div>
 @endsection
