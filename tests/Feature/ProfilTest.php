@@ -109,4 +109,23 @@ class ProfilTest extends TestCase
         // Kolom lain tidak boleh dihapus lewat parameter ini.
         $this->actingAs($op)->put('/admin/profil', $this->data(['hapus' => ['nama_sekolah']]))->assertSessionHasErrors('hapus.0');
     }
+
+    public function test_foto_gedung_tampil_di_beranda_dan_bisa_dihapus(): void
+    {
+        Storage::fake('public');
+        $op = User::factory()->create();
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+
+        $this->get('/')->assertOk()->assertSee('Foto: Gedung sekolah');
+
+        $this->actingAs($op)->put('/admin/profil', $this->data(['foto_gedung' => UploadedFile::fake()->createWithContent('gedung.png', $png)]))->assertSessionHasNoErrors();
+        $path = ProfilSekolah::first()->foto_gedung;
+        Storage::disk('public')->assertExists($path);
+        $this->get('/')->assertOk()->assertSee($path)->assertDontSee('Foto: Gedung sekolah');
+
+        $this->actingAs($op)->put('/admin/profil', $this->data(['hapus' => ['foto_gedung']]));
+        $this->assertNull(ProfilSekolah::first()->foto_gedung);
+        Storage::disk('public')->assertMissing($path);
+        $this->get('/')->assertSee('Foto: Gedung sekolah');
+    }
 }

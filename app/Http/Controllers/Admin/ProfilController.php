@@ -20,9 +20,9 @@ class ProfilController extends Controller
     public function update(ProfilRequest $request)
     {
         $profil = ProfilSekolah::firstOrCreate([]);
-        $data = $request->safe()->except(['foto_kepala_sekolah', 'struktur_organisasi', 'hapus']);
+        $data = $request->safe()->except(['foto_kepala_sekolah', 'struktur_organisasi', 'foto_gedung', 'hapus']);
 
-        foreach (['foto_kepala_sekolah', 'struktur_organisasi'] as $kolom) {
+        foreach (['foto_kepala_sekolah', 'struktur_organisasi', 'foto_gedung'] as $kolom) {
             if ($baru = $this->simpanFoto($request, $kolom, 'profil', $profil->{$kolom})) {
                 $data[$kolom] = $baru;
             } elseif ($profil->{$kolom} && in_array($kolom, (array) $request->input('hapus'), true)) {

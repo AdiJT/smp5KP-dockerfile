@@ -67,6 +67,17 @@
               <div class="error-text">{{ $errors->first('sambutan') }}</div>
             </div>
 
+            <div class="field {{ $errors->has('foto_gedung') ? 'invalid' : '' }}">
+              <label for="foto_gedung">Foto Gedung Sekolah (tampil di beranda)</label>
+              @if ($profil->foto_gedung)
+                <img src="{{ $profil->urlFoto('foto_gedung') }}" alt="Foto gedung saat ini" style="max-width:280px;border-radius:8px">
+                <label class="check"><input type="checkbox" name="hapus[]" value="foto_gedung"> Hapus foto ini (berlaku setelah Simpan Perubahan)</label>
+              @endif
+              <input id="foto_gedung" name="foto_gedung" type="file" accept=".jpg,.jpeg,.png">
+              <div class="hint">JPG atau PNG, maksimal 5 MB. Disarankan foto mendatar (perbandingan 4:3). Jika kosong, beranda menampilkan kotak placeholder.</div>
+              <div class="error-text">{{ $errors->first('foto_gedung') }}</div>
+            </div>
+
             <div class="field {{ $errors->has('foto_kepala_sekolah') ? 'invalid' : '' }}">
               <label for="foto_kepala_sekolah">Foto Kepala Sekolah</label>
               @if ($profil->foto_kepala_sekolah)

@@ -25,14 +25,15 @@ class ProfilRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:150'],
             'foto_kepala_sekolah' => $gambar,
             'struktur_organisasi' => $gambar,
+            'foto_gedung' => $gambar,
             // Kolom foto yang dicentang "hapus" (hanya dua kolom foto profil yang diizinkan).
             'hapus' => ['nullable', 'array'],
-            'hapus.*' => [Rule::in(['foto_kepala_sekolah', 'struktur_organisasi'])],
+            'hapus.*' => [Rule::in(['foto_kepala_sekolah', 'struktur_organisasi', 'foto_gedung'])],
         ];
     }
 
     public function attributes(): array
     {
-        return ['npsn' => 'NPSN', 'foto_kepala_sekolah' => 'foto kepala sekolah', 'struktur_organisasi' => 'gambar struktur organisasi'];
+        return ['npsn' => 'NPSN', 'foto_kepala_sekolah' => 'foto kepala sekolah', 'struktur_organisasi' => 'gambar struktur organisasi', 'foto_gedung' => 'foto gedung sekolah'];
     }
 }

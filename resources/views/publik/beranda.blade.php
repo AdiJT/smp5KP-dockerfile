@@ -47,12 +47,16 @@
           @endif
         </div>
         <div class="hero-media">
+          @if ($profil->foto_gedung)
+            <div class="media ratio-4-3 has-img"><img src="{{ $profil->urlFoto('foto_gedung') }}" alt="Gedung {{ $profil->nama_sekolah }}"></div>
+          @else
           <div class="media ratio-4-3">
             <div>
               <svg class="media-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4"/></svg>
               Foto: Gedung sekolah
             </div>
           </div>
+          @endif
           <div class="floating-card">
             <div><strong>SPMB 2027/2028</strong><span>Jadwal, jalur, dan persyaratan pendaftaran</span></div>
             <a class="btn btn-text" href="{{ route('spmb') }}">Lihat informasi</a>
