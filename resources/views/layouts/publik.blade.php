@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>@yield('title') &mdash; SMP Negeri 5 Kota Kupang</title>
+  <meta name="author" content="Program Studi Ilmu Komputer, Universitas Nusa Cendana">
   <meta name="description" content="Informasi sekolah, prestasi siswa, dan layanan administrasi SMP Negeri 5 Kota Kupang.">
   <link rel="icon" type="image/png" href="{{ asset('assets/img/logo.png') }}">
   <link rel="stylesheet" href="{{ asset('assets/style.css') }}">
@@ -124,6 +125,7 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; {{ date('Y') }} UPTD SMP Negeri 5 Kota Kupang</span>
+        <span>Dikembangkan oleh Program Studi Ilmu Komputer, Universitas Nusa Cendana</span>
       </div>
     </div>
   </footer>

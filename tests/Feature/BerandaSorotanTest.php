@@ -60,4 +60,10 @@ class BerandaSorotanTest extends TestCase
         $this->get('/')->assertOk()->assertSee('class="hero-logo"', false);
         $this->get('/profil')->assertOk()->assertDontSee('hero-logo');
     }
+
+    public function test_footer_memuat_jejak_pengembang(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Dikembangkan oleh Program Studi Ilmu Komputer, Universitas Nusa Cendana')
+            ->assertSee('name="author"', false)->assertSee('UPTD SMP Negeri 5 Kota Kupang');
+    }
 }
