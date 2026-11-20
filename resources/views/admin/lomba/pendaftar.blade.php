@@ -17,14 +17,14 @@
         <section class="card" style="padding:0">
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Kode</th><th>Peserta</th><th>Asal Sekolah</th><th>Karya</th><th>Status</th><th>Aksi</th></tr></thead>
+              <thead><tr><th>Kode</th><th>Peserta</th><th>Asal Sekolah</th><th>{{ config('smpn5.karya_lomba') ? 'Karya' : 'Kelas' }}</th><th>Status</th><th>Aksi</th></tr></thead>
               <tbody>
                 @forelse ($pendaftar as $p)
                   <tr>
                     <td data-label="Kode"><span class="table-code">{{ $p->kode_unik }}</span></td>
                     <td data-label="Peserta">{{ $p->nama }}</td>
                     <td data-label="Asal Sekolah">{{ $p->asal_instansi }}</td>
-                    <td data-label="Karya">{{ $p->judul_karya }}</td>
+                    <td data-label="{{ config('smpn5.karya_lomba') ? 'Karya' : 'Kelas' }}">{{ config('smpn5.karya_lomba') ? $p->judul_karya : $p->kelas }}</td>
                     <td data-label="Status">@include('partials.status-badge', ['status' => $p->status]){{ $p->juara ? ' '.$p->juara : '' }}</td>
                     <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.pendaftaran-lomba.show', $p) }}">{{ $p->status === 'menunggu' ? 'Verifikasi' : 'Lihat' }}</a></div></td>
                   </tr>

@@ -8,7 +8,7 @@
       <div class="container">
         <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><span>Layanan</span><span>/</span><span>Reservasi Sarana</span></div>
         <h1>Reservasi Sarana</h1>
-        <p class="lead">Ajukan pemakaian ruang atau alat sekolah. Periksa <a class="card-link" style="display:inline" href="#kalender">Kalender Pemakaian Sarana</a> terlebih dahulu agar jadwal tidak bentrok.</p>
+        <p class="lead">Ajukan pemakaian ruang atau alat sekolah. @if (config('smpn5.kalender_reservasi'))Periksa <a class="card-link" style="display:inline" href="#kalender">Kalender Pemakaian Sarana</a> terlebih dahulu agar jadwal tidak bentrok.@endif</p>
       </div>
     </section>
 
@@ -43,7 +43,7 @@
             <div class="field {{ $errors->has('unit') ? 'invalid' : '' }}">
               <label for="unit">Instansi / Unit</label>
               <input id="unit" name="unit" type="text" maxlength="150" value="{{ old('unit') }}" placeholder="Contoh: Komite Sekolah">
-              <div class="hint">Tampil di kalender publik jika disetujui. Nama Anda tidak ditampilkan.</div>
+              <div class="hint">{{ config('smpn5.kalender_reservasi') ? 'Tampil di kalender publik jika disetujui. Nama Anda tidak ditampilkan.' : 'Hanya dilihat pengelola.' }}</div>
               <div class="error-text">{{ $errors->first('unit') }}</div>
             </div>
             <div class="field {{ $errors->has('no_hp') ? 'invalid' : '' }}">
@@ -122,6 +122,7 @@
       </div>
     </section>
 
+    @if (config('smpn5.kalender_reservasi'))
     <section class="section" id="kalender" style="background:var(--surface);border-block:1px solid var(--border)">
       <div class="container">
         <div class="section-head">
@@ -148,5 +149,6 @@
         @endif
       </div>
     </section>
+    @endif
   </main>
 @endsection

@@ -134,4 +134,12 @@ class ReservasiTest extends TestCase
         $this->actingAs($admin)->get('/admin/sarana/create')->assertOk();
         $this->actingAs($admin)->get("/admin/sarana/{$s->id}/edit")->assertOk();
     }
+
+    public function test_kalender_dimatikan_tidak_tampil_di_halaman_dan_menu(): void
+    {
+        config(['smpn5.kalender_reservasi' => false]);
+
+        $this->get('/reservasi')->assertOk()->assertDontSee('Kalender Pemakaian Sarana')->assertDontSee('id="kalender"', false);
+        $this->get('/')->assertDontSee('#kalender', false);
+    }
 }

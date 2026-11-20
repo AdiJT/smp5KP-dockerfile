@@ -20,7 +20,7 @@ ENT = [
     ('LMB', 'Lomba', 'kiri', ['id_lomba', 'nama_lomba', 'kategori', 'deskripsi', 'tanggal_buka', 'deadline', 'kuota']),
     ('KGT', 'Kegiatan', 'kiri', ['id_kegiatan', 'nama_kegiatan', 'deskripsi', 'tanggal', 'jam_mulai', 'jam_selesai', 'lokasi', 'kuota']),
     ('SAR', 'Sarana', 'kiri', ['id_sarana', 'nama_sarana', 'kategori', 'kapasitas', 'status']),
-    ('DLM', 'Pendaftaran Lomba', 'kiri', ['id_daftar_lomba', 'kode_unik', 'nama', 'asal_instansi', 'no_hp', 'judul_karya', 'file_karya', 'nama_file_asli', 'setuju_data', 'status', 'catatan_panitia', 'juara']),
+    ('DLM', 'Pendaftaran Lomba', 'kiri', ['id_daftar_lomba', 'kode_unik', 'nama', 'asal_instansi', 'kelas', 'no_hp', 'judul_karya', 'file_karya', 'nama_file_asli', 'setuju_data', 'status', 'catatan_panitia', 'juara']),
     ('DKG', 'Pendaftaran Kegiatan', 'kiri', ['id_daftar_kegiatan', 'kode_unik', 'nama', 'asal_instansi', 'no_hp', 'setuju_data', 'status', 'catatan_admin']),
     ('RSV', 'Reservasi Sarana', 'kiri', ['id_reservasi', 'kode_unik', 'nama', 'unit', 'no_hp', 'tanggal', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data', 'status', 'catatan_admin']),
     ('KUN', 'Kunjungan', 'kiri', ['id_kunjungan', 'kode_unik', 'nama', 'instansi', 'no_hp', 'jenis_kunjungan', 'tanggal', 'keperluan', 'file_surat', 'nama_file_surat', 'setuju_data', 'status', 'jadwal_konfirmasi', 'catatan_admin']),

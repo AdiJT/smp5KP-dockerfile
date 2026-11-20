@@ -40,7 +40,7 @@ class LombaTest extends TestCase
     private function daftar(Lomba $l, array $ubah = []): array
     {
         return array_merge(['lomba_id' => $l->id, 'nama' => 'Maria Goreti', 'asal_instansi' => 'SMPN 5 Kupang',
-            'no_hp' => '0812 3456 7890', 'judul_karya' => 'Literasi Kita', 'berkas' => $this->berkas('poster.pdf'),
+            'kelas' => 'VIII A', 'no_hp' => '0812 3456 7890', 'judul_karya' => 'Literasi Kita', 'berkas' => $this->berkas('poster.pdf'),
             'setuju' => '1', 'setuju_data' => '1'], $ubah);
     }
 
@@ -190,5 +190,28 @@ class LombaTest extends TestCase
         $this->actingAs($admin)->get("/admin/lomba/{$l->id}/edit")->assertOk();
         $this->actingAs($admin)->get("/admin/lomba/{$l->id}/pendaftar")->assertOk()->assertSee($p->kode_unik);
         $this->actingAs($admin)->get("/admin/pendaftaran-lomba/{$p->id}")->assertOk()->assertSee('081234567890')->assertSee('poster.pdf');
+    }
+
+    public function test_karya_dimatikan_pendaftaran_tanpa_judul_dan_berkas_tapi_dengan_kelas(): void
+    {
+        config(['smpn5.karya_lomba' => false]);
+        $l = $this->lomba();
+
+        $this->get('/lomba')->assertOk()->assertSee('name="kelas"', false)->assertDontSee('name="berkas"', false)->assertDontSee('name="judul_karya"', false);
+
+        $this->post('/lomba', ['lomba_id' => $l->id, 'nama' => 'Maria', 'asal_instansi' => 'SMPN 5', 'no_hp' => '081234567890', 'setuju_data' => '1'])
+            ->assertSessionHasErrors('kelas');
+
+        $this->post('/lomba', ['lomba_id' => $l->id, 'nama' => 'Maria', 'asal_instansi' => 'SMPN 5', 'kelas' => 'VII B', 'no_hp' => '081234567890', 'setuju_data' => '1'])
+            ->assertSessionHasNoErrors()->assertRedirect('/pengajuan/sukses');
+
+        $d = PendaftaranLomba::firstOrFail();
+        $this->assertSame('VII B', $d->kelas);
+        $this->assertNull($d->file_karya);
+
+        $admin = User::factory()->peran('lomba')->create();
+        $this->actingAs($admin)->get("/admin/pendaftaran-lomba/{$d->id}")->assertOk()->assertSee('VII B')->assertDontSee('Unduh karya');
+        $this->actingAs($admin)->get("/admin/pendaftaran-lomba/{$d->id}/unduh")->assertNotFound();
+        $this->post('/lomba/revisi', ['kode' => $d->kode_unik, 'hp4' => '7890', 'berkas' => $this->berkas('x.pdf')])->assertNotFound();
     }
 }

@@ -27,14 +27,16 @@ class PendaftaranLombaRequest extends FormRequest
             }],
             'nama' => ['required', 'string', 'max:150'],
             'asal_instansi' => ['required', 'string', 'max:150'],
+            'kelas' => ['required', 'string', 'max:20'],
             'no_hp' => ['required', 'regex:/^(\+62|62|0)8[0-9]{7,13}$/'],
+            'setuju_data' => ['accepted'],
+            'website' => ['prohibited'], // honeypot
+        ] + (config('smpn5.karya_lomba') ? [
             'judul_karya' => ['required', 'string', 'max:200'],
             // mimes memeriksa ISI berkas (bukan hanya ekstensi); maks 5 MB.
             'berkas' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'setuju' => ['accepted'],
-            'setuju_data' => ['accepted'],
-            'website' => ['prohibited'], // honeypot
-        ];
+        ] : []);
     }
 
     public function messages(): array

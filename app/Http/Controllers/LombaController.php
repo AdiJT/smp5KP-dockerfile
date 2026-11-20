@@ -17,14 +17,15 @@ class LombaController extends Controller
 
     public function store(PendaftaranLombaRequest $request)
     {
-        $berkas = $request->file('berkas');
-
         $daftar = new PendaftaranLomba($request->safe()->except(['berkas', 'setuju', 'website']) + ['setuju_data' => true]);
-        $daftar->forceFill([
-            // Nama acak di storage/app/private: tidak bisa ditebak atau dibuka lewat URL publik.
-            'file_karya' => $berkas->store(PendaftaranLomba::FOLDER_KARYA, 'local'),
-            'nama_file_asli' => mb_substr($berkas->getClientOriginalName(), 0, 200),
-        ])->save();
+        if ($berkas = $request->file('berkas')) {
+            $daftar->forceFill([
+                // Nama acak di storage/app/private: tidak bisa ditebak atau dibuka lewat URL publik.
+                'file_karya' => $berkas->store(PendaftaranLomba::FOLDER_KARYA, 'local'),
+                'nama_file_asli' => mb_substr($berkas->getClientOriginalName(), 0, 200),
+            ]);
+        }
+        $daftar->save();
 
         return redirect()->route('pengajuan.sukses')->with('kode', $daftar->kode_unik);
     }
@@ -32,6 +33,7 @@ class LombaController extends Controller
     /** Peserta mengunggah ulang karya setelah panitia meminta revisi (dari halaman Cek Status). */
     public function revisi(Request $request)
     {
+        abort_unless(config('smpn5.karya_lomba'), 404);
         $request->merge(['kode' => strtoupper(trim((string) $request->input('kode')))]);
         $data = $request->validate([
             'kode' => ['required', 'string'],

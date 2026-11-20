@@ -85,7 +85,7 @@ class LombaController extends Controller
     /** Admin mengunduh karya lewat controller (wajib login); berkas tidak punya URL publik. */
     public function unduh(PendaftaranLomba $pendaftaran)
     {
-        abort_unless(Storage::disk('local')->exists($pendaftaran->file_karya), 404);
+        abort_unless($pendaftaran->file_karya && Storage::disk('local')->exists($pendaftaran->file_karya), 404);
 
         return Storage::disk('local')->download($pendaftaran->file_karya, $pendaftaran->kode_unik.' - '.$pendaftaran->nama_file_asli);
     }

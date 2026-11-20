@@ -17,13 +17,16 @@
               <div><dt>Peserta</dt><dd>{{ $pendaftaran->nama }}</dd></div>
               <div><dt>Asal sekolah</dt><dd>{{ $pendaftaran->asal_instansi }}</dd></div>
               <div><dt>No. WhatsApp</dt><dd>{{ $pendaftaran->no_hp }}</dd></div>
-              <div><dt>Judul karya</dt><dd>{{ $pendaftaran->judul_karya }}</dd></div>
+              <div><dt>Kelas</dt><dd>{{ $pendaftaran->kelas ?: '-' }}</dd></div>
+              @if ($pendaftaran->judul_karya)<div><dt>Judul karya</dt><dd>{{ $pendaftaran->judul_karya }}</dd></div>@endif
               <div><dt>Dikirim</dt><dd>{{ $pendaftaran->created_at->translatedFormat('j F Y, H.i') }} WITA</dd></div>
               @if ($pendaftaran->verifikator)
                 <div><dt>Diverifikasi oleh</dt><dd>{{ $pendaftaran->verifikator->name }}</dd></div>
               @endif
             </dl>
+            @if ($pendaftaran->file_karya)
             <a class="btn btn-outline mt-16" href="{{ route('admin.pendaftaran-lomba.unduh', $pendaftaran) }}">Unduh karya ({{ $pendaftaran->nama_file_asli }})</a>
+            @endif
           </section>
 
           <form class="card" method="POST" action="{{ route('admin.pendaftaran-lomba.verifikasi', $pendaftaran) }}">
@@ -35,7 +38,7 @@
             <div class="field mt-16 {{ $errors->has('status') ? 'invalid' : '' }}">
               <label for="status">Status <span class="req">*</span></label>
               <select id="status" name="status" required>
-                @foreach (['menunggu' => 'Menunggu', 'diterima' => 'Diterima', 'revisi' => 'Revisi (peserta unggah ulang)', 'ditolak' => 'Ditolak'] as $nilai => $label)
+                @foreach (array_filter(['menunggu' => 'Menunggu', 'diterima' => 'Diterima', 'revisi' => 'Revisi (peserta unggah ulang)', 'ditolak' => 'Ditolak'], fn ($k) => $k !== 'revisi' || config('smpn5.karya_lomba') || $pendaftaran->status === 'revisi', ARRAY_FILTER_USE_KEY) as $nilai => $label)
                   <option value="{{ $nilai }}" @selected(old('status', $pendaftaran->status) === $nilai)>{{ $label }}</option>
                 @endforeach
               </select>

@@ -54,7 +54,7 @@
               @if (filled($pengajuan->catatan()))
                 <div class="note-box {{ $pengajuan->status === 'ditolak' ? 'note-danger' : 'note-info' }}"><strong>Catatan Admin</strong><p class="mt-8">{{ $pengajuan->catatan() }}</p></div>
               @endif
-              @if ($pengajuan instanceof \App\Models\PendaftaranLomba && $pengajuan->status === 'revisi')
+              @if (config('smpn5.karya_lomba') && $pengajuan instanceof \App\Models\PendaftaranLomba && $pengajuan->status === 'revisi')
                 <form class="mt-24" method="POST" action="{{ route('lomba.revisi') }}" enctype="multipart/form-data">
                   @csrf
                   <input type="hidden" name="kode" value="{{ $pengajuan->kode_unik }}">

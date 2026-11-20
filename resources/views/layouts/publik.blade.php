@@ -50,7 +50,7 @@
             <a href="{{ route('lomba.index') }}">Pendaftaran Lomba</a>
             <a href="{{ route('reservasi.index') }}">Reservasi Sarana</a>
             <a href="{{ route('kegiatan.index') }}">Pendaftaran Kegiatan</a>
-            <a href="{{ route('reservasi.index') }}#kalender">Kalender Pemakaian Sarana</a>
+            @if (config('smpn5.kalender_reservasi'))<a href="{{ route('reservasi.index') }}#kalender">Kalender Pemakaian Sarana</a>@endif
           </div>
         </details>
       </nav>
@@ -108,7 +108,7 @@
             <a href="{{ route('lomba.index') }}">Pendaftaran Lomba</a>
             <a href="{{ route('reservasi.index') }}">Reservasi Sarana</a>
             <a href="{{ route('kegiatan.index') }}">Pendaftaran Kegiatan</a>
-            <a href="{{ route('reservasi.index') }}#kalender">Kalender Pemakaian Sarana</a>
+            @if (config('smpn5.kalender_reservasi'))<a href="{{ route('reservasi.index') }}#kalender">Kalender Pemakaian Sarana</a>@endif
           </div>
         </div>
         <div>

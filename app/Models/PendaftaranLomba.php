@@ -19,7 +19,7 @@ class PendaftaranLomba extends Model
     protected $table = 'pendaftaran_lomba';
 
     // Hanya kolom isian pengunjung. status, kode_unik, file, catatan, juara, diverifikasi_oleh diisi lewat kode.
-    protected $fillable = ['lomba_id', 'nama', 'asal_instansi', 'no_hp', 'judul_karya', 'setuju_data'];
+    protected $fillable = ['lomba_id', 'nama', 'asal_instansi', 'kelas', 'no_hp', 'judul_karya', 'setuju_data'];
 
     protected $casts = ['setuju_data' => 'boolean'];
 
@@ -38,6 +38,7 @@ class PendaftaranLomba extends Model
     {
         return array_filter([
             'Lomba' => $this->lomba->nama_lomba,
+            'Kelas' => $this->kelas,
             'Judul karya' => $this->judul_karya,
             'Batas pendaftaran' => $this->lomba->deadline->translatedFormat('j F Y'),
             'Juara' => $this->juara,

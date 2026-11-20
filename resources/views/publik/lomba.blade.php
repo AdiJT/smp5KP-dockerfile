@@ -8,7 +8,7 @@
       <div class="container">
         <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><span>Layanan</span><span>/</span><span>Pendaftaran Lomba</span></div>
         <h1>Pendaftaran Lomba</h1>
-        <p class="lead">Daftarkan diri atau tim Anda, lalu unggah berkas karya. Tidak perlu membuat akun.</p>
+        <p class="lead">Daftarkan diri atau tim Anda{{ config('smpn5.karya_lomba') ? ', lalu unggah berkas karya' : '' }}. Tidak perlu membuat akun.</p>
       </div>
     </section>
 
@@ -47,12 +47,18 @@
               <input id="asal_instansi" name="asal_instansi" type="text" maxlength="150" value="{{ old('asal_instansi') }}" placeholder="Contoh: SMP Negeri 5 Kota Kupang" required>
               <div class="error-text">{{ $errors->first('asal_instansi') }}</div>
             </div>
+            <div class="field {{ $errors->has('kelas') ? 'invalid' : '' }}">
+              <label for="kelas">Kelas <span class="req">*</span></label>
+              <input id="kelas" name="kelas" type="text" maxlength="20" value="{{ old('kelas') }}" placeholder="Contoh: VIII A" required>
+              <div class="error-text">{{ $errors->first('kelas') }}</div>
+            </div>
             <div class="field {{ $errors->has('no_hp') ? 'invalid' : '' }}">
               <label for="no_hp">Nomor WhatsApp <span class="req">*</span></label>
               <input id="no_hp" name="no_hp" type="tel" inputmode="tel" maxlength="20" value="{{ old('no_hp') }}" placeholder="08xx xxxx xxxx" required autocomplete="tel">
-              <div class="hint">Hanya dilihat panitia. 4 digit terakhirnya dipakai untuk unggah ulang bila diminta revisi.</div>
+              <div class="hint">Hanya dilihat panitia.{{ config('smpn5.karya_lomba') ? ' 4 digit terakhirnya dipakai untuk unggah ulang bila diminta revisi.' : '' }}</div>
               <div class="error-text">{{ $errors->first('no_hp') }}</div>
             </div>
+            @if (config('smpn5.karya_lomba'))
             <div class="field {{ $errors->has('judul_karya') ? 'invalid' : '' }}">
               <label for="judul_karya">Judul Karya <span class="req">*</span></label>
               <input id="judul_karya" name="judul_karya" type="text" maxlength="200" value="{{ old('judul_karya') }}" placeholder="Contoh: Literasi di Sekolah Kami" required>
@@ -71,6 +77,7 @@
               </div>
               <div class="error-text">{{ $errors->first('setuju') }}</div>
             </div>
+            @endif
             <div class="field {{ $errors->has('setuju_data') ? 'invalid' : '' }}">
               <div class="check">
                 <input id="setuju_data" name="setuju_data" type="checkbox" value="1" @checked(old('setuju_data')) required>
@@ -84,7 +91,7 @@
             <button class="btn btn-primary" type="submit" @disabled($lomba->isEmpty())>Kirim Pendaftaran</button>
             <a class="btn btn-text" href="{{ route('beranda') }}">Batal</a>
           </div>
-          <p class="form-note">Setelah dikirim, Anda akan menerima kode untuk mengecek status dan mengunggah ulang berkas bila diminta revisi.</p>
+          <p class="form-note">Setelah dikirim, Anda akan menerima kode untuk mengecek status{{ config('smpn5.karya_lomba') ? ' dan mengunggah ulang berkas bila diminta revisi' : '' }}.</p>
         </form>
 
         <aside class="stack-24">
@@ -103,8 +110,8 @@
           <div class="card">
             <h3>Alur Pendaftaran</h3>
             <div class="stepper mt-16">
-              <div class="step active"><span class="step-num">1</span><div><strong>Isi data dan unggah karya</strong><span>PDF, JPG, atau PNG maks. 5 MB.</span></div></div>
-              <div class="step"><span class="step-num">2</span><div><strong>Verifikasi panitia</strong><span>Status: Diterima, Revisi, atau Ditolak.</span></div></div>
+              <div class="step active"><span class="step-num">1</span><div><strong>{{ config('smpn5.karya_lomba') ? 'Isi data dan unggah karya' : 'Isi data pendaftaran' }}</strong><span>{{ config('smpn5.karya_lomba') ? 'PDF, JPG, atau PNG maks. 5 MB.' : 'Nama, sekolah, kelas, dan WhatsApp.' }}</span></div></div>
+              <div class="step"><span class="step-num">2</span><div><strong>Verifikasi panitia</strong><span>Status: Diterima{{ config('smpn5.karya_lomba') ? ', Revisi,' : '' }} atau Ditolak.</span></div></div>
               <div class="step"><span class="step-num">3</span><div><strong>Cek status</strong><span>Gunakan kode pendaftaran.</span></div></div>
             </div>
           </div>
@@ -112,7 +119,7 @@
             <h3>Ketentuan</h3>
             <ul class="small muted mt-8" style="padding-left:18px">
               <li>Peserta boleh berasal dari sekolah lain.</li>
-              <li>Berkas yang tidak sesuai akan diminta revisi lewat halaman Cek Status.</li>
+              @if (config('smpn5.karya_lomba'))<li>Berkas yang tidak sesuai akan diminta revisi lewat halaman Cek Status.</li>@endif
               <li>Keputusan panitia bersifat final.</li>
             </ul>
           </div>
