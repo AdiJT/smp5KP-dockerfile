@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\MenyimpanFoto;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProfilRequest;
 use App\Models\ProfilSekolah;
+use Illuminate\Support\Facades\Storage;
 
 class ProfilController extends Controller
 {
@@ -19,11 +20,14 @@ class ProfilController extends Controller
     public function update(ProfilRequest $request)
     {
         $profil = ProfilSekolah::firstOrCreate([]);
-        $data = $request->safe()->except(['foto_kepala_sekolah', 'struktur_organisasi']);
+        $data = $request->safe()->except(['foto_kepala_sekolah', 'struktur_organisasi', 'hapus']);
 
         foreach (['foto_kepala_sekolah', 'struktur_organisasi'] as $kolom) {
             if ($baru = $this->simpanFoto($request, $kolom, 'profil', $profil->{$kolom})) {
                 $data[$kolom] = $baru;
+            } elseif ($profil->{$kolom} && in_array($kolom, (array) $request->input('hapus'), true)) {
+                Storage::disk('public')->delete($profil->{$kolom});
+                $data[$kolom] = null;
             }
         }
 

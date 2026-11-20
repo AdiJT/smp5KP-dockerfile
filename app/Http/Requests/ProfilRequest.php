@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ProfilRequest extends FormRequest
 {
@@ -24,6 +25,9 @@ class ProfilRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:150'],
             'foto_kepala_sekolah' => $gambar,
             'struktur_organisasi' => $gambar,
+            // Kolom foto yang dicentang "hapus" (hanya dua kolom foto profil yang diizinkan).
+            'hapus' => ['nullable', 'array'],
+            'hapus.*' => [Rule::in(['foto_kepala_sekolah', 'struktur_organisasi'])],
         ];
     }
 

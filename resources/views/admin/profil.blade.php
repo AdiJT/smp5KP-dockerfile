@@ -71,6 +71,7 @@
               <label for="foto_kepala_sekolah">Foto Kepala Sekolah</label>
               @if ($profil->foto_kepala_sekolah)
                 <img src="{{ $profil->urlFoto('foto_kepala_sekolah') }}" alt="Foto saat ini" style="max-width:120px;border-radius:8px">
+                <label class="check"><input type="checkbox" name="hapus[]" value="foto_kepala_sekolah"> Hapus foto ini (berlaku setelah Simpan Perubahan)</label>
               @endif
               <input id="foto_kepala_sekolah" name="foto_kepala_sekolah" type="file" accept=".jpg,.jpeg,.png">
               <div class="hint">JPG atau PNG, maksimal 5 MB.</div>
@@ -99,6 +100,7 @@
               <label for="struktur_organisasi">Gambar Struktur Organisasi</label>
               @if ($profil->struktur_organisasi)
                 <img src="{{ $profil->urlFoto('struktur_organisasi') }}" alt="Struktur saat ini" style="max-width:280px;border-radius:8px">
+                <label class="check"><input type="checkbox" name="hapus[]" value="struktur_organisasi"> Hapus gambar ini (berlaku setelah Simpan Perubahan)</label>
               @endif
               <input id="struktur_organisasi" name="struktur_organisasi" type="file" accept=".jpg,.jpeg,.png">
               <div class="hint">JPG atau PNG, maksimal 5 MB. Pilih file baru hanya jika ingin mengganti.</div>

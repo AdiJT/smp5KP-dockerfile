@@ -86,4 +86,27 @@ class ProfilTest extends TestCase
         Storage::disk('public')->assertExists($profil->struktur_organisasi);
         $this->get('/profil')->assertSee('Perpustakaan Sekolah')->assertDontSee('Upacara Bendera');
     }
+
+    public function test_hapus_foto_profil_menghapus_file_dan_kolom(): void
+    {
+        Storage::fake('public');
+        $op = User::factory()->create();
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        $this->actingAs($op)->put('/admin/profil', $this->data(['foto_kepala_sekolah' => UploadedFile::fake()->createWithContent('k.png', $png)]));
+        $path = ProfilSekolah::first()->foto_kepala_sekolah;
+        Storage::disk('public')->assertExists($path);
+
+        // Tanpa centang: foto tetap.
+        $this->actingAs($op)->put('/admin/profil', $this->data());
+        $this->assertSame($path, ProfilSekolah::first()->foto_kepala_sekolah);
+
+        // Dicentang hapus: file dan kolom hilang, data lain tidak berubah.
+        $this->actingAs($op)->put('/admin/profil', $this->data(['hapus' => ['foto_kepala_sekolah']]))->assertSessionHasNoErrors();
+        $this->assertNull(ProfilSekolah::first()->foto_kepala_sekolah);
+        Storage::disk('public')->assertMissing($path);
+        $this->assertSame('SMP Negeri 5 Kota Kupang', ProfilSekolah::first()->nama_sekolah);
+
+        // Kolom lain tidak boleh dihapus lewat parameter ini.
+        $this->actingAs($op)->put('/admin/profil', $this->data(['hapus' => ['nama_sekolah']]))->assertSessionHasErrors('hapus.0');
+    }
 }
