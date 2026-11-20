@@ -38,7 +38,7 @@ def tipe(a):
 TEMA = ('%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#ffffff", "primaryTextColor": "#000000", '
         '"primaryBorderColor": "#000000", "lineColor": "#000000", "secondaryColor": "#ffffff", "tertiaryColor": "#ffffff", '
         '"attributeBackgroundColorOdd": "#ffffff", "attributeBackgroundColorEven": "#ffffff", "fontSize": "14px"}}}%%')
-o = [TEMA, 'erDiagram', '    direction TB']
+o = [TEMA, 'erDiagram']  # tanpa 'direction': Mermaid membacanya sebagai entitas; arah bawaan sudah atas-ke-bawah
 for k, _, _, atr in ent:
     o.append(f'    {NAMA[k]} {{')
     for a in atr:
