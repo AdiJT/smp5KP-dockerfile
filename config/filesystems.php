@@ -41,7 +41,8 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Relatif (bukan APP_URL) agar foto tetap tampil dari alamat mana pun: localhost, IP jaringan, atau domain nanti.
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
