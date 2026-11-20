@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="{{ asset('assets/img/logo.png') }}">
   <link rel="stylesheet" href="{{ asset('assets/style.css') }}">
 </head>
-<body>
+<body @if ($profil->foto_latar) class="punya-latar" style="--latar: url('{{ $profil->urlFoto('foto_latar') }}')" @endif>
   @php($aktif = fn (...$nama) => request()->routeIs(...$nama) ? 'active' : '')
   <header class="site-header">
     @if ($banner)

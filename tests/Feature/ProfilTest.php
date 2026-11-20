@@ -146,4 +146,15 @@ class ProfilTest extends TestCase
         Storage::disk('public')->assertMissing($path);
         $this->get('/')->assertDontSee('hero-foto');
     }
+
+    public function test_foto_latar_juga_dipakai_di_halaman_lain(): void
+    {
+        $this->get('/profil')->assertOk()->assertDontSee('punya-latar');
+
+        ProfilSekolah::firstOrCreate([])->update(['foto_latar' => 'profil/latar.png']);
+
+        foreach (['/profil', '/berita', '/galeri', '/spmb', '/guru-staf', '/dokumen', '/kunjungan', '/reservasi', '/cek-status'] as $url) {
+            $this->get($url)->assertOk()->assertSee('punya-latar')->assertSee('profil/latar.png');
+        }
+    }
 }
