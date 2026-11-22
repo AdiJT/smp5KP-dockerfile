@@ -18,6 +18,7 @@ class BeritaRequest extends FormRequest
         return [
             'judul' => ['required', 'string', 'max:200'],
             'kategori' => ['required', Rule::in(Berita::KATEGORI)],
+            'tautan' => ['nullable', 'url:http,https', 'max:500'],
             'ringkasan' => ['nullable', 'string', 'max:300'],
             'isi' => ['required', 'string', 'max:20000'],
             'tanggal' => ['required', 'date'],
@@ -30,6 +31,6 @@ class BeritaRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['isi' => 'isi berita', 'gambar' => 'gambar utama'];
+        return ['tautan' => 'tautan', 'isi' => 'isi berita', 'gambar' => 'gambar utama'];
     }
 }

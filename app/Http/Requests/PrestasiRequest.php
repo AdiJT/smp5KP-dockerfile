@@ -15,6 +15,7 @@ class PrestasiRequest extends FormRequest
             'peraih' => ['required', 'string', 'max:200'],
             'tingkat' => ['required', Rule::in(array_keys(Prestasi::TINGKAT))],
             'tahun' => ['required', 'integer', 'between:1980,'.(date('Y') + 1)],
+            'tautan' => ['nullable', 'url:http,https', 'max:500'],
             'deskripsi' => ['nullable', 'string', 'max:5000'],
             'foto' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:5120'],
         ];
@@ -22,6 +23,6 @@ class PrestasiRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['nama_prestasi' => 'nama prestasi', 'peraih' => 'siswa / tim'];
+        return ['tautan' => 'tautan', 'nama_prestasi' => 'nama prestasi', 'peraih' => 'siswa / tim'];
     }
 }

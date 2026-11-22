@@ -15,6 +15,8 @@
             <div class="note-box note-danger" role="alert" style="margin:0 0 20px">Periksa kembali isian yang bertanda merah.</div>
           @endif
 
+          <section class="form-section" id="isi-berita" aria-labelledby="h-isi-berita">
+            <div class="form-section-head"><h2 id="h-isi-berita">Isi Berita</h2><p class="small muted">Judul, kategori, dan isi tulisan.</p></div>
           <div class="field {{ $errors->has('judul') ? 'invalid' : '' }}">
             <label for="judul">Judul <span class="req">*</span></label>
             <input id="judul" name="judul" type="text" maxlength="200" value="{{ old('judul', $berita->judul) }}" required>
@@ -52,6 +54,10 @@
             <div class="error-text">{{ $errors->first('isi') }}</div>
           </div>
 
+          </section>
+
+          <section class="form-section" id="media" aria-labelledby="h-media">
+            <div class="form-section-head"><h2 id="h-media">Gambar dan Tautan</h2><p class="small muted">Gambar utama dan tautan terkait (opsional).</p></div>
           <div class="field {{ $errors->has('gambar') ? 'invalid' : '' }}">
             <label for="gambar">Gambar Utama</label>
             @if ($berita->gambar)
@@ -62,6 +68,16 @@
             <div class="error-text">{{ $errors->first('gambar') }}</div>
           </div>
 
+          <div class="field {{ $errors->has('tautan') ? 'invalid' : '' }}">
+            <label for="tautan">Tautan Terkait</label>
+            <input id="tautan" name="tautan" type="url" maxlength="500" value="{{ old('tautan', $berita->tautan) }}" placeholder="https://...">
+            <div class="hint">Opsional, mis. video YouTube atau sumber berita. Tampil sebagai tombol &ldquo;Buka tautan terkait&rdquo; di bawah berita. Alamat yang diketik langsung di isi berita juga otomatis menjadi tautan.</div>
+            <div class="error-text">{{ $errors->first('tautan') }}</div>
+          </div>
+          </section>
+
+          <section class="form-section" id="publikasi" aria-labelledby="h-publikasi">
+            <div class="form-section-head"><h2 id="h-publikasi">Publikasi</h2><p class="small muted">Atur kapan dan di mana berita tampil.</p></div>
           <div class="field {{ $errors->has('status') ? 'invalid' : '' }}">
             <label for="status">Status</label>
             <select id="status" name="status">
@@ -76,7 +92,9 @@
           </label>
           <div class="hint" style="margin:-12px 0 20px">Hanya berita berstatus Terbit yang tampil. Maksimal 3 sorotan terbaru ditampilkan.</div>
 
-          <div class="row">
+          </section>
+
+          <div class="form-actions melekat">
             <button class="btn btn-primary" type="submit">Simpan</button>
             <a class="btn btn-outline" href="{{ route('admin.berita.index') }}">Batal</a>
           </div>

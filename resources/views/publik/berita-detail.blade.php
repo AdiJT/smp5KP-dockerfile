@@ -25,8 +25,11 @@
           @endif
 
           @foreach ($berita->paragraf() as $p)
-            <p>{!! nl2br(e($p)) !!}</p>
+            <p>{!! \App\Support\Teks::bertautan($p) !!}</p>
           @endforeach
+          @if (filled($berita->tautan))
+            <p class="mt-24"><a class="btn btn-outline" href="{{ $berita->tautan }}" target="_blank" rel="noopener noreferrer nofollow">Buka tautan terkait &#8599;</a></p>
+          @endif
         </article>
 
         @if ($terkait->isNotEmpty())

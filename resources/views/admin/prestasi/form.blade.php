@@ -15,6 +15,8 @@
             <div class="note-box note-danger" role="alert" style="margin:0 0 20px">Periksa kembali isian yang bertanda merah.</div>
           @endif
 
+          <section class="form-section" id="data" aria-labelledby="h-data">
+            <div class="form-section-head"><h2 id="h-data">Data Prestasi</h2><p class="small muted">Siapa meraih apa, di tingkat mana, dan tahun berapa.</p></div>
           <div class="field {{ $errors->has('nama_prestasi') ? 'invalid' : '' }}">
             <label for="nama_prestasi">Nama prestasi <span class="req">*</span></label>
             <input id="nama_prestasi" name="nama_prestasi" type="text" maxlength="200" value="{{ old('nama_prestasi', $prestasi->nama_prestasi) }}" required>
@@ -45,6 +47,10 @@
             </div>
           </div>
 
+          </section>
+
+          <section class="form-section" id="rincian" aria-labelledby="h-rincian">
+            <div class="form-section-head"><h2 id="h-rincian">Keterangan, Foto, dan Tautan</h2><p class="small muted">Opsional; tampil di halaman detail prestasi.</p></div>
           <div class="field {{ $errors->has('deskripsi') ? 'invalid' : '' }}">
             <label for="deskripsi">Keterangan</label>
             <textarea id="deskripsi" name="deskripsi" style="min-height:160px">{{ old('deskripsi', $prestasi->deskripsi) }}</textarea>
@@ -62,7 +68,15 @@
             <div class="error-text">{{ $errors->first('foto') }}</div>
           </div>
 
-          <div class="row">
+          <div class="field {{ $errors->has('tautan') ? 'invalid' : '' }}">
+            <label for="tautan">Tautan Terkait</label>
+            <input id="tautan" name="tautan" type="url" maxlength="500" value="{{ old('tautan', $prestasi->tautan) }}" placeholder="https://...">
+            <div class="hint">Opsional, mis. video atau berita tentang prestasi ini. Tampil sebagai tombol &ldquo;Buka tautan terkait&rdquo;. Alamat yang diketik langsung di keterangan juga otomatis menjadi tautan.</div>
+            <div class="error-text">{{ $errors->first('tautan') }}</div>
+          </div>
+          </section>
+
+          <div class="form-actions melekat">
             <button class="btn btn-primary" type="submit">Simpan</button>
             <a class="btn btn-outline" href="{{ route('admin.prestasi.index') }}">Batal</a>
           </div>

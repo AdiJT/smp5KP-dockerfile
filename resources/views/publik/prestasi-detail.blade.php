@@ -23,9 +23,12 @@
           @if (filled($prestasi->deskripsi))
             <div class="mt-24" style="display:grid;gap:16px">
               @foreach (preg_split('/\R{2,}/', trim($prestasi->deskripsi)) as $p)
-                <p>{!! nl2br(e($p)) !!}</p>
+                <p>{!! \App\Support\Teks::bertautan($p) !!}</p>
               @endforeach
             </div>
+          @endif
+          @if (filled($prestasi->tautan))
+            <p class="mt-24"><a class="btn btn-outline" href="{{ $prestasi->tautan }}" target="_blank" rel="noopener noreferrer nofollow">Buka tautan terkait &#8599;</a></p>
           @endif
 
           <div class="row mt-32">
