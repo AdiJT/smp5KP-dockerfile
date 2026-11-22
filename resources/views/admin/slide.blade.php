@@ -79,7 +79,7 @@
                 <div class="field mt-16 {{ $errors->has('foto') || $errors->has('foto.*') ? 'invalid' : '' }}">
                   <label for="foto">Pilih foto (boleh banyak)</label>
                   <input id="foto" name="foto[]" type="file" accept=".jpg,.jpeg,.png" multiple required>
-                  <div class="hint">JPG atau PNG, maksimal 5 MB per foto. Bingkai slide berbentuk mendatar (16:9). Setelah diunggah, <strong>geser foto</strong> di daftar untuk memilih bagian yang tampil. Sisa tempat: {{ $maks - $slide->count() }}. Unggah 3 sampai 4 foto sekali jalan agar tidak melebihi batas server.</div>
+                  <div class="hint">JPG atau PNG, maksimal 5 MB per foto. Bingkai slide sangat mendatar (5:2), sama dengan di beranda. Setelah diunggah, <strong>geser foto</strong> di daftar untuk memilih bagian yang tampil. Sisa tempat: {{ $maks - $slide->count() }}. Unggah 3 sampai 4 foto sekali jalan agar tidak melebihi batas server.</div>
                   <div class="error-text">{{ $errors->first('foto') ?: $errors->first('foto.*') }}</div>
                 </div>
                 <button class="btn btn-primary" type="submit">Unggah</button>

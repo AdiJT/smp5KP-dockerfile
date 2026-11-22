@@ -757,7 +757,8 @@ dd, dt { min-width: 0; overflow-wrap: anywhere; } /* email/telepon panjang di da
 .slider-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--r-lg); background: #0F1A38; overscroll-behavior-x: contain; }
 .slider-track::-webkit-scrollbar { display: none; }
 .slider-track:focus-visible { outline: 3px solid #F5B800; outline-offset: 2px; }
-.slide { flex: 0 0 100%; scroll-snap-align: center; position: relative; margin: 0; aspect-ratio: 16 / 9; max-height: 460px; }
+:root { --rasio-slide: 5 / 2; } /* satu rasio untuk slide di beranda DAN bingkai pengaturan di admin: ubah di sini saja */
+.slide { flex: 0 0 100%; scroll-snap-align: center; position: relative; margin: 0; aspect-ratio: var(--rasio-slide); }
 .slide { overflow: hidden; background: #0F1A38; }
 .slide img { width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); display: block; }
 .slide figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 36px 20px 16px; color: #fff; font-weight: 600; background: linear-gradient(to top, rgba(0,0,0,.7), rgba(0,0,0,0)); }
@@ -767,9 +768,9 @@ dd, dt { min-width: 0; overflow-wrap: anywhere; } /* email/telepon panjang di da
 .slider-btn.prev { left: 12px; }
 .slider-btn.next { right: 12px; }
 @media (max-width: 560px) { .slider-btn { width: 40px; height: 40px; } .slide figcaption { padding: 28px 14px 12px; font-size: 14px; } }
-/* Admin Slide Beranda: bingkai 16:9 yang sama dengan di beranda; foto digeser untuk memilih bagian yang tampil */
-.atur-foto { display: grid; gap: 6px; width: min(100%, 300px); }
-.slide-atur { position: relative; margin: 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; border: 1px solid var(--border); background: #0F1A38; cursor: grab; touch-action: none; user-select: none; }
+/* Admin Slide Beranda: bingkai dengan rasio yang sama dengan di beranda; foto digeser untuk memilih bagian yang tampil */
+.atur-foto { display: grid; gap: 6px; width: min(100%, 380px); }
+.slide-atur { position: relative; margin: 0; aspect-ratio: var(--rasio-slide); overflow: hidden; border-radius: 8px; border: 1px solid var(--border); background: #0F1A38; cursor: grab; touch-action: none; user-select: none; }
 .slide-atur:active { cursor: grabbing; }
 .slide-atur:focus-visible { outline: 3px solid #F5B800; outline-offset: 2px; }
 .slide-atur img { width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); display: block; pointer-events: none; }

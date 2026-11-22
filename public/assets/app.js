@@ -356,7 +356,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   });
 })();
 
-// Admin Slide Beranda: geser foto di bingkai 16:9 (mouse, jari, atau tombol panah) untuk memilih bagian yang tampil.
+// Admin Slide Beranda: geser foto di bingkai berukuran sama dengan slide di beranda (mouse, jari, atau tombol panah) untuk memilih bagian yang tampil.
 // Disimpan sebagai persen (0-100) di dua input tersembunyi; foto yang sudah pas di satu sumbu tidak bergeser di sumbu itu.
 (function () {
   var seret = null;
