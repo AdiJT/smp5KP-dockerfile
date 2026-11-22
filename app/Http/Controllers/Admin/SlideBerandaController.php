@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\SlideBeranda;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 
 class SlideBerandaController extends Controller
 {
@@ -51,15 +50,18 @@ class SlideBerandaController extends Controller
             'keterangan.*' => ['nullable', 'string', 'max:150'],
             'urutan' => ['nullable', 'array'],
             'urutan.*' => ['integer', 'between:1,999'],
-            'tampilan' => ['nullable', 'array'],
-            'tampilan.*' => [Rule::in(array_keys(SlideBeranda::TAMPILAN))],
-        ], [], ['keterangan.*' => 'keterangan', 'urutan.*' => 'urutan', 'tampilan.*' => 'tampilan foto']);
+            'fokus_x' => ['nullable', 'array'],
+            'fokus_x.*' => ['integer', 'between:0,100'],
+            'fokus_y' => ['nullable', 'array'],
+            'fokus_y.*' => ['integer', 'between:0,100'],
+        ], [], ['keterangan.*' => 'keterangan', 'urutan.*' => 'urutan', 'fokus_x.*' => 'posisi foto', 'fokus_y.*' => 'posisi foto']);
 
         foreach (SlideBeranda::all() as $s) {
             $s->fill(array_filter([
                 'keterangan' => array_key_exists($s->id, $data['keterangan'] ?? []) ? $data['keterangan'][$s->id] : false,
                 'urutan' => $data['urutan'][$s->id] ?? false,
-                'tampilan' => $data['tampilan'][$s->id] ?? false,
+                'fokus_x' => $data['fokus_x'][$s->id] ?? false,
+                'fokus_y' => $data['fokus_y'][$s->id] ?? false,
             ], fn ($v) => $v !== false))->save();
         }
 

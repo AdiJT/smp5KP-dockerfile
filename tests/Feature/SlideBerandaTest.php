@@ -115,23 +115,26 @@ class SlideBerandaTest extends TestCase
         Storage::disk('public')->assertMissing($foto);
     }
 
-    public function test_tampilan_foto_utuh_bawaan_dan_bisa_diganti_fokus_potong(): void
+    public function test_posisi_foto_di_bingkai_bawaan_tengah_dan_bisa_diatur_bebas(): void
     {
         Storage::fake('public');
         $op = User::factory()->create();
         $this->actingAs($op)->post('/admin/slide', ['foto' => [$this->png('a.png')]]);
         $s = SlideBeranda::firstOrFail();
 
-        // Bawaan: utuh (tidak ada bagian foto yang terpotong).
-        $this->assertSame('utuh', $s->tampilan);
-        $this->get('/')->assertSee('class="slide tampil-utuh"', false);
+        // Bawaan: tengah. Tidak ada pilihan menu, melainkan bingkai yang bisa digeser.
+        $this->assertSame([50, 50], [$s->fokus_x, $s->fokus_y]);
+        $this->get('/')->assertSee('style="--fx: 50%; --fy: 50%"', false);
+        $this->actingAs($op)->get('/admin/slide')->assertSee('data-atur-fokus', false)->assertSee('Geser foto')->assertDontSee('Tampilan foto');
 
-        $this->actingAs($op)->put('/admin/slide', ['tampilan' => [$s->id => 'atas']])->assertSessionHasNoErrors();
-        $this->assertSame('atas', $s->fresh()->tampilan);
-        $this->get('/')->assertSee('class="slide tampil-atas"', false);
-        $this->actingAs($op)->get('/admin/slide')->assertSee('Utuh (tidak dipotong)')->assertSee('Potong, fokus kanan');
+        $this->actingAs($op)->put('/admin/slide', ['fokus_x' => [$s->id => 20], 'fokus_y' => [$s->id => 85]])->assertSessionHasNoErrors();
+        $this->assertSame([20, 85], [$s->fresh()->fokus_x, $s->fresh()->fokus_y]);
+        $this->get('/')->assertSee('style="--fx: 20%; --fy: 85%"', false);
 
-        $this->actingAs($op)->put('/admin/slide', ['tampilan' => [$s->id => 'miring']])->assertSessionHasErrors('tampilan.'.$s->id);
-        $this->assertSame('atas', $s->fresh()->tampilan);
+        foreach ([150, -1, 'abc'] as $salah) {
+            $this->flushSession();
+            $this->actingAs($op)->put('/admin/slide', ['fokus_x' => [$s->id => $salah]])->assertSessionHasErrors('fokus_x.'.$s->id);
+        }
+        $this->assertSame(20, $s->fresh()->fokus_x);
     }
 }

@@ -26,19 +26,23 @@
 
               @forelse ($slide as $s)
                 <div class="berkas-saat-ini" style="margin-top:16px;align-items:flex-start">
-                  <figure class="slide mini tampil-{{ old('tampilan.'.$s->id, $s->tampilan) }}" style="--foto: url('{{ $s->fotoUrl() }}')" data-pratinjau-slide><img src="{{ $s->fotoUrl() }}" alt="Slide {{ $loop->iteration }}" draggable="false"></figure>
+                  <div class="atur-foto">
+                    @php($fx = old('fokus_x.'.$s->id, $s->fokus_x))
+                    @php($fy = old('fokus_y.'.$s->id, $s->fokus_y))
+                    <figure class="slide-atur" tabindex="0" data-atur-fokus style="--fx: {{ $fx }}%; --fy: {{ $fy }}%" aria-label="Foto slide {{ $loop->iteration }}. Geser untuk mengatur bagian yang tampil, atau pakai tombol panah.">
+                      <img src="{{ $s->fotoUrl() }}" alt="" draggable="false">
+                      <input type="hidden" name="fokus_x[{{ $s->id }}]" value="{{ $fx }}" data-fokus-x>
+                      <input type="hidden" name="fokus_y[{{ $s->id }}]" value="{{ $fy }}" data-fokus-y>
+                    </figure>
+                    <div class="row" style="justify-content:space-between;gap:8px">
+                      <span class="hint">Geser foto untuk mengatur bagian yang tampil.</span>
+                      <button class="btn btn-text btn-sm" type="button" data-fokus-tengah>Tengahkan</button>
+                    </div>
+                  </div>
                   <div class="grow" style="min-width:200px;display:grid;gap:10px">
                     <div class="field" style="margin:0">
                       <label for="ket{{ $s->id }}">Keterangan (opsional)</label>
                       <input id="ket{{ $s->id }}" name="keterangan[{{ $s->id }}]" type="text" maxlength="150" value="{{ old('keterangan.'.$s->id, $s->keterangan) }}" placeholder="Tampil di bawah foto">
-                    </div>
-                    <div class="field" style="margin:0">
-                      <label for="tamp{{ $s->id }}">Tampilan foto</label>
-                      <select id="tamp{{ $s->id }}" name="tampilan[{{ $s->id }}]" data-tampilan-pilih>
-                        @foreach (\App\Models\SlideBeranda::TAMPILAN as $nilai => $label)
-                          <option value="{{ $nilai }}" @selected(old('tampilan.'.$s->id, $s->tampilan) === $nilai)>{{ $label }}</option>
-                        @endforeach
-                      </select>
                     </div>
                     <div class="row" style="align-items:flex-end;gap:12px">
                       <div class="field" style="margin:0;width:110px">
@@ -75,7 +79,7 @@
                 <div class="field mt-16 {{ $errors->has('foto') || $errors->has('foto.*') ? 'invalid' : '' }}">
                   <label for="foto">Pilih foto (boleh banyak)</label>
                   <input id="foto" name="foto[]" type="file" accept=".jpg,.jpeg,.png" multiple required>
-                  <div class="hint">JPG atau PNG, maksimal 5 MB per foto. Foto mendatar (16:9) paling pas. Untuk foto lain, atur &ldquo;Tampilan foto&rdquo; di daftar: <strong>Utuh</strong> menampilkan seluruh foto tanpa dipotong. Sisa tempat: {{ $maks - $slide->count() }}. Unggah 3 sampai 4 foto sekali jalan agar tidak melebihi batas server.</div>
+                  <div class="hint">JPG atau PNG, maksimal 5 MB per foto. Bingkai slide berbentuk mendatar (16:9). Setelah diunggah, <strong>geser foto</strong> di daftar untuk memilih bagian yang tampil. Sisa tempat: {{ $maks - $slide->count() }}. Unggah 3 sampai 4 foto sekali jalan agar tidak melebihi batas server.</div>
                   <div class="error-text">{{ $errors->first('foto') ?: $errors->first('foto.*') }}</div>
                 </div>
                 <button class="btn btn-primary" type="submit">Unggah</button>

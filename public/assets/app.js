@@ -356,10 +356,52 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   });
 })();
 
-// Admin Slide Beranda: pratinjau kecil ikut berubah saat "Tampilan foto" diganti.
-document.addEventListener('change', function (e) {
-  var pilih = e.target;
-  if (!pilih.matches || !pilih.matches('[data-tampilan-pilih]')) return;
-  var kotak = pilih.closest('.berkas-saat-ini').querySelector('[data-pratinjau-slide]');
-  if (kotak) kotak.className = kotak.className.replace(/tampil-\w+/, 'tampil-' + pilih.value);
-});
+// Admin Slide Beranda: geser foto di bingkai 16:9 (mouse, jari, atau tombol panah) untuk memilih bagian yang tampil.
+// Disimpan sebagai persen (0-100) di dua input tersembunyi; foto yang sudah pas di satu sumbu tidak bergeser di sumbu itu.
+(function () {
+  var seret = null;
+  function sisa(b, img) { // kelebihan ukuran foto (setelah memenuhi bingkai) dalam piksel
+    var w = b.clientWidth, h = b.clientHeight, iw = img.naturalWidth || w, ih = img.naturalHeight || h, k = Math.max(w / iw, h / ih);
+    return { x: Math.max(0, iw * k - w), y: Math.max(0, ih * k - h) };
+  }
+  function nilai(b) { return { x: +b.querySelector('[data-fokus-x]').value, y: +b.querySelector('[data-fokus-y]').value }; }
+  function terapkan(b, x, y) {
+    x = Math.min(100, Math.max(0, Math.round(x)));
+    y = Math.min(100, Math.max(0, Math.round(y)));
+    b.style.setProperty('--fx', x + '%');
+    b.style.setProperty('--fy', y + '%');
+    b.querySelector('[data-fokus-x]').value = x;
+    b.querySelector('[data-fokus-y]').value = y;
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('[data-atur-fokus]');
+    if (!b) return;
+    var n = nilai(b);
+    seret = { b: b, x0: e.clientX, y0: e.clientY, fx: n.x, fy: n.y, s: sisa(b, b.querySelector('img')) };
+    if (b.setPointerCapture) b.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    b.focus();
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (!seret) return;
+    // foto digeser ke kanan = bagian kiri foto tampil = persen turun
+    terapkan(seret.b,
+      seret.s.x ? seret.fx - (e.clientX - seret.x0) / seret.s.x * 100 : seret.fx,
+      seret.s.y ? seret.fy - (e.clientY - seret.y0) / seret.s.y * 100 : seret.fy);
+  });
+  function selesai() { seret = null; }
+  document.addEventListener('pointerup', selesai);
+  document.addEventListener('pointercancel', selesai);
+  document.addEventListener('keydown', function (e) {
+    var b = e.target.matches && e.target.matches('[data-atur-fokus]') ? e.target : null;
+    var langkah = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key];
+    if (!b || !langkah) return;
+    e.preventDefault();
+    var n = nilai(b);
+    terapkan(b, n.x + langkah[0], n.y + langkah[1]);
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-fokus-tengah]');
+    if (t) terapkan(t.closest('.atur-foto').querySelector('[data-atur-fokus]'), 50, 50);
+  });
+})();
