@@ -189,37 +189,59 @@ class LogAktivitasTest extends TestCase
         $this->assertStringNotContainsString('rahasia123', json_encode(LogAktivitas::all()->toArray()));
     }
 
-    public function test_mengetik_hapus_di_masa_simpan_menghapus_semua_log_dan_meninggalkan_jejak(): void
+    public function test_mengetik_hapus_meminta_konfirmasi_lalu_menghapus_semua_log_dan_meninggalkan_jejak(): void
     {
         $op = User::factory()->create();
         LogAktivitas::catat('tambah', 'Berita', 'LogLamaA');
         LogAktivitas::catat('ubah', 'Galeri', 'LogLamaB');
         $sebelum = LogAktivitas::count();
 
-        // Bukan operator: ditolak, log utuh.
-        $this->actingAs(User::factory()->peran('berita')->create())->put('/admin/log/pengaturan', ['log_simpan_hari' => 'hapus'])->assertForbidden();
+        // Bukan operator: ditolak di kedua langkah.
+        $lain = User::factory()->peran('berita')->create();
+        $this->actingAs($lain)->put('/admin/log/pengaturan', ['log_simpan_hari' => 'hapus'])->assertForbidden();
+        $this->actingAs($lain)->withSession(['log_hapus_siap' => now()->addMinute()->timestamp])->delete('/admin/log')->assertForbidden();
         $this->assertSame($sebelum, LogAktivitas::count());
+        $this->flushSession(); // sesi tiap pengguna terpisah; jangan bawa izin suntikan tadi
 
-        // Isian lain yang bukan angka tetap ditolak seperti biasa dan tidak menghapus apa pun.
+        // Isian lain yang bukan angka tetap ditolak seperti biasa; halaman tidak menampilkan petunjuk apa pun.
         foreach (['hapus semua', 'abc', '0', '366', ''] as $salah) {
             $this->actingAs($op)->put('/admin/log/pengaturan', ['log_simpan_hari' => $salah])->assertSessionHasErrors('log_simpan_hari');
         }
+        $this->actingAs($op)->get('/admin/log')->assertOk()->assertDontSee('Yakin hapus')->assertDontSee('Hapus Semua Log')->assertDontSee('hapus semua log', false)->assertDontSee('log_hapus', false);
         $this->assertSame($sebelum, LogAktivitas::count());
 
-        // "hapus" (huruf besar/kecil dan spasi bebas): semua hilang, tersisa satu catatan jejak.
-        $this->actingAs($op)->put('/admin/log/pengaturan', ['log_simpan_hari' => '  HaPuS '])->assertRedirect('/admin/log')->assertSessionHas('sukses');
+        // Hapus langsung tanpa langkah rahasia: ditolak.
+        $this->actingAs($op)->delete('/admin/log')->assertForbidden();
+        $this->assertSame($sebelum, LogAktivitas::count());
+
+        // Langkah 1: mengetik "hapus" (huruf besar/kecil dan spasi bebas) hanya memunculkan konfirmasi, belum menghapus.
+        $this->actingAs($op)->put('/admin/log/pengaturan', ['log_simpan_hari' => '  HaPuS '])->assertRedirect('/admin/log');
+        $this->assertSame($sebelum, LogAktivitas::count());
+        $this->get('/admin/log')->assertOk()->assertSee('Yakin hapus semua log?')->assertSee('Ya, hapus semua log')->assertSee("Seluruh $sebelum catatan");
+
+        // Batal: izin dicabut, log utuh, konfirmasi hilang, dan menghapus lagi ditolak.
+        $this->delete('/admin/log', ['batal' => 1])->assertRedirect('/admin/log');
+        $this->assertSame($sebelum, LogAktivitas::count());
+        $this->get('/admin/log')->assertDontSee('Yakin hapus semua log?');
+        $this->delete('/admin/log')->assertForbidden();
+
+        // Izin kedaluwarsa: ditolak.
+        $this->withSession(['log_hapus_siap' => now()->subSeconds(5)->timestamp])->delete('/admin/log')->assertForbidden();
+        $this->assertSame($sebelum, LogAktivitas::count());
+
+        // Langkah 2 setelah konfirmasi: semua hilang, tersisa satu catatan jejak; izin hanya berlaku sekali.
+        $this->put('/admin/log/pengaturan', ['log_simpan_hari' => 'hapus']);
+        $this->delete('/admin/log')->assertRedirect('/admin/log')->assertSessionHas('sukses');
         $this->assertDatabaseMissing('log_aktivitas', ['objek' => 'LogLamaA']);
         $this->assertDatabaseMissing('log_aktivitas', ['objek' => 'LogLamaB']);
         $this->assertSame(1, LogAktivitas::count());
         $jejak = LogAktivitas::firstOrFail();
         $this->assertSame(['hapus', 'Log History'], [$jejak->aksi, $jejak->modul]);
         $this->assertStringContainsString("semua log ($sebelum catatan)", $jejak->objek);
+        $this->delete('/admin/log')->assertForbidden();
 
-        // Tidak ada tombol atau petunjuknya di halaman, dan rute hapus terpisah sudah tidak ada.
-        $this->actingAs($op)->get('/admin/log')->assertOk()->assertDontSee('Hapus Semua Log')->assertDontSee('HAPUS');
-        $this->actingAs($op)->delete('/admin/log', ['konfirmasi' => 'HAPUS'])->assertStatus(405);
         // Masa simpan angka biasa tetap bekerja.
-        $this->actingAs($op)->put('/admin/log/pengaturan', ['log_simpan_hari' => 45])->assertSessionHasNoErrors();
+        $this->put('/admin/log/pengaturan', ['log_simpan_hari' => 45])->assertSessionHasNoErrors();
         $this->assertSame(45, LogAktivitas::masaSimpan());
     }
 }

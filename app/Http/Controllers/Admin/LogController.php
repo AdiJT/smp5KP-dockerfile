@@ -38,18 +38,34 @@ class LogController extends Controller
         ]);
     }
 
+    /** Langkah 2: hanya berjalan bila langkah rahasia di bawah baru saja dilakukan (izin sesi 2 menit, sekali pakai). Tombol Batal mencabut izin. */
+    public function bersihkan(Request $request)
+    {
+        $izin = (int) session()->pull('log_hapus_siap', 0) >= now()->timestamp;
+
+        if ($request->boolean('batal')) {
+            return redirect()->route('admin.log.index')->with('sukses', 'Dibatalkan. Log tidak dihapus.');
+        }
+        abort_unless($izin, 403);
+
+        $jumlah = LogAktivitas::count();
+        LogAktivitas::query()->delete();
+        LogAktivitas::catat('hapus', 'Log History', "semua log ($jumlah catatan)", null, 'operator');
+
+        return redirect()->route('admin.log.index')->with('sukses', "$jumlah catatan log dihapus.");
+    }
+
     /**
-     * Mengatur masa simpan log. Fitur tersembunyi: mengetik "hapus" (huruf besar/kecil bebas) di isian ini menghapus
-     * SEMUA log sekarang juga, dan meninggalkan satu catatan jejak. Tidak ada tombol atau petunjuknya di halaman.
+     * Mengatur masa simpan log. Fitur tersembunyi: mengetik "hapus" (huruf besar/kecil bebas) di isian ini memunculkan
+     * kotak konfirmasi; bila dikonfirmasi, SEMUA log dihapus dan satu catatan jejak ditinggalkan. Tanpa tombol atau petunjuk di halaman.
      */
     public function pengaturan(Request $request)
     {
         if (Str::lower(trim((string) $request->input('log_simpan_hari'))) === 'hapus') {
-            $jumlah = LogAktivitas::count();
-            LogAktivitas::query()->delete();
-            LogAktivitas::catat('hapus', 'Log History', "semua log ($jumlah catatan)", null, 'operator');
+            // Langkah 1: belum menghapus. Buka izin 2 menit; halaman lalu menampilkan kotak konfirmasi (hanya dalam keadaan ini).
+            session(['log_hapus_siap' => now()->addMinutes(2)->timestamp]);
 
-            return redirect()->route('admin.log.index')->with('sukses', "$jumlah catatan log dihapus.");
+            return redirect()->route('admin.log.index');
         }
 
         $aturan = new PengaturanLogRequest;

@@ -22,6 +22,18 @@
           <p class="hint mt-8">Log yang lebih lama dari {{ $masaSimpan }} hari dihapus otomatis (dicek saat ada aktivitas baru). Sekarang tersimpan {{ $total }} catatan. Yang dicatat hanya nama kolom yang berubah, bukan isinya.</p>
         </section>
 
+        @if ((int) session('log_hapus_siap', 0) >= now()->timestamp)
+        <section class="card mt-16" style="border-color:var(--danger)" role="alertdialog" aria-labelledby="judul-hapus-log">
+          <h3 id="judul-hapus-log">Yakin hapus semua log?</h3>
+          <p class="small mt-8">Seluruh {{ $total }} catatan dihapus sekarang dan tidak bisa dibatalkan. Hanya satu catatan baru yang tersisa: bahwa log dibersihkan. Kotak ini hilang sendiri setelah 2 menit.</p>
+          <form class="row mt-16" method="POST" action="{{ route('admin.log.bersihkan') }}">
+            @csrf @method('DELETE')
+            <button class="btn btn-danger" type="submit">Ya, hapus semua log</button>
+            <button class="btn btn-outline" type="submit" name="batal" value="1">Batal</button>
+          </form>
+        </section>
+        @endif
+
         <section class="card mt-16" style="padding:0">
           <form class="filter-bar" method="GET" action="{{ route('admin.log.index') }}">
             <div class="field">
