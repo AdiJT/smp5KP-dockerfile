@@ -74,6 +74,19 @@
               <button class="btn btn-outline" type="reset">Batalkan Perubahan</button>
             </div>
           </form>
+          @if ($reservasi->status === 'disetujui')
+            <form class="card" method="POST" action="{{ route('admin.reservasi.kembali', $reservasi) }}">
+              @csrf @method('PUT')
+              <h3>Pengembalian</h3>
+              @if ($reservasi->dikembalikan_pada)
+                <p class="small mt-8">Sudah dikembalikan pada {{ $reservasi->dikembalikan_pada->translatedFormat('j F Y, H.i') }}.</p>
+                <button class="btn btn-outline mt-16" type="submit">Batalkan Tanda Dikembalikan</button>
+              @else
+                <p class="small muted mt-8">Tandai bila sarana/barang sudah dikembalikan. Pengingat jatuh tempo berhenti dan stok kembali tersedia.</p>
+                <button class="btn btn-primary mt-16" type="submit">Sudah Dikembalikan</button>
+              @endif
+            </form>
+          @endif
           @if ($reservasi->bisaDihapusOleh(auth()->user()))
             <form class="card" method="POST" action="{{ route('admin.reservasi.destroy', $reservasi) }}" onsubmit="return confirm('Hapus pengajuan {{ $reservasi->kode_unik }} secara permanen?')">
               @csrf @method('DELETE')

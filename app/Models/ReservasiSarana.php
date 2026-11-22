@@ -19,7 +19,7 @@ class ReservasiSarana extends Model
     // Hanya kolom isian pemohon. status, kode_unik, catatan, diverifikasi_oleh diisi lewat kode.
     protected $fillable = ['nama', 'jabatan', 'unit', 'no_hp', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data'];
 
-    protected $casts = ['tanggal' => 'date', 'tanggal_kembali' => 'date', 'setuju_data' => 'boolean'];
+    protected $casts = ['tanggal' => 'date', 'tanggal_kembali' => 'date', 'dikembalikan_pada' => 'datetime', 'setuju_data' => 'boolean'];
 
     public function item()
     {
@@ -44,15 +44,14 @@ class ReservasiSarana extends Model
             ->orderBy('tanggal')->orderBy('jam_mulai');
     }
 
-    /** "07.30–10.00 WITA" (MySQL mengembalikan jam sebagai 07:30:00); null bila jam tidak diisi. */
     /**
-     * Peminjaman disetujui yang jatuh tempo (tanggal kembali) dalam 2 hari ke depan atau terlewat sampai 7 hari.
-     * shortcut: belum ada penanda "sudah dikembalikan", jadi yang lewat 7 hari hilang dari pengingat sendiri; tambah kolom bila perlu.
+     * Peminjaman disetujui yang belum dikembalikan dan jatuh tempo (tanggal kembali) dalam 2 hari ke depan
+     * atau sudah terlewat. Yang terlambat terus tampil sampai admin menandai "sudah dikembalikan".
      */
     public function scopeJatuhTempo(Builder $q): Builder
     {
-        return $q->where('status', 'disetujui')
-            ->whereRaw('coalesce(tanggal_kembali, tanggal) between ? and ?', [today()->subDays(7)->toDateString(), today()->addDays(2)->toDateString()])
+        return $q->where('status', 'disetujui')->whereNull('dikembalikan_pada')
+            ->whereRaw('coalesce(tanggal_kembali, tanggal) <= ?', [today()->addDays(2)->toDateString()])
             ->orderByRaw('coalesce(tanggal_kembali, tanggal)');
     }
 
@@ -71,6 +70,7 @@ class ReservasiSarana extends Model
         return 'https://wa.me/'.$nomor.'?text='.rawurlencode($pesan);
     }
 
+    /** "07.30–10.00 WITA" (MySQL mengembalikan jam sebagai 07:30:00); null bila jam tidak diisi. */
     public function waktu(): ?string
     {
         if (! $this->jam_mulai || ! $this->jam_selesai) {

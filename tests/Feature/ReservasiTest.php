@@ -232,4 +232,28 @@ class ReservasiTest extends TestCase
         $this->actingAs($admin)->get(route('dashboard'))->assertSee('Budi Dekat')->assertDontSee('Siti Jauh')->assertDontSee('Andi Menunggu');
         $this->assertStringStartsWith('https://wa.me/6281234567890?text=', $dekat->linkIngatkanWa());
     }
+
+    public function test_tandai_sudah_dikembalikan_menghentikan_pengingat_dan_membebaskan_jadwal(): void
+    {
+        $s = $this->sarana();
+        $lama = $this->reservasi($s, 'disetujui', ['nama' => 'Budi Terlambat', 'tanggal' => today()->subDays(30)->toDateString(), 'tanggal_kembali' => today()->subDays(20)->toDateString()]);
+        $admin = User::factory()->create(['peran' => ['reservasi']]);
+
+        // Terlambat jauh tetap diingatkan sampai ditandai dikembalikan.
+        $this->actingAs($admin)->get(route('dashboard'))->assertSee('Budi Terlambat')->assertSee('terlambat 20 hari');
+
+        $this->actingAs($admin)->put(route('admin.reservasi.kembali', $lama))->assertRedirect();
+        $this->assertNotNull($lama->fresh()->dikembalikan_pada);
+        $this->actingAs($admin)->get(route('dashboard'))->assertDontSee('Budi Terlambat');
+        $this->actingAs($admin)->get(route('admin.reservasi.show', $lama))->assertSee('Sudah dikembalikan pada');
+
+        // Tekan lagi = batal tanda.
+        $this->actingAs($admin)->put(route('admin.reservasi.kembali', $lama));
+        $this->assertNull($lama->fresh()->dikembalikan_pada);
+
+        // Hanya yang disetujui, dan hanya role reservasi.
+        $menunggu = $this->reservasi($s, 'menunggu');
+        $this->actingAs($admin)->put(route('admin.reservasi.kembali', $menunggu))->assertForbidden();
+        $this->actingAs(User::factory()->create(['peran' => ['berita']]))->put(route('admin.reservasi.kembali', $lama))->assertForbidden();
+    }
 }

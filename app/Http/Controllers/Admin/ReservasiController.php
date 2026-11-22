@@ -32,7 +32,7 @@ class ReservasiController extends Controller
         // dan rentang tanggalnya beririsan. Sistem tidak memblokir bentrok; keputusan tetap di tangan admin.
         $lain = ReservasiSarana::with('item.sarana')
             ->whereHas('item', fn ($q) => $q->whereIn('sarana_id', $reservasi->item->pluck('sarana_id')))
-            ->where('status', 'disetujui')->whereKeyNot($reservasi->id)
+            ->where('status', 'disetujui')->whereNull('dikembalikan_pada')->whereKeyNot($reservasi->id)
             ->whereDate('tanggal', '<=', $akhir)
             ->whereRaw('coalesce(tanggal_kembali, tanggal) >= ?', [$mulai->toDateString()])
             ->orderBy('tanggal')->orderBy('jam_mulai')->get();
@@ -64,6 +64,15 @@ class ReservasiController extends Controller
         ])->save();
 
         return redirect()->route('admin.reservasi.show', $reservasi)->with('sukses', 'Verifikasi disimpan.');
+    }
+
+    // Tandai sudah dikembalikan; tekan lagi untuk membatalkan tanda (salah pencet).
+    public function kembali(ReservasiSarana $reservasi)
+    {
+        abort_unless($reservasi->status === 'disetujui', 403, 'Hanya peminjaman yang disetujui yang bisa ditandai dikembalikan.');
+        $reservasi->forceFill(['dikembalikan_pada' => $reservasi->dikembalikan_pada ? null : now()])->save();
+
+        return back()->with('sukses', $reservasi->dikembalikan_pada ? 'Ditandai sudah dikembalikan.' : 'Tanda dikembalikan dibatalkan.');
     }
 
     // Hanya pengajuan yang sudah ditolak boleh dihapus; item peminjaman ikut terhapus (cascade).

@@ -37,7 +37,7 @@
                     <td data-label="Pemohon">{{ $r->nama }}@if ($r->unit)<div class="tiny muted">{{ $r->unit }}</div>@endif</td>
                     <td data-label="Sarana / Barang">{{ $r->namaSarana() }}</td>
                     <td data-label="Jadwal">{{ $r->rentang() }}@if ($r->waktu())<div class="tiny muted">{{ $r->waktu() }}</div>@endif</td>
-                    <td data-label="Status">@include('partials.status-badge', ['status' => $r->status])</td>
+                    <td data-label="Status">@include('partials.status-badge', ['status' => $r->status])@if ($r->dikembalikan_pada)<div class="tiny muted">Sudah dikembalikan</div>@endif</td>
                     <td data-label="Aksi"><div class="table-actions"><a href="{{ route('admin.reservasi.show', $r) }}">{{ $r->status === 'menunggu' ? 'Verifikasi' : 'Lihat' }}</a></div></td>
                   </tr>
                 @empty

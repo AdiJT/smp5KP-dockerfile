@@ -13,7 +13,13 @@
             <div class="tiny muted">Kembali {{ $r->tanggalJatuhTempo()->translatedFormat('j F Y') }} &middot;
               {{ $selisih < 0 ? 'terlambat '.abs($selisih).' hari' : ($selisih == 0 ? 'hari ini' : $selisih.' hari lagi') }}</div>
           </div>
-          <a class="btn btn-outline btn-sm" href="{{ $r->linkIngatkanWa() }}" target="_blank" rel="noopener">Ingatkan via WhatsApp</a>
+          <div class="row" style="gap:8px">
+            <a class="btn btn-outline btn-sm" href="{{ $r->linkIngatkanWa() }}" target="_blank" rel="noopener">Ingatkan via WhatsApp</a>
+            <form method="POST" action="{{ route('admin.reservasi.kembali', $r) }}" onsubmit="return confirm('Tandai {{ $r->kode_unik }} sudah dikembalikan?')">
+              @csrf @method('PUT')
+              <button class="btn btn-primary btn-sm" type="submit">Sudah Dikembalikan</button>
+            </form>
+          </div>
         </div>
       @endforeach
     </div>
