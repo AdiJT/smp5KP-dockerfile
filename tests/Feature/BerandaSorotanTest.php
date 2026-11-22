@@ -85,4 +85,18 @@ class BerandaSorotanTest extends TestCase
         $profil->update(['sambutan' => 'Selamat datang.']);
         $this->get('/')->assertDontSee('sambutan-ringkas', false)->assertDontSee('sambutanTombol');
     }
+
+    public function test_prestasi_terbaru_tampil_di_beranda_setelah_berita_maksimal_tiga(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('Prestasi Terbaru');
+
+        foreach ([2024, 2025, 2026, 2023] as $i => $tahun) {
+            \App\Models\Prestasi::create(['nama_prestasi' => "Juara Uji $tahun", 'peraih' => 'Tim '.$tahun, 'tingkat' => 'kota', 'tahun' => $tahun]);
+        }
+
+        $this->get('/')->assertOk()
+            ->assertSeeInOrder(['Berita Terbaru', 'Prestasi Terbaru', 'Juara Uji 2026', 'Juara Uji 2025', 'Juara Uji 2024'])
+            ->assertDontSee('Juara Uji 2023')
+            ->assertSee('Lihat semua prestasi');
+    }
 }

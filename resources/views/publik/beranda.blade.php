@@ -102,6 +102,27 @@
             <p class="muted">Belum ada berita.</p>
           @endforelse
         </div>
+
+        @if ($prestasi->isNotEmpty())
+          <div class="section-head" id="prestasi-terbaru" style="margin-top:40px">
+            <div>
+              <div class="eyebrow">Pencapaian</div>
+              <h2 class="mt-8">Prestasi Terbaru</h2>
+            </div>
+            <a class="btn btn-text" href="{{ route('berita.index') }}#prestasi">Lihat semua prestasi</a>
+          </div>
+          <div class="card" style="padding:0">
+            @foreach ($prestasi as $p)
+              <a class="agenda-item" href="{{ route('prestasi.show', $p) }}" style="padding:16px 20px;color:inherit">
+                <div class="date-block tahun"><strong>{{ $p->tahun }}</strong><span>{{ $p->namaTingkat() }}</span></div>
+                <div><h3>{{ $p->nama_prestasi }}</h3><p class="small muted">{{ $p->peraih }}</p></div>
+                @if ($p->fotoUrl())
+                  <img class="prestasi-foto" src="{{ $p->fotoUrl() }}" alt="Foto {{ $p->nama_prestasi }}" loading="lazy">
+                @endif
+              </a>
+            @endforeach
+          </div>
+        @endif
       </div>
     </section>
 
