@@ -203,8 +203,12 @@
             <h2 class="mt-8">Video Sekolah</h2>
           </div>
         </div>
-        <div class="video-embed">
-          <iframe src="{{ $profil->urlVideoEmbed() }}" title="Video YouTube {{ $profil->nama_sekolah }}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <div class="video-grid">
+          @foreach ($profil->daftarVideoEmbed() as $video)
+            <div class="video-embed">
+              <iframe src="{{ $video }}" title="Video YouTube {{ $profil->nama_sekolah }} {{ $loop->iteration }}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+          @endforeach
         </div>
       </div>
     </section>

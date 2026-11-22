@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\ProfilSekolah;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -24,7 +25,18 @@ class ProfilRequest extends FormRequest
         return [
             'nama_sekolah' => ['required', 'string', 'max:150'],
             'peta_embed' => ['nullable', 'string', 'max:1500', 'regex:~^https://(www\.google\.com/maps|maps\.google\.com)(/|\?)~'],
-            'youtube_url' => ['nullable', 'string', 'max:500', 'regex:~^https://((www|m)\.)?(youtube\.com|youtu\.be)/~'],
+            'youtube_url' => ['nullable', 'string', 'max:1500', function ($atribut, $nilai, $gagal) {
+                $baris = array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $nilai))));
+                if (count($baris) > 3) {
+                    $gagal('Maksimal 3 video (satu tautan per baris).');
+                }
+                foreach ($baris as $b) {
+                    if (! preg_match('~^https://((www|m)\.)?(youtube\.com|youtu\.be)/~', $b) || ! ProfilSekolah::embedDari($b)) {
+                        $gagal('Setiap baris harus berupa tautan video atau playlist YouTube (https://www.youtube.com/watch?v=... atau https://youtu.be/...).');
+                        break;
+                    }
+                }
+            }],
             'mars_audio' => ['nullable', 'file', 'mimetypes:audio/mpeg', 'max:10240'],
             'judul_beranda' => ['nullable', 'string', 'max:150'],
             'teks_beranda' => ['nullable', 'string', 'max:300'],
@@ -52,7 +64,6 @@ class ProfilRequest extends FormRequest
     {
         return [
             'peta_embed.regex' => 'Tautan peta harus dari Google Maps (diawali https://www.google.com/maps). Tempel tautan embed atau kode iframe dari Google Maps.',
-            'youtube_url.regex' => 'Tautan harus dari YouTube (diawali https://www.youtube.com atau https://youtu.be).',
             'mars_audio.mimetypes' => 'Berkas Mars harus berformat MP3.',
         ];
     }

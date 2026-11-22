@@ -61,13 +61,11 @@ class ProfilSekolah extends Model
     /** Kanal YouTube sekolah (sama dengan tautan di footer). Awalan UC diganti UU = daftar semua unggahan kanal. */
     private const KANAL_YOUTUBE = 'UCqFI5MzB6pjWHWjmUjy6tvw';
 
-    /**
-     * Alamat embed YouTube. Mengenali tautan video (watch?v=, youtu.be, shorts) dan playlist (list=).
-     * Kosong/tidak dikenali = video terbaru kanal sekolah, jadi tidak wajib diisi operator.
-     */
-    public function urlVideoEmbed(): string
+    public const MAKS_VIDEO = 3;
+
+    /** Satu tautan YouTube menjadi alamat embed; null bila bukan video/playlist YouTube yang dikenali. */
+    public static function embedDari(string $url): ?string
     {
-        $url = (string) $this->youtube_url;
         $dasar = 'https://www.youtube-nocookie.com/embed/';
 
         if (preg_match('/[?&]list=([\w-]+)/', $url, $m)) {
@@ -77,7 +75,19 @@ class ProfilSekolah extends Model
             return $dasar.$m[1];
         }
 
-        return $dasar.'videoseries?list=UU'.substr(self::KANAL_YOUTUBE, 2);
+        return null;
+    }
+
+    /**
+     * Alamat embed semua video beranda (maks 3, satu tautan per baris di admin). Mengenali tautan video
+     * (watch?v=, youtu.be, shorts) dan playlist (list=). Kosong = satu pemutar berisi video terbaru kanal sekolah.
+     */
+    public function daftarVideoEmbed(): array
+    {
+        $daftar = collect(preg_split('/\R/', (string) $this->youtube_url))
+            ->map(fn ($u) => self::embedDari(trim($u)))->filter()->take(self::MAKS_VIDEO)->values()->all();
+
+        return $daftar ?: ['https://www.youtube-nocookie.com/embed/videoseries?list=UU'.substr(self::KANAL_YOUTUBE, 2)];
     }
 
     /** Misi ditulis satu baris satu butir. */

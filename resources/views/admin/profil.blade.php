@@ -75,9 +75,9 @@
             </div>
 
             <div class="field {{ $errors->has('youtube_url') ? 'invalid' : '' }}">
-              <label for="youtube_url">Video YouTube di Beranda (opsional)</label>
-              <input id="youtube_url" name="youtube_url" type="url" maxlength="500" value="{{ old('youtube_url', $profil->youtube_url) }}" placeholder="https://www.youtube.com/watch?v=...">
-              <div class="hint">Tempel tautan satu video atau satu playlist dari YouTube sekolah. Kosong = beranda otomatis menampilkan video terbaru dari kanal YouTube sekolah.</div>
+              <label for="youtube_url">Video YouTube di Beranda (maksimal 3, opsional)</label>
+              <textarea id="youtube_url" name="youtube_url" rows="3" maxlength="1500" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/...&#10;https://www.youtube.com/watch?v=...">{{ old('youtube_url', $profil->youtube_url) }}</textarea>
+              <div class="hint">Tempel tautan video atau playlist YouTube sekolah, <strong>satu tautan per baris</strong> (maksimal 3). Kosong = beranda otomatis menampilkan video terbaru dari kanal YouTube sekolah.</div>
               <div class="error-text">{{ $errors->first('youtube_url') }}</div>
             </div>
 

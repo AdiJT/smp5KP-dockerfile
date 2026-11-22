@@ -235,6 +235,14 @@ class ProfilTest extends TestCase
         $this->actingAs($op)->put('/admin/profil', $this->data(['youtube_url' => 'https://www.youtube.com/playlist?list=PLabc123_-x']));
         $this->get('/')->assertSee('videoseries?list=PLabc123_-x', false);
 
+        // Sampai 3 video, satu tautan per baris, tampil berurutan; baris ke-4 ditolak.
+        $tiga = "https://youtu.be/aaaaaaaaaaa\nhttps://www.youtube.com/watch?v=bbbbbbbbbbb\nhttps://youtu.be/ccccccccccc";
+        $this->actingAs($op)->put('/admin/profil', $this->data(['youtube_url' => $tiga]))->assertSessionHasNoErrors();
+        $this->get('/')->assertSeeInOrder(['embed/aaaaaaaaaaa"', 'embed/bbbbbbbbbbb"', 'embed/ccccccccccc"'], false)->assertDontSee('videoseries?list=UU');
+        $this->actingAs($op)->put('/admin/profil', $this->data(['youtube_url' => $tiga."\nhttps://youtu.be/ddddddddddd"]))->assertSessionHasErrors('youtube_url');
+        $this->actingAs($op)->put('/admin/profil', $this->data(['youtube_url' => "https://youtu.be/aaaaaaaaaaa\nhttps://contoh.com/x"]))->assertSessionHasErrors('youtube_url');
+        $this->flushSession();
+
         // Hanya tautan YouTube yang diterima.
         $this->actingAs($op)->put('/admin/profil', $this->data(['youtube_url' => 'https://contoh.com/video']))->assertSessionHasErrors('youtube_url');
         $this->actingAs($op)->put('/admin/profil', $this->data(['youtube_url' => 'javascript:alert(1)']))->assertSessionHasErrors('youtube_url');
