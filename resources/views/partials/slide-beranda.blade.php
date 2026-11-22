@@ -13,7 +13,6 @@
       @if ($slide->count() > 1)
         <button class="slider-btn prev" type="button" aria-label="Foto sebelumnya">&#8249;</button>
         <button class="slider-btn next" type="button" aria-label="Foto berikutnya">&#8250;</button>
-        <div class="slider-info" aria-hidden="true">1 / {{ $slide->count() }}</div>
       @endif
     </div>
   </div>

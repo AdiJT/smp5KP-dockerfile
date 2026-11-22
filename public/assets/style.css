@@ -775,5 +775,4 @@ dd, dt { min-width: 0; overflow-wrap: anywhere; } /* email/telepon panjang di da
 .slider-btn:focus-visible { outline: 3px solid #F5B800; outline-offset: 2px; }
 .slider-btn.prev { left: 12px; }
 .slider-btn.next { right: 12px; }
-.slider-info { position: absolute; right: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(15, 26, 56, .65); color: #fff; font-size: 12px; font-weight: 600; }
 @media (max-width: 560px) { .slider-btn { width: 40px; height: 40px; } .slide figcaption { padding: 28px 14px 12px; font-size: 14px; } }

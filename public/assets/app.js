@@ -271,13 +271,12 @@ function pasangSlide() {
   if (window.__slideTimer) { clearInterval(window.__slideTimer); window.__slideTimer = null; }
   var slider = document.querySelector('[data-slider]');
   if (!slider) return;
-  var trek = slider.querySelector('.slider-track'), n = trek.children.length, info = slider.querySelector('.slider-info');
+  var trek = slider.querySelector('.slider-track'), n = trek.children.length;
   if (n < 2) return;
   function indeks() { return Math.round(trek.scrollLeft / trek.clientWidth); }
   function ke(i) { trek.scrollTo({ left: ((i + n) % n) * trek.clientWidth, behavior: 'smooth' }); }
   slider.querySelector('.prev').addEventListener('click', function () { ke(indeks() - 1); });
   slider.querySelector('.next').addEventListener('click', function () { ke(indeks() + 1); });
-  trek.addEventListener('scroll', function () { if (info) info.textContent = (indeks() + 1) + ' / ' + n; }, { passive: true });
   var jeda = false;
   ['mouseenter', 'focusin', 'touchstart'].forEach(function (e) { slider.addEventListener(e, function () { jeda = true; }, { passive: true }); });
   ['mouseleave', 'focusout'].forEach(function (e) { slider.addEventListener(e, function () { jeda = false; }); });

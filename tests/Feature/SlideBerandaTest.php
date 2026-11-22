@@ -52,7 +52,7 @@ class SlideBerandaTest extends TestCase
         }
 
         $this->get('/')->assertOk()->assertSeeInOrder(['id="slide"', 'data-slider', 'Berita Terbaru'], false)
-            ->assertSee('slider-btn prev', false)->assertSee('1 / 3');
+            ->assertSee('slider-btn prev', false)->assertDontSee('slider-info', false);
     }
 
     public function test_tanpa_foto_bagian_slide_tidak_tampil_dan_satu_foto_tanpa_tombol(): void
