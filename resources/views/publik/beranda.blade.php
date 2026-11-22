@@ -185,7 +185,11 @@
               <div class="portrait has-img" style="width:96px;height:120px;aspect-ratio:auto;flex-shrink:0"><img src="{{ $profil->urlFoto('foto_kepala_sekolah') }}" alt="{{ $profil->nama_kepala_sekolah }}"></div>
             @endif
             <div>
-              @if (filled($profil->sambutan))<p class="small">&ldquo;{{ $profil->sambutan }}&rdquo;</p>@endif
+              @if (filled($profil->sambutan))
+                @php($panjang = \Illuminate\Support\Str::length($profil->sambutan) > 150)
+                <p class="small{{ $panjang ? ' sambutan-ringkas' : '' }}" id="sambutanTeks">&ldquo;{{ $profil->sambutan }}&rdquo;</p>
+                @if ($panjang)<button class="btn btn-text btn-sm" type="button" id="sambutanTombol" aria-expanded="false" aria-controls="sambutanTeks" data-buka="Baca selengkapnya" data-tutup="Sembunyikan">Baca selengkapnya</button>@endif
+              @endif
               @if (filled($profil->nama_kepala_sekolah))<div class="mt-16"><strong class="small">{{ $profil->nama_kepala_sekolah }}</strong><div class="tiny muted">Kepala Sekolah</div></div>@endif
             </div>
           </div>

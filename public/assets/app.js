@@ -193,3 +193,14 @@ document.addEventListener('DOMContentLoaded', function () {
   audio.addEventListener('pause', function () { atur(false); });
   audio.addEventListener('ended', function () { atur(false); });
 })();
+
+// Tombol buka/sembunyikan teks lengkap sambutan kepala sekolah.
+(function () {
+  var tombol = document.getElementById('sambutanTombol'), teks = document.getElementById('sambutanTeks');
+  if (!tombol || !teks) return;
+  tombol.addEventListener('click', function () {
+    var buka = teks.classList.toggle('sambutan-ringkas') === false;
+    tombol.textContent = buka ? tombol.dataset.tutup : tombol.dataset.buka;
+    tombol.setAttribute('aria-expanded', buka ? 'true' : 'false');
+  });
+})();

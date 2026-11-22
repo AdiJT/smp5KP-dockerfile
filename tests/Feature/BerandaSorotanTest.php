@@ -74,4 +74,15 @@ class BerandaSorotanTest extends TestCase
         $this->assertLessThan(strpos($html, 'Layanan Digital'), strpos($html, 'Berita Terbaru'));
         $this->assertLessThan(strpos($html, 'Berita Terbaru'), strpos($html, 'class="hero')); // judul/hero tetap paling atas
     }
+
+    public function test_sambutan_panjang_diringkas_dengan_tombol_dan_yang_pendek_tidak(): void
+    {
+        $profil = \App\Models\ProfilSekolah::firstOrCreate([], ['nama_sekolah' => 'SMP Negeri 5 Kota Kupang']);
+
+        $profil->update(['sambutan' => str_repeat('Selamat datang di sekolah kami. ', 12)]);
+        $this->get('/')->assertSee('sambutan-ringkas', false)->assertSee('id="sambutanTombol"', false)->assertSee('Baca selengkapnya');
+
+        $profil->update(['sambutan' => 'Selamat datang.']);
+        $this->get('/')->assertDontSee('sambutan-ringkas', false)->assertDontSee('sambutanTombol');
+    }
 }
