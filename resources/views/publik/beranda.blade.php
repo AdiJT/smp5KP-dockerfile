@@ -126,42 +126,7 @@
       </div>
     </section>
 
-    <section class="section" id="layanan">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">Layanan Digital</div>
-            <h2 class="mt-8">Ajukan layanan tanpa datang ke sekolah</h2>
-          </div>
-        </div>
-        <div class="grid grid-4">
-          <article class="card service-card">
-            <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg></div>
-            <h3>Kunjungan Tamu</h3>
-            <p class="small muted">Ajukan jadwal kunjungan ke sekolah.</p>
-            <a class="card-link" href="{{ route('kunjungan.create') }}">Ajukan <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </article>
-          <article class="card service-card">
-            <div class="icon-tile amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></div>
-            <h3>Pendaftaran Lomba</h3>
-            <p class="small muted">Daftarkan karya dan ikuti lomba sekolah.</p>
-            <a class="card-link" href="{{ route('lomba.index') }}">Ajukan <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </article>
-          <article class="card service-card">
-            <div class="icon-tile blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4"/></svg></div>
-            <h3>Sarana &amp; Barang</h3>
-            <p class="small muted">Pinjam aula, ruang, atau barang sekolah.</p>
-            <a class="card-link" href="{{ route('reservasi.index') }}">Ajukan <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </article>
-          <article class="card service-card">
-            <div class="icon-tile green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></div>
-            <h3>Pendaftaran Kegiatan</h3>
-            <p class="small muted">Ikuti kegiatan sekolah dengan kuota terbatas.</p>
-            <a class="card-link" href="{{ route('kegiatan.index') }}">Ajukan <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </article>
-        </div>
-      </div>
-    </section>
+    @include('partials.layanan-beranda')
 
     <section class="section" id="agenda">
       <div class="container split">

@@ -71,7 +71,7 @@ class BerandaSorotanTest extends TestCase
     {
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertLessThan(strpos($html, 'Layanan Digital'), strpos($html, 'Berita Terbaru'));
+        $this->assertLessThan(strpos($html, 'id="layanan"'), strpos($html, 'Berita Terbaru'));
         $this->assertLessThan(strpos($html, 'Berita Terbaru'), strpos($html, 'class="hero')); // judul/hero tetap paling atas
     }
 
@@ -98,5 +98,44 @@ class BerandaSorotanTest extends TestCase
             ->assertSeeInOrder(['Berita Terbaru', 'Prestasi Terbaru', 'Juara Uji 2026', 'Juara Uji 2025', 'Juara Uji 2024'])
             ->assertDontSee('Juara Uji 2023')
             ->assertSee('Lihat semua prestasi');
+    }
+
+    public function test_layanan_online_memakai_data_nyata_dan_keterangan_cadangan_bila_kosong(): void
+    {
+        // Kosong: keterangan cadangan, tautan tetap ada, tidak ada kartu berikon.
+        $this->get('/')->assertOk()->assertSee('Urus keperluan sekolah dari HP, tanpa antre.')
+            ->assertSee('Belum ada lomba yang dibuka.')->assertSee('Belum ada kegiatan terjadwal.')->assertSee('Pinjam ruang atau barang milik sekolah.')
+            ->assertSee('href="'.route('kunjungan.create').'"', false)->assertSee('href="'.route('cek-status').'"', false)
+            ->assertDontSee('icon-tile', false)->assertDontSee('service-card', false);
+
+        \App\Models\Lomba::create(['nama_lomba' => 'Lomba Dekat', 'kategori' => 'akademik', 'tanggal_buka' => today()->subDay(), 'deadline' => today()->addDays(3)]);
+        \App\Models\Lomba::create(['nama_lomba' => 'Lomba Jauh', 'kategori' => 'akademik', 'tanggal_buka' => today()->subDay(), 'deadline' => today()->addDays(30)]);
+        \App\Models\Lomba::create(['nama_lomba' => 'Lomba Tutup', 'kategori' => 'akademik', 'tanggal_buka' => today()->subDays(9), 'deadline' => today()->subDay()]);
+        \App\Models\Kegiatan::create(['nama_kegiatan' => 'Class Meeting Uji', 'tanggal' => today()->addDays(5), 'jam_mulai' => '08:00', 'jam_selesai' => '12:00', 'lokasi' => 'Aula', 'kuota' => 3]);
+        \App\Models\Kegiatan::create(['nama_kegiatan' => 'Sudah Lewat', 'tanggal' => today()->subDay(), 'jam_mulai' => '08:00', 'jam_selesai' => '12:00', 'lokasi' => 'Aula', 'kuota' => 3]);
+        foreach (['Proyektor Uji', 'Aula Uji', 'Kursi Uji', 'Mikrofon Uji'] as $nama) {
+            \App\Models\Sarana::create(['nama_sarana' => $nama, 'kategori' => 'alat', 'kapasitas' => 1, 'status' => 'tersedia']);
+        }
+        \App\Models\Sarana::create(['nama_sarana' => 'Rusak Uji', 'kategori' => 'alat', 'kapasitas' => 1, 'status' => 'perbaikan']);
+
+        $halaman = $this->get('/')->assertOk()
+            ->assertSee('2 lomba sedang dibuka, terdekat tutup '.today()->addDays(3)->translatedFormat('j M'))
+            ->assertSee('Class Meeting Uji, '.today()->addDays(5)->translatedFormat('j M'))->assertSee('sisa 3 kuota')
+            ->assertSee('Pinjam Aula Uji, Kursi Uji, Mikrofon Uji, dan lainnya.')
+            ->assertDontSee('Sudah Lewat')->assertDontSee('Rusak Uji')->assertDontSee('Belum ada lomba yang dibuka.');
+
+        // Kuota penuh ditulis penuh.
+        $kegiatan = \App\Models\Kegiatan::where('nama_kegiatan', 'Class Meeting Uji')->first();
+        foreach (range(1, 3) as $n) {
+            $p = \App\Models\PendaftaranKegiatan::create(['kegiatan_id' => $kegiatan->id, 'nama' => 'P'.$n, 'no_hp' => '0812000000'.$n, 'setuju_data' => true]);
+            $p->forceFill(['status' => 'dikonfirmasi'])->save();
+        }
+        $this->get('/')->assertSee('kuota penuh')->assertDontSee('sisa 3 kuota');
+
+        // Kalimat sarana: tanpa "dan lainnya" bila memang tidak lebih dari tiga.
+        \App\Models\Sarana::whereIn('nama_sarana', ['Proyektor Uji', 'Mikrofon Uji'])->delete();
+        $this->get('/')->assertSee('Pinjam Aula Uji dan Kursi Uji.')->assertDontSee('dan lainnya');
+        \App\Models\Sarana::where('nama_sarana', 'Kursi Uji')->delete();
+        $this->get('/')->assertSee('Pinjam Aula Uji.');
     }
 }
