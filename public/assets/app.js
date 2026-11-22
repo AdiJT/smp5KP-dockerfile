@@ -356,3 +356,11 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     muat(location.href, false);
   });
 })();
+
+// Admin Slide Beranda: pratinjau kecil ikut berubah saat "Tampilan foto" diganti.
+document.addEventListener('change', function (e) {
+  var pilih = e.target;
+  if (!pilih.matches || !pilih.matches('[data-tampilan-pilih]')) return;
+  var kotak = pilih.closest('.berkas-saat-ini').querySelector('[data-pratinjau-slide]');
+  if (kotak) kotak.className = kotak.className.replace(/tampil-\w+/, 'tampil-' + pilih.value);
+});

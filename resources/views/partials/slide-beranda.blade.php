@@ -4,7 +4,7 @@
     <div class="slider" data-slider>
       <div class="slider-track" tabindex="0" aria-live="off">
         @foreach ($slide as $s)
-          <figure class="slide" role="group" aria-roledescription="slide" aria-label="{{ $loop->iteration }} dari {{ $loop->count }}">
+          <figure class="slide tampil-{{ $s->tampilan }}" style="--foto: url('{{ $s->fotoUrl() }}')" role="group" aria-roledescription="slide" aria-label="{{ $loop->iteration }} dari {{ $loop->count }}">
             <img src="{{ $s->fotoUrl() }}" alt="{{ $s->keterangan ?: 'Foto kegiatan SMPN 5 Kupang' }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}" draggable="false">
             @if (filled($s->keterangan))<figcaption>{{ $s->keterangan }}</figcaption>@endif
           </figure>

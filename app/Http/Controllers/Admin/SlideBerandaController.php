@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SlideBeranda;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class SlideBerandaController extends Controller
 {
@@ -50,12 +51,15 @@ class SlideBerandaController extends Controller
             'keterangan.*' => ['nullable', 'string', 'max:150'],
             'urutan' => ['nullable', 'array'],
             'urutan.*' => ['integer', 'between:1,999'],
-        ], [], ['keterangan.*' => 'keterangan', 'urutan.*' => 'urutan']);
+            'tampilan' => ['nullable', 'array'],
+            'tampilan.*' => [Rule::in(array_keys(SlideBeranda::TAMPILAN))],
+        ], [], ['keterangan.*' => 'keterangan', 'urutan.*' => 'urutan', 'tampilan.*' => 'tampilan foto']);
 
         foreach (SlideBeranda::all() as $s) {
             $s->fill(array_filter([
                 'keterangan' => array_key_exists($s->id, $data['keterangan'] ?? []) ? $data['keterangan'][$s->id] : false,
                 'urutan' => $data['urutan'][$s->id] ?? false,
+                'tampilan' => $data['tampilan'][$s->id] ?? false,
             ], fn ($v) => $v !== false))->save();
         }
 

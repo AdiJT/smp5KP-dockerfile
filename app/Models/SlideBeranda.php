@@ -10,6 +10,16 @@ class SlideBeranda extends Model
 {
     public const MAKS = 20;
 
+    /** Cara foto mengisi bingkai 16:9: utuh (tidak dipotong, sisi diisi latar buram) atau dipotong dengan fokus pada satu bagian. */
+    public const TAMPILAN = [
+        'utuh' => 'Utuh (tidak dipotong)',
+        'tengah' => 'Potong, fokus tengah',
+        'atas' => 'Potong, fokus atas',
+        'bawah' => 'Potong, fokus bawah',
+        'kiri' => 'Potong, fokus kiri',
+        'kanan' => 'Potong, fokus kanan',
+    ];
+
     protected $table = 'slide_beranda';
 
     // Hanya diisi dari controller admin setelah validasi.

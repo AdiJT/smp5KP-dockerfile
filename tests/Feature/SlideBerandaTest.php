@@ -114,4 +114,24 @@ class SlideBerandaTest extends TestCase
         $this->assertModelMissing($a);
         Storage::disk('public')->assertMissing($foto);
     }
+
+    public function test_tampilan_foto_utuh_bawaan_dan_bisa_diganti_fokus_potong(): void
+    {
+        Storage::fake('public');
+        $op = User::factory()->create();
+        $this->actingAs($op)->post('/admin/slide', ['foto' => [$this->png('a.png')]]);
+        $s = SlideBeranda::firstOrFail();
+
+        // Bawaan: utuh (tidak ada bagian foto yang terpotong).
+        $this->assertSame('utuh', $s->tampilan);
+        $this->get('/')->assertSee('class="slide tampil-utuh"', false);
+
+        $this->actingAs($op)->put('/admin/slide', ['tampilan' => [$s->id => 'atas']])->assertSessionHasNoErrors();
+        $this->assertSame('atas', $s->fresh()->tampilan);
+        $this->get('/')->assertSee('class="slide tampil-atas"', false);
+        $this->actingAs($op)->get('/admin/slide')->assertSee('Utuh (tidak dipotong)')->assertSee('Potong, fokus kanan');
+
+        $this->actingAs($op)->put('/admin/slide', ['tampilan' => [$s->id => 'miring']])->assertSessionHasErrors('tampilan.'.$s->id);
+        $this->assertSame('atas', $s->fresh()->tampilan);
+    }
 }
