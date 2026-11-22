@@ -5,6 +5,9 @@
 @section('subjudul', 'Verifikasi pengajuan kunjungan dan tentukan jadwal konfirmasi.')
 
 @section('content')
+        @if (session('sukses'))
+          <div class="note-box note-info" role="status" style="margin:0 0 20px">{{ session('sukses') }}</div>
+        @endif
         <div class="tabs" role="tablist" aria-label="Filter status kunjungan">
           <a class="tab {{ request('status') ? '' : 'active' }}" href="{{ route('admin.kunjungan.index') }}">Semua <span class="tab-count">{{ $jumlah->sum() }}</span></a>
           @foreach (['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak'] as $nilai => $label)

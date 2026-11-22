@@ -5,6 +5,9 @@
 @section('subjudul', 'Periksa karya, beri status, dan input juara.')
 
 @section('content')
+        @if (session('sukses'))
+          <div class="note-box note-info" role="status" style="margin:0 0 20px">{{ session('sukses') }}</div>
+        @endif
         <a class="btn btn-text" href="{{ route('admin.lomba.index') }}">&larr; Kembali ke daftar lomba</a>
 
         <div class="tabs mt-16" role="tablist" aria-label="Filter status pendaftaran">

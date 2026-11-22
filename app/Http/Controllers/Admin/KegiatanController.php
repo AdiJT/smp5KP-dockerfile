@@ -95,4 +95,12 @@ class KegiatanController extends Controller
 
         return back()->with('sukses', 'Status peserta disimpan.');
     }
+
+    public function hapusPendaftaran(PendaftaranKegiatan $pendaftaran)
+    {
+        abort_unless($pendaftaran->status === 'ditolak', 403, 'Hanya pendaftaran yang ditolak yang bisa dihapus.');
+        $pendaftaran->delete();
+
+        return redirect()->route('admin.kegiatan.peserta', $pendaftaran->kegiatan_id)->with('sukses', 'Pendaftaran '.$pendaftaran->kode_unik.' dihapus.');
+    }
 }

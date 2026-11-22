@@ -44,6 +44,12 @@
                           <button class="btn btn-text btn-sm danger" type="submit" name="aksi" value="tolak">Tolak</button>
                         @endif
                       </form>
+                      @if ($p->status === 'ditolak')
+                        <form class="table-actions" method="POST" action="{{ route('admin.pendaftaran-kegiatan.hapus', $p) }}" onsubmit="return confirm('Hapus pendaftaran {{ $p->kode_unik }} secara permanen?')">
+                          @csrf @method('DELETE')
+                          <button class="btn btn-text btn-sm danger" type="submit">Hapus</button>
+                        </form>
+                      @endif
                     </td>
                   </tr>
                 @empty

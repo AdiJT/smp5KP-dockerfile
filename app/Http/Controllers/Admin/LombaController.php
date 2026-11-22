@@ -89,4 +89,15 @@ class LombaController extends Controller
 
         return Storage::disk('local')->download($pendaftaran->file_karya, $pendaftaran->kode_unik.' - '.$pendaftaran->nama_file_asli);
     }
+
+    public function hapusPendaftaran(PendaftaranLomba $pendaftaran)
+    {
+        abort_unless($pendaftaran->status === 'ditolak', 403, 'Hanya pendaftaran yang ditolak yang bisa dihapus.');
+        if ($pendaftaran->file_karya) {
+            Storage::disk('local')->delete($pendaftaran->file_karya);
+        }
+        $pendaftaran->delete();
+
+        return redirect()->route('admin.lomba.pendaftar', $pendaftaran->lomba_id)->with('sukses', 'Pendaftaran '.$pendaftaran->kode_unik.' dihapus.');
+    }
 }

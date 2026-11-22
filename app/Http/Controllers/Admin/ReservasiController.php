@@ -65,4 +65,13 @@ class ReservasiController extends Controller
 
         return redirect()->route('admin.reservasi.show', $reservasi)->with('sukses', 'Verifikasi disimpan.');
     }
+
+    // Hanya pengajuan yang sudah ditolak boleh dihapus; item peminjaman ikut terhapus (cascade).
+    public function destroy(ReservasiSarana $reservasi)
+    {
+        abort_unless($reservasi->status === 'ditolak', 403, 'Hanya pengajuan yang ditolak yang bisa dihapus.');
+        $reservasi->delete();
+
+        return redirect()->route('admin.reservasi.index')->with('sukses', 'Pengajuan '.$reservasi->kode_unik.' dihapus.');
+    }
 }

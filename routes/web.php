@@ -103,13 +103,14 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
 
         Route::middleware('peran:kunjungan')->group(function () {
             Route::get('kunjungan/{kunjungan}/surat', [AdminKunjunganController::class, 'unduhSurat'])->name('kunjungan.surat');
-            Route::resource('kunjungan', AdminKunjunganController::class)->only(['index', 'show', 'update'])->parameters(['kunjungan' => 'kunjungan']);
+            Route::resource('kunjungan', AdminKunjunganController::class)->only(['index', 'show', 'update', 'destroy'])->parameters(['kunjungan' => 'kunjungan']);
         });
 
         Route::middleware('peran:kegiatan')->group(function () {
             Route::resource('kegiatan', AdminKegiatanController::class)->except('show')->parameters(['kegiatan' => 'kegiatan']);
             Route::get('kegiatan/{kegiatan}/peserta', [AdminKegiatanController::class, 'peserta'])->name('kegiatan.peserta');
             Route::put('pendaftaran-kegiatan/{pendaftaran}', [AdminKegiatanController::class, 'verifikasi'])->name('pendaftaran-kegiatan.verifikasi');
+            Route::delete('pendaftaran-kegiatan/{pendaftaran}', [AdminKegiatanController::class, 'hapusPendaftaran'])->name('pendaftaran-kegiatan.hapus');
         });
 
         Route::middleware('peran:lomba')->group(function () {
@@ -117,6 +118,7 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
             Route::get('lomba/{lomba}/pendaftar', [AdminLombaController::class, 'pendaftar'])->name('lomba.pendaftar');
             Route::get('pendaftaran-lomba/{pendaftaran}', [AdminLombaController::class, 'show'])->name('pendaftaran-lomba.show');
             Route::put('pendaftaran-lomba/{pendaftaran}', [AdminLombaController::class, 'verifikasi'])->name('pendaftaran-lomba.verifikasi');
+            Route::delete('pendaftaran-lomba/{pendaftaran}', [AdminLombaController::class, 'hapusPendaftaran'])->name('pendaftaran-lomba.hapus');
             Route::get('pendaftaran-lomba/{pendaftaran}/unduh', [AdminLombaController::class, 'unduh'])->name('pendaftaran-lomba.unduh');
         });
 
@@ -127,7 +129,7 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
             Route::post('pengaturan-surat/template', [PengaturanSuratController::class, 'unggah'])->name('pengaturan-surat.unggah');
             Route::delete('pengaturan-surat/template', [PengaturanSuratController::class, 'kembalikan'])->name('pengaturan-surat.reset');
             Route::get('reservasi/{reservasi}/surat', [SuratPeminjamanController::class, 'admin'])->name('reservasi.surat');
-            Route::resource('reservasi', AdminReservasiController::class)->only(['index', 'show', 'update'])->parameters(['reservasi' => 'reservasi']);
+            Route::resource('reservasi', AdminReservasiController::class)->only(['index', 'show', 'update', 'destroy'])->parameters(['reservasi' => 'reservasi']);
             Route::resource('sarana', AdminSaranaController::class)->except('show')->parameters(['sarana' => 'sarana']);
         });
     });

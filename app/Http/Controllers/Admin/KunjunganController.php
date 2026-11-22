@@ -47,4 +47,16 @@ class KunjunganController extends Controller
 
         return Storage::disk('local')->download($kunjungan->file_surat, $kunjungan->kode_unik.' - '.$kunjungan->nama_file_surat);
     }
+
+    // Hanya pengajuan yang sudah ditolak boleh dihapus, supaya riwayat yang disetujui/menunggu tidak hilang.
+    public function destroy(Kunjungan $kunjungan)
+    {
+        abort_unless($kunjungan->status === 'ditolak', 403, 'Hanya pengajuan yang ditolak yang bisa dihapus.');
+        if ($kunjungan->file_surat) {
+            Storage::disk('local')->delete($kunjungan->file_surat);
+        }
+        $kunjungan->delete();
+
+        return redirect()->route('admin.kunjungan.index')->with('sukses', 'Pengajuan '.$kunjungan->kode_unik.' dihapus.');
+    }
 }
