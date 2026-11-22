@@ -178,7 +178,7 @@
           <div class="eyebrow">Sambutan Kepala Sekolah</div>
           <div class="row mt-16" style="align-items:flex-start">
             @if ($profil->foto_kepala_sekolah)
-              <div class="portrait has-img" style="width:72px;height:90px;aspect-ratio:auto"><img src="{{ $profil->urlFoto('foto_kepala_sekolah') }}" alt="{{ $profil->nama_kepala_sekolah }}"></div>
+              <div class="portrait has-img" style="width:96px;height:120px;aspect-ratio:auto;flex-shrink:0"><img src="{{ $profil->urlFoto('foto_kepala_sekolah') }}" alt="{{ $profil->nama_kepala_sekolah }}"></div>
             @endif
             <div>
               @if (filled($profil->sambutan))<p class="small">&ldquo;{{ $profil->sambutan }}&rdquo;</p>@endif
