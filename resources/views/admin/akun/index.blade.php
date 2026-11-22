@@ -29,7 +29,7 @@
                   <tr>
                     <td data-label="Nama">{{ $a->name }}@if ($a->is(auth()->user())) <span class="tiny muted">(Anda)</span>@endif</td>
                     <td data-label="Username"><span class="table-code">{{ $a->username }}</span></td>
-                    <td data-label="Email">{{ $a->email }}</td>
+                    <td data-label="Email">{{ $a->email ?: '-' }}</td>
                     <td data-label="Role">{{ $a->namaPeran() }}</td>
                     <td data-label="Status"><span class="badge {{ $a->aktif ? 'badge-success' : 'badge-neutral' }}">{{ $a->aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
                     <td data-label="Aksi"><div class="table-actions">

@@ -209,4 +209,33 @@ class AkunTest extends TestCase
 
         $this->actingAs($u)->get('/admin')->assertSee('Pengelola Kunjungan')->assertDontSee('Kelola Akun');
     }
+
+    public function test_email_akun_opsional_login_lewat_username_dan_email_yang_diisi_tetap_unik(): void
+    {
+        $operator = User::factory()->create(['username' => 'operator']);
+
+        // Tanpa email (kosong atau tidak dikirim): akun terbuat; beberapa akun tanpa email tidak bentrok.
+        $this->actingAs($operator)->post('/admin/akun', $this->akunBaru(['username' => 'tanpa1', 'email' => '']))->assertSessionHasNoErrors();
+        $this->actingAs($operator)->post('/admin/akun', array_diff_key($this->akunBaru(['username' => 'tanpa2']), ['email' => 1]))->assertSessionHasNoErrors();
+        $this->assertNull(User::where('username', 'tanpa1')->firstOrFail()->email);
+        $this->assertNull(User::where('username', 'tanpa2')->firstOrFail()->email);
+
+        // Login dengan username tetap bisa.
+        $this->post('/logout');
+        $this->post('/login', ['login' => 'tanpa1', 'password' => 'rahasia123'])->assertRedirect('/admin');
+        $this->assertAuthenticatedAs(User::where('username', 'tanpa1')->first());
+        $this->post('/logout');
+
+        // Email yang diisi tetap divalidasi dan tetap unik.
+        $this->actingAs($operator)->post('/admin/akun', $this->akunBaru(['username' => 'ada1', 'email' => 'dobel@sekolah.test']))->assertSessionHasNoErrors();
+        $this->actingAs($operator)->post('/admin/akun', $this->akunBaru(['username' => 'ada2', 'email' => 'dobel@sekolah.test']))->assertSessionHasErrors('email');
+        $this->actingAs($operator)->post('/admin/akun', $this->akunBaru(['username' => 'ada3', 'email' => 'bukan-email']))->assertSessionHasErrors('email');
+
+        // Mengubah akun: email bisa dikosongkan lagi; daftar akun menampilkan "-".
+        $ada = User::where('username', 'ada1')->firstOrFail();
+        $this->actingAs($operator)->put('/admin/akun/'.$ada->id, ['name' => $ada->name, 'username' => 'ada1', 'email' => '', 'peran' => ['berita'], 'aktif' => '1'])->assertSessionHasNoErrors();
+        $this->assertNull($ada->fresh()->email);
+        $this->actingAs($operator)->get('/admin/akun')->assertOk();
+        $this->actingAs($operator)->get('/admin/akun/create')->assertSee('Email (opsional)');
+    }
 }

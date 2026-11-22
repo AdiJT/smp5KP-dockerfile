@@ -28,8 +28,9 @@
               <div class="error-text">{{ $errors->first('username') }}</div>
             </div>
             <div class="field {{ $errors->has('email') ? 'invalid' : '' }}">
-              <label for="email">Email <span class="req">*</span></label>
-              <input id="email" name="email" type="email" maxlength="150" value="{{ old('email', $akun->email) }}" required>
+              <label for="email">Email (opsional)</label>
+              <input id="email" name="email" type="email" maxlength="150" value="{{ old('email', $akun->email) }}">
+              <div class="hint">Boleh dikosongkan. Login tetap bisa memakai username.</div>
               <div class="error-text">{{ $errors->first('email') }}</div>
             </div>
           </div>

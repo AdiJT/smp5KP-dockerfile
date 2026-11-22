@@ -21,7 +21,7 @@ class AkunRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:150'],
             'username' => ['required', 'alpha_dash', 'max:50', Rule::unique('users', 'username')->ignore($akun)],
-            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($akun)],
+            'email' => ['nullable', 'email', 'max:150', Rule::unique('users', 'email')->ignore($akun)], // opsional; login bisa lewat username
             // Wajib saat membuat akun; saat edit, kosongkan jika password tidak diganti.
             'password' => [$akun ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
             'aktif' => ['boolean'],
