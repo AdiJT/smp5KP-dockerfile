@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\KunjunganController as AdminKunjunganController;
 use App\Http\Controllers\Admin\LombaController as AdminLombaController;
 use App\Http\Controllers\Admin\PrestasiController as AdminPrestasiController;
 use App\Http\Controllers\Admin\ProfilController as AdminProfilController;
+use App\Http\Controllers\Admin\SlideBerandaController as AdminSlideBerandaController;
 use App\Http\Controllers\Admin\PengaturanSuratController;
 use App\Http\Controllers\Admin\ReservasiController as AdminReservasiController;
 use App\Http\Controllers\Admin\SaranaController as AdminSaranaController;
@@ -71,6 +72,10 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
     // Pemetaan ini sama dengan App\Support\MenuAdmin (yang menentukan menu sidebar).
     Route::name('admin.')->group(function () {
         Route::middleware('peran:operator')->group(function () {
+            Route::get('slide', [AdminSlideBerandaController::class, 'index'])->name('slide');
+            Route::post('slide', [AdminSlideBerandaController::class, 'store'])->name('slide.store');
+            Route::put('slide', [AdminSlideBerandaController::class, 'update'])->name('slide.update');
+            Route::delete('slide/{slide}', [AdminSlideBerandaController::class, 'destroy'])->name('slide.hapus');
             Route::get('profil', [AdminProfilController::class, 'edit'])->name('profil');
             Route::put('profil', [AdminProfilController::class, 'update'])->name('profil.update');
             Route::resource('guru', AdminGuruController::class)->except('show')->parameters(['guru' => 'guru']);

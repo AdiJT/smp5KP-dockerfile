@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\SlideBeranda;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class SlideBerandaController extends Controller
+{
+    public function index()
+    {
+        return view('admin.slide', ['slide' => SlideBeranda::berurutan()->get(), 'maks' => SlideBeranda::MAKS]);
+    }
+
+    // Boleh memilih beberapa foto sekaligus; total semua slide dibatasi MAKS.
+    public function store(Request $request)
+    {
+        $sisa = max(0, SlideBeranda::MAKS - SlideBeranda::count());
+
+        $request->validate([
+            'foto' => ['required', 'array', 'min:1', function ($atribut, $nilai, $gagal) use ($sisa) {
+                if (count($nilai) > $sisa) {
+                    $gagal($sisa === 0
+                        ? 'Slide sudah penuh (maksimal '.SlideBeranda::MAKS.' foto). Hapus sebagian dulu.'
+                        : "Tinggal $sisa tempat lagi (maksimal ".SlideBeranda::MAKS.' foto). Pilih lebih sedikit foto.');
+                }
+            }],
+            'foto.*' => ['file', 'mimetypes:image/jpeg,image/png', 'max:5120'],
+        ], [
+            'foto.*.mimetypes' => 'Foto harus berformat JPG atau PNG.',
+            'foto.*.max' => 'Setiap foto maksimal 5 MB.',
+            'foto.*.uploaded' => 'Foto gagal diunggah. Kemungkinan melebihi batas unggah server; unggah lebih sedikit foto sekali jalan.',
+        ], ['foto' => 'foto']);
+
+        $urutan = (int) SlideBeranda::max('urutan');
+        foreach ($request->file('foto') as $berkas) {
+            SlideBeranda::create(['foto' => $berkas->store('slide', 'public'), 'urutan' => ++$urutan]);
+        }
+
+        return redirect()->route('admin.slide')->with('sukses', count($request->file('foto')).' foto ditambahkan.');
+    }
+
+    // Simpan keterangan dan urutan semua slide sekaligus.
+    public function update(Request $request)
+    {
+        $data = $request->validate([
+            'keterangan' => ['nullable', 'array'],
+            'keterangan.*' => ['nullable', 'string', 'max:150'],
+            'urutan' => ['nullable', 'array'],
+            'urutan.*' => ['integer', 'between:1,999'],
+        ], [], ['keterangan.*' => 'keterangan', 'urutan.*' => 'urutan']);
+
+        foreach (SlideBeranda::all() as $s) {
+            $s->fill(array_filter([
+                'keterangan' => array_key_exists($s->id, $data['keterangan'] ?? []) ? $data['keterangan'][$s->id] : false,
+                'urutan' => $data['urutan'][$s->id] ?? false,
+            ], fn ($v) => $v !== false))->save();
+        }
+
+        return redirect()->route('admin.slide')->with('sukses', 'Keterangan dan urutan disimpan.');
+    }
+
+    public function destroy(SlideBeranda $slide)
+    {
+        Storage::disk('public')->delete($slide->foto);
+        $slide->delete();
+
+        return redirect()->route('admin.slide')->with('sukses', 'Foto dihapus dari slide.');
+    }
+}

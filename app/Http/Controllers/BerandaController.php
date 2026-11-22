@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Berita;
 use App\Models\Pengaturan;
+use App\Models\SlideBeranda;
 
 class BerandaController extends Controller
 {
@@ -13,6 +14,7 @@ class BerandaController extends Controller
             'berita' => Berita::terbit()->take(3)->get(),
             // Satu baris = satu pesan, digabung dengan pemisah titik.
             'teksBerjalan' => collect(preg_split('/\R/', (string) Pengaturan::ambil('teks_berjalan', '')))->map(fn ($t) => trim($t))->filter()->implode("   \u{2022}   "),
+            'slide' => SlideBeranda::berurutan()->get(),
             // Berita yang ditandai pengelola agar tampil paling atas (maks 3, hanya yang terbit).
             'sorotan' => Berita::terbit()->where('sorotan', true)->take(3)->get(),
         ]);

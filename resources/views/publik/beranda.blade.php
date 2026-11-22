@@ -74,6 +74,8 @@
     </div>
     @endif
 
+    @include('partials.slide-beranda')
+
     <section class="section" style="background:var(--surface);border-block:1px solid var(--border)">
       <div class="container">
         <div class="section-head">

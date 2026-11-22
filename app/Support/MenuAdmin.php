@@ -15,6 +15,7 @@ class MenuAdmin
     public const DAFTAR = [
         'Konten' => [
             ['Profil Sekolah', 'admin.profil', ['admin.profil*'], 'operator'],
+            ['Slide Beranda', 'admin.slide', ['admin.slide*'], 'operator'],
             ['Guru & Staf', 'admin.guru.index', ['admin.guru.*'], 'operator'],
             ['Berita', 'admin.berita.index', ['admin.berita.*'], 'berita'],
             ['Prestasi', 'admin.prestasi.index', ['admin.prestasi.*'], 'berita'],

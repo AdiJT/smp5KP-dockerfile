@@ -28,6 +28,7 @@ class LogAktivitas extends Model
         Galeri::class => ['Galeri', 'galeri', false],
         GuruStaf::class => ['Guru & Staf', 'operator', false],
         ProfilSekolah::class => ['Profil Sekolah', 'operator', false],
+        SlideBeranda::class => ['Slide Beranda', 'operator', false],
         Pengumuman::class => ['Pengumuman', 'spmb', false],
         Spmb::class => ['SPMB', 'spmb', false],
         JadwalSpmb::class => ['Jadwal SPMB', 'spmb', false],
@@ -46,7 +47,7 @@ class LogAktivitas extends Model
     private const ABAIKAN = ['updated_at', 'created_at', 'remember_token'];
 
     /** Atribut yang dipakai sebagai label data, berurutan. kode_unik didahulukan: tidak memuat data pribadi. */
-    private const LABEL = ['kode_unik', 'judul', 'nama_guru', 'nama_prestasi', 'nama_kegiatan', 'nama_lomba', 'nama_sarana', 'username', 'tahun_ajaran', 'tahap', 'teks', 'nama_sekolah'];
+    private const LABEL = ['kode_unik', 'judul', 'nama_guru', 'nama_prestasi', 'nama_kegiatan', 'nama_lomba', 'nama_sarana', 'username', 'tahun_ajaran', 'tahap', 'teks', 'keterangan', 'nama_sekolah'];
 
     protected $table = 'log_aktivitas';
 
