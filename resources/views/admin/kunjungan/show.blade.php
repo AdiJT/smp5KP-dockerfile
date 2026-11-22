@@ -58,10 +58,10 @@
               <button class="btn btn-outline" type="reset">Batalkan Perubahan</button>
             </div>
           </form>
-          @if ($kunjungan->status === 'ditolak')
+          @if ($kunjungan->bisaDihapusOleh(auth()->user()))
             <form class="card" method="POST" action="{{ route('admin.kunjungan.destroy', $kunjungan) }}" onsubmit="return confirm('Hapus pengajuan {{ $kunjungan->kode_unik }} secara permanen?')">
               @csrf @method('DELETE')
-              <p class="small muted">Pengajuan ini sudah ditolak. Hapus bila tidak diperlukan lagi (data dan berkasnya hilang permanen).</p>
+              <p class="small muted">Hapus bila tidak diperlukan lagi. Data dan berkasnya hilang permanen.</p>
               <button class="btn btn-danger" type="submit">Hapus Pengajuan</button>
             </form>
           @endif

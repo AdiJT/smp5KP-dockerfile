@@ -51,7 +51,7 @@ class KunjunganController extends Controller
     // Hanya pengajuan yang sudah ditolak boleh dihapus, supaya riwayat yang disetujui/menunggu tidak hilang.
     public function destroy(Kunjungan $kunjungan)
     {
-        abort_unless($kunjungan->status === 'ditolak', 403, 'Hanya pengajuan yang ditolak yang bisa dihapus.');
+        abort_unless($kunjungan->bisaDihapusOleh(request()->user()), 403, 'Hanya yang ditolak (atau yang disetujui, khusus operator) yang bisa dihapus.');
         if ($kunjungan->file_surat) {
             Storage::disk('local')->delete($kunjungan->file_surat);
         }

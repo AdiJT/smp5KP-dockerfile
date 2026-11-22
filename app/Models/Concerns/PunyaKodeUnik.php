@@ -37,6 +37,16 @@ trait PunyaKodeUnik
         return null;
     }
 
+    /**
+     * Yang ditolak boleh dihapus admin layanan; yang sudah disetujui/diterima/dikonfirmasi hanya operator.
+     * Yang masih menunggu atau revisi tidak bisa dihapus agar tidak hilang sebelum diproses.
+     */
+    public function bisaDihapusOleh($user): bool
+    {
+        return $this->status === 'ditolak'
+            || (in_array($this->status, ['disetujui', 'diterima', 'dikonfirmasi'], true) && $user->adalahOperator());
+    }
+
     /** Catatan admin yang boleh dibaca pengaju di halaman Cek Status. */
     public function catatan(): ?string
     {

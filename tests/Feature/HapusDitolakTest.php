@@ -88,4 +88,24 @@ class HapusDitolakTest extends TestCase
         $this->actingAs(User::factory()->create(['peran' => ['berita']]))->delete(route('admin.kunjungan.destroy', $k))->assertForbidden();
         $this->assertModelExists($k);
     }
+
+    public function test_yang_disetujui_hanya_bisa_dihapus_operator_dan_menunggu_tidak_bisa(): void
+    {
+        $k = Kunjungan::create(['nama' => 'A', 'instansi' => 'X', 'no_hp' => '081200000000', 'jenis_kunjungan' => 'perpustakaan', 'tanggal' => today(), 'keperluan' => 'Uji', 'setuju_data' => true]);
+        $operator = User::factory()->create(['peran' => ['operator']]);
+
+        $this->actingAs($operator)->delete(route('admin.kunjungan.destroy', $k))->assertForbidden(); // masih menunggu
+
+        $k->forceFill(['status' => 'disetujui'])->save();
+        $this->actingAs($this->admin())->delete(route('admin.kunjungan.destroy', $k))->assertForbidden();
+        $this->actingAs($operator)->get(route('admin.kunjungan.show', $k))->assertSee('Hapus Pengajuan');
+        $this->actingAs($operator)->delete(route('admin.kunjungan.destroy', $k))->assertRedirect(route('admin.kunjungan.index'));
+        $this->assertModelMissing($k);
+
+        $kg = Kegiatan::create(['nama_kegiatan' => 'Hari Guru', 'tanggal' => today()->addWeek(), 'jam_mulai' => '08:00', 'jam_selesai' => '10:00', 'lokasi' => 'Aula', 'kuota' => 5]);
+        $pk = PendaftaranKegiatan::create(['kegiatan_id' => $kg->id, 'nama' => 'D', 'no_hp' => '081200000000', 'setuju_data' => true]);
+        $pk->forceFill(['status' => 'dikonfirmasi'])->save();
+        $this->actingAs($operator)->delete(route('admin.pendaftaran-kegiatan.hapus', $pk))->assertRedirect();
+        $this->assertModelMissing($pk);
+    }
 }

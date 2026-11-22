@@ -92,7 +92,7 @@ class LombaController extends Controller
 
     public function hapusPendaftaran(PendaftaranLomba $pendaftaran)
     {
-        abort_unless($pendaftaran->status === 'ditolak', 403, 'Hanya pendaftaran yang ditolak yang bisa dihapus.');
+        abort_unless($pendaftaran->bisaDihapusOleh(request()->user()), 403, 'Hanya yang ditolak (atau yang disetujui, khusus operator) yang bisa dihapus.');
         if ($pendaftaran->file_karya) {
             Storage::disk('local')->delete($pendaftaran->file_karya);
         }

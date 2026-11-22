@@ -44,7 +44,7 @@
                           <button class="btn btn-text btn-sm danger" type="submit" name="aksi" value="tolak">Tolak</button>
                         @endif
                       </form>
-                      @if ($p->status === 'ditolak')
+                      @if ($p->bisaDihapusOleh(auth()->user()))
                         <form class="table-actions" method="POST" action="{{ route('admin.pendaftaran-kegiatan.hapus', $p) }}" onsubmit="return confirm('Hapus pendaftaran {{ $p->kode_unik }} secara permanen?')">
                           @csrf @method('DELETE')
                           <button class="btn btn-text btn-sm danger" type="submit">Hapus</button>

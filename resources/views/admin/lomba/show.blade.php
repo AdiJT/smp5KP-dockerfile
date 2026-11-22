@@ -59,10 +59,10 @@
             <button class="btn btn-primary" type="submit">Simpan</button>
             <button class="btn btn-outline" type="reset">Batalkan Perubahan</button>
           </form>
-          @if ($pendaftaran->status === 'ditolak')
+          @if ($pendaftaran->bisaDihapusOleh(auth()->user()))
             <form class="card" method="POST" action="{{ route('admin.pendaftaran-lomba.hapus', $pendaftaran) }}" onsubmit="return confirm('Hapus pengajuan {{ $pendaftaran->kode_unik }} secara permanen?')">
               @csrf @method('DELETE')
-              <p class="small muted">Pengajuan ini sudah ditolak. Hapus bila tidak diperlukan lagi (data dan berkasnya hilang permanen).</p>
+              <p class="small muted">Hapus bila tidak diperlukan lagi. Data dan berkasnya hilang permanen.</p>
               <button class="btn btn-danger" type="submit">Hapus Pengajuan</button>
             </form>
           @endif
