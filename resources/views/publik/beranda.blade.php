@@ -40,7 +40,7 @@
           <h1 class="mt-8">{{ $profil->judulBeranda() }}</h1>
           <p class="lead">{{ $profil->teksBeranda() }}</p>
           <div class="hero-actions">
-            <a class="btn btn-accent" href="{{ route('kunjungan.create') }}">Ajukan Layanan</a>
+            <a class="btn btn-accent" href="{{ route('beranda') }}#layanan">Ajukan Layanan</a>
             <a class="btn btn-outline" href="{{ route('profil') }}">Lihat Profil Sekolah</a>
           </div>
           @if ($profil->akreditasi || $profil->npsn)
@@ -100,7 +100,7 @@
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="layanan">
       <div class="container">
         <div class="section-head">
           <div>

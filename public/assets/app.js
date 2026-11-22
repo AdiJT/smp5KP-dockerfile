@@ -38,6 +38,10 @@ document.addEventListener('DOMContentLoaded', function () {
       var open = mobileNav.classList.toggle('open');
       menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+    // Tautan #layanan di beranda tidak memuat ulang halaman, jadi menu ditutup manual.
+    mobileNav.addEventListener('click', function (e) {
+      if (e.target.closest('a[href*="#"]')) { mobileNav.classList.remove('open'); menuToggle.setAttribute('aria-expanded', 'false'); }
+    });
   }
   // Dropdown menu utama: buka satu, tutup yang lain; klik di luar menu menutup semuanya.
   var dropdowns = document.querySelectorAll('.nav-drop');
