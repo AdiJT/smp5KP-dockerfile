@@ -14,28 +14,12 @@
             @csrf @method('PUT')
             <div class="field {{ $errors->has('log_simpan_hari') ? 'invalid' : '' }}" style="margin:0;max-width:260px">
               <label for="log_simpan_hari">Simpan log selama (hari)</label>
-              <input id="log_simpan_hari" name="log_simpan_hari" type="number" min="1" max="365" value="{{ old('log_simpan_hari', $masaSimpan) }}" required>
+              <input id="log_simpan_hari" name="log_simpan_hari" type="text" inputmode="numeric" maxlength="6" autocomplete="off" value="{{ old('log_simpan_hari', $masaSimpan) }}" required>
               <div class="error-text">{{ $errors->first('log_simpan_hari') }}</div>
             </div>
             <button class="btn btn-outline" type="submit">Simpan</button>
           </form>
           <p class="hint mt-8">Log yang lebih lama dari {{ $masaSimpan }} hari dihapus otomatis (dicek saat ada aktivitas baru). Sekarang tersimpan {{ $total }} catatan. Yang dicatat hanya nama kolom yang berubah, bukan isinya.</p>
-        </section>
-
-        <section class="card mt-16">
-          <form method="POST" action="{{ route('admin.log.bersihkan') }}" onsubmit="return confirm('Hapus SEMUA {{ $total }} catatan log sekarang? Ini tidak bisa dibatalkan.')">
-            @csrf @method('DELETE')
-            <h3>Hapus Semua Log</h3>
-            <p class="small muted mt-8">Menghapus seluruh catatan sekarang juga, tidak menunggu masa simpan, dan tidak bisa dibatalkan. Hanya satu catatan baru yang tersisa: bahwa log dibersihkan. Hanya Operator yang bisa melakukannya.</p>
-            <div class="row mt-16" style="align-items:flex-end;flex-wrap:wrap">
-              <div class="field {{ $errors->has('konfirmasi') ? 'invalid' : '' }}" style="margin:0;max-width:260px">
-                <label for="konfirmasi">Ketik <strong>HAPUS</strong> untuk melanjutkan</label>
-                <input id="konfirmasi" name="konfirmasi" type="text" autocomplete="off" required>
-                <div class="error-text">{{ $errors->first('konfirmasi') }}</div>
-              </div>
-              <button class="btn btn-danger" type="submit">Hapus Semua Log</button>
-            </div>
-          </form>
         </section>
 
         <section class="card mt-16" style="padding:0">

@@ -83,7 +83,6 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
             Route::resource('akun', AdminAkunController::class)->except(['show'])->parameters(['akun' => 'akun']);
             Route::get('log', [AdminLogController::class, 'index'])->name('log.index');
             Route::put('log/pengaturan', [AdminLogController::class, 'pengaturan'])->name('log.pengaturan');
-            Route::delete('log', [AdminLogController::class, 'bersihkan'])->name('log.bersihkan');
         });
 
         Route::middleware('peran:berita')->group(function () {

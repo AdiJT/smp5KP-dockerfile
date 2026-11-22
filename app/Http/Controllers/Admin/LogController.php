@@ -8,6 +8,7 @@ use App\Models\LogAktivitas;
 use App\Models\Pengaturan;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /** Log history, khusus operator. */
 class LogController extends Controller
@@ -37,23 +38,23 @@ class LogController extends Controller
         ]);
     }
 
-    /** Hapus seluruh log sekarang juga. Wajib mengetik HAPUS; yang tersisa hanya satu catatan bahwa log dibersihkan. */
-    public function bersihkan(Request $request)
+    /**
+     * Mengatur masa simpan log. Fitur tersembunyi: mengetik "hapus" (huruf besar/kecil bebas) di isian ini menghapus
+     * SEMUA log sekarang juga, dan meninggalkan satu catatan jejak. Tidak ada tombol atau petunjuknya di halaman.
+     */
+    public function pengaturan(Request $request)
     {
-        $request->validate(['konfirmasi' => ['required', 'in:HAPUS']], [
-            'konfirmasi.required' => 'Ketik HAPUS untuk menghapus semua log.',
-            'konfirmasi.in' => 'Ketik HAPUS (huruf besar semua) untuk menghapus semua log.',
-        ]);
+        if (Str::lower(trim((string) $request->input('log_simpan_hari'))) === 'hapus') {
+            $jumlah = LogAktivitas::count();
+            LogAktivitas::query()->delete();
+            LogAktivitas::catat('hapus', 'Log History', "semua log ($jumlah catatan)", null, 'operator');
 
-        $jumlah = LogAktivitas::count();
-        LogAktivitas::query()->delete();
-        LogAktivitas::catat('hapus', 'Log History', "semua log ($jumlah catatan)", null, 'operator');
+            return redirect()->route('admin.log.index')->with('sukses', "$jumlah catatan log dihapus.");
+        }
 
-        return redirect()->route('admin.log.index')->with('sukses', "$jumlah catatan log dihapus.");
-    }
+        $aturan = new PengaturanLogRequest;
+        $request->validate($aturan->rules(), $aturan->messages());
 
-    public function pengaturan(PengaturanLogRequest $request)
-    {
         Pengaturan::simpan('log_simpan_hari', $request->integer('log_simpan_hari'));
         LogAktivitas::catat('ubah', 'Pengaturan Log', 'log_simpan_hari', 'log_simpan_hari');
         $dihapus = LogAktivitas::bersihkan(); // terapkan masa simpan baru langsung
