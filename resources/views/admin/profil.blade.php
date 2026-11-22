@@ -74,6 +74,24 @@
               <div class="error-text">{{ $errors->first('peta_embed') }}</div>
             </div>
 
+            <div class="field {{ $errors->has('youtube_url') ? 'invalid' : '' }}">
+              <label for="youtube_url">Video YouTube di Beranda (opsional)</label>
+              <input id="youtube_url" name="youtube_url" type="url" maxlength="500" value="{{ old('youtube_url', $profil->youtube_url) }}" placeholder="https://www.youtube.com/watch?v=...">
+              <div class="hint">Tempel tautan satu video atau satu playlist dari YouTube sekolah. Kosong = beranda otomatis menampilkan video terbaru dari kanal YouTube sekolah.</div>
+              <div class="error-text">{{ $errors->first('youtube_url') }}</div>
+            </div>
+
+            <div class="field {{ $errors->has('mars_audio') ? 'invalid' : '' }}">
+              <label for="mars_audio">Mars Sekolah (berkas MP3)</label>
+              @if ($profil->mars_audio)
+                <audio controls preload="none" src="{{ $profil->urlFoto('mars_audio') }}" style="width:100%;max-width:360px"></audio>
+                <label class="check"><input type="checkbox" name="hapus[]" value="mars_audio"> Hapus Mars ini (berlaku setelah Simpan Perubahan)</label>
+              @endif
+              <input id="mars_audio" name="mars_audio" type="file" accept=".mp3,audio/mpeg">
+              <div class="hint">MP3, maksimal 10 MB. Jika diisi, beranda menampilkan tombol &ldquo;Putar Mars&rdquo;. Kosong = tombol tidak tampil.</div>
+              <div class="error-text">{{ $errors->first('mars_audio') }}</div>
+            </div>
+
             <div class="field {{ $errors->has('judul_beranda') ? 'invalid' : '' }}">
               <label for="judul_beranda">Judul Beranda</label>
               <input id="judul_beranda" name="judul_beranda" type="text" maxlength="150" value="{{ old('judul_beranda', $profil->judul_beranda) }}" placeholder="{{ \App\Models\ProfilSekolah::JUDUL_BERANDA_BAWAAN }}">

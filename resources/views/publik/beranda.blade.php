@@ -42,6 +42,10 @@
           <div class="hero-actions">
             <a class="btn btn-accent" href="{{ route('beranda') }}#layanan">Ajukan Layanan</a>
             <a class="btn btn-outline" href="{{ route('profil') }}">Lihat Profil Sekolah</a>
+            @if ($profil->mars_audio)
+              <button class="btn btn-outline" type="button" id="marsTombol" data-putar="&#9654; Putar Mars" data-jeda="&#10073;&#10073; Jeda Mars" aria-pressed="false">&#9654; Putar Mars</button>
+              <audio id="marsAudio" src="{{ $profil->urlFoto('mars_audio') }}" preload="none"></audio>
+            @endif
           </div>
           @if ($profil->akreditasi || $profil->npsn)
           <p class="trust">{{ collect([$profil->akreditasi ? 'Akreditasi '.$profil->akreditasi : null, $profil->npsn ? 'NPSN '.$profil->npsn : null])->filter()->implode(' • ') }}</p>
@@ -188,6 +192,20 @@
           <a class="card-link" href="{{ route('profil') }}">Lihat profil sekolah</a>
         </div>
         @endif
+      </div>
+    </section>
+
+    <section class="section" id="video">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Video</div>
+            <h2 class="mt-8">Video Sekolah</h2>
+          </div>
+        </div>
+        <div class="video-embed">
+          <iframe src="{{ $profil->urlVideoEmbed() }}" title="Video YouTube {{ $profil->nama_sekolah }}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
       </div>
     </section>
 

@@ -182,3 +182,14 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 });
+
+// Tombol Putar/Jeda Mars sekolah di beranda.
+(function () {
+  var tombol = document.getElementById('marsTombol'), audio = document.getElementById('marsAudio');
+  if (!tombol || !audio) return;
+  function atur(main) { tombol.innerHTML = main ? tombol.dataset.jeda : tombol.dataset.putar; tombol.setAttribute('aria-pressed', main ? 'true' : 'false'); }
+  tombol.addEventListener('click', function () { if (audio.paused) { audio.play().catch(function () { atur(false); }); } else { audio.pause(); } });
+  audio.addEventListener('play', function () { atur(true); });
+  audio.addEventListener('pause', function () { atur(false); });
+  audio.addEventListener('ended', function () { atur(false); });
+})();

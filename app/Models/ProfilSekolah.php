@@ -58,6 +58,28 @@ class ProfilSekolah extends Model
         return 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($this->kataKunciPeta());
     }
 
+    /** Kanal YouTube sekolah (sama dengan tautan di footer). Awalan UC diganti UU = daftar semua unggahan kanal. */
+    private const KANAL_YOUTUBE = 'UCqFI5MzB6pjWHWjmUjy6tvw';
+
+    /**
+     * Alamat embed YouTube. Mengenali tautan video (watch?v=, youtu.be, shorts) dan playlist (list=).
+     * Kosong/tidak dikenali = video terbaru kanal sekolah, jadi tidak wajib diisi operator.
+     */
+    public function urlVideoEmbed(): string
+    {
+        $url = (string) $this->youtube_url;
+        $dasar = 'https://www.youtube-nocookie.com/embed/';
+
+        if (preg_match('/[?&]list=([\w-]+)/', $url, $m)) {
+            return $dasar.'videoseries?list='.$m[1];
+        }
+        if (preg_match('~(?:[?&]v=|youtu\.be/|/shorts/|/embed/)([\w-]{11})~', $url, $m)) {
+            return $dasar.$m[1];
+        }
+
+        return $dasar.'videoseries?list=UU'.substr(self::KANAL_YOUTUBE, 2);
+    }
+
     /** Misi ditulis satu baris satu butir. */
     public function daftarMisi(): array
     {

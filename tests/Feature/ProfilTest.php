@@ -207,4 +207,50 @@ class ProfilTest extends TestCase
         }
         $this->assertNull(ProfilSekolah::first()?->peta_embed);
     }
+
+    /** Berkas nyata di disk: tipe diperiksa dari ISI berkas (fake() hanya menebak dari nama).
+     */
+    private function berkasNyata(string $nama, string $isi): UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'uji');
+        file_put_contents($path, $isi);
+
+        return new UploadedFile($path, $nama, null, null, true);
+    }
+
+    public function test_video_youtube_dan_mars_tampil_di_beranda_dan_bisa_dihapus(): void
+    {
+        Storage::fake('public');
+        $op = User::factory()->create();
+
+        // Belum diisi: video terbaru kanal sekolah, tanpa tombol Mars.
+        $this->actingAs($op)->put('/admin/profil', $this->data())->assertSessionHasNoErrors();
+        $this->get('/')->assertSee('youtube-nocookie.com/embed/videoseries?list=UUqFI5MzB6pjWHWjmUjy6tvw', false)->assertDontSee('marsTombol');
+
+        // Tautan video biasa dan tautan pendek diubah menjadi alamat embed; playlist dikenali dari list=.
+        $this->actingAs($op)->put('/admin/profil', $this->data(['youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5']))->assertSessionHasNoErrors();
+        $this->get('/')->assertSee('youtube-nocookie.com/embed/dQw4w9WgXcQ"', false);
+        $this->actingAs($op)->put('/admin/profil', $this->data(['youtube_url' => 'https://youtu.be/dQw4w9WgXcQ']));
+        $this->get('/')->assertSee('embed/dQw4w9WgXcQ"', false);
+        $this->actingAs($op)->put('/admin/profil', $this->data(['youtube_url' => 'https://www.youtube.com/playlist?list=PLabc123_-x']));
+        $this->get('/')->assertSee('videoseries?list=PLabc123_-x', false);
+
+        // Hanya tautan YouTube yang diterima.
+        $this->actingAs($op)->put('/admin/profil', $this->data(['youtube_url' => 'https://contoh.com/video']))->assertSessionHasErrors('youtube_url');
+        $this->actingAs($op)->put('/admin/profil', $this->data(['youtube_url' => 'javascript:alert(1)']))->assertSessionHasErrors('youtube_url');
+
+        // Unggah Mars MP3: tombol tampil. Berkas bukan MP3 ditolak.
+        $mp3 = hex2bin('494433030000000000').str_repeat(hex2bin('fffb9000'), 200); // penanda ID3 + bingkai MP3
+        $this->actingAs($op)->put('/admin/profil', $this->data(['mars_audio' => $this->berkasNyata('mars.mp3', $mp3)]))->assertSessionHasNoErrors();
+        $path = ProfilSekolah::first()->mars_audio;
+        Storage::disk('public')->assertExists($path);
+        $this->get('/')->assertSee('id="marsTombol"', false);
+        $this->actingAs($op)->put('/admin/profil', $this->data(['mars_audio' => $this->berkasNyata('mars.mp3', '<?php echo 1;')]))->assertSessionHasErrors('mars_audio');
+
+        $this->flushSession(); // buang pesan galat dari permintaan sebelumnya
+        // Dicentang hapus: berkas dan tombol hilang.
+        $this->actingAs($op)->put('/admin/profil', $this->data(['hapus' => ['mars_audio']]))->assertSessionHasNoErrors();
+        Storage::disk('public')->assertMissing($path);
+        $this->get('/')->assertDontSee('marsTombol');
+    }
 }

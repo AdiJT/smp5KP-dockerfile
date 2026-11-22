@@ -134,7 +134,7 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; {{ date('Y') }} UPTD SMP Negeri 5 Kota Kupang</span>
-        <span>Dikembangkan oleh Program Studi Ilmu Komputer, Universitas Nusa Cendana</span>
+        <span>Dikembangkan bersama Mahasiswa Program Studi Ilmu Komputer, Universitas Nusa Cendana</span>
       </div>
     </div>
   </footer>

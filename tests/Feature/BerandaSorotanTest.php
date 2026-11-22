@@ -63,7 +63,7 @@ class BerandaSorotanTest extends TestCase
 
     public function test_footer_memuat_jejak_pengembang(): void
     {
-        $this->get('/')->assertOk()->assertSee('Dikembangkan oleh Program Studi Ilmu Komputer, Universitas Nusa Cendana')
+        $this->get('/')->assertOk()->assertSee('Dikembangkan bersama Mahasiswa Program Studi Ilmu Komputer, Universitas Nusa Cendana')
             ->assertSee('name="author"', false)->assertSee('UPTD SMP Negeri 5 Kota Kupang');
     }
 

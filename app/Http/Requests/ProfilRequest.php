@@ -24,6 +24,8 @@ class ProfilRequest extends FormRequest
         return [
             'nama_sekolah' => ['required', 'string', 'max:150'],
             'peta_embed' => ['nullable', 'string', 'max:1500', 'regex:~^https://(www\.google\.com/maps|maps\.google\.com)(/|\?)~'],
+            'youtube_url' => ['nullable', 'string', 'max:500', 'regex:~^https://((www|m)\.)?(youtube\.com|youtu\.be)/~'],
+            'mars_audio' => ['nullable', 'file', 'mimetypes:audio/mpeg', 'max:10240'],
             'judul_beranda' => ['nullable', 'string', 'max:150'],
             'teks_beranda' => ['nullable', 'string', 'max:300'],
             'npsn' => ['nullable', 'string', 'max:20'],
@@ -42,17 +44,21 @@ class ProfilRequest extends FormRequest
             'foto_latar' => $gambar,
             // Kolom foto yang dicentang "hapus" (hanya dua kolom foto profil yang diizinkan).
             'hapus' => ['nullable', 'array'],
-            'hapus.*' => [Rule::in(['foto_kepala_sekolah', 'struktur_organisasi', 'foto_gedung', 'foto_latar'])],
+            'hapus.*' => [Rule::in(['foto_kepala_sekolah', 'struktur_organisasi', 'foto_gedung', 'foto_latar', 'mars_audio'])],
         ];
     }
 
     public function messages(): array
     {
-        return ['peta_embed.regex' => 'Tautan peta harus dari Google Maps (diawali https://www.google.com/maps). Tempel tautan embed atau kode iframe dari Google Maps.'];
+        return [
+            'peta_embed.regex' => 'Tautan peta harus dari Google Maps (diawali https://www.google.com/maps). Tempel tautan embed atau kode iframe dari Google Maps.',
+            'youtube_url.regex' => 'Tautan harus dari YouTube (diawali https://www.youtube.com atau https://youtu.be).',
+            'mars_audio.mimetypes' => 'Berkas Mars harus berformat MP3.',
+        ];
     }
 
     public function attributes(): array
     {
-        return ['npsn' => 'NPSN', 'peta_embed' => 'tautan peta', 'judul_beranda' => 'judul beranda', 'teks_beranda' => 'kalimat di bawah judul', 'foto_kepala_sekolah' => 'foto kepala sekolah', 'struktur_organisasi' => 'gambar struktur organisasi', 'foto_gedung' => 'foto gedung sekolah', 'foto_latar' => 'foto latar beranda'];
+        return ['npsn' => 'NPSN', 'peta_embed' => 'tautan peta', 'judul_beranda' => 'judul beranda', 'teks_beranda' => 'kalimat di bawah judul', 'foto_kepala_sekolah' => 'foto kepala sekolah', 'struktur_organisasi' => 'gambar struktur organisasi', 'foto_gedung' => 'foto gedung sekolah', 'foto_latar' => 'foto latar beranda', 'youtube_url' => 'tautan YouTube', 'mars_audio' => 'berkas Mars'];
     }
 }
