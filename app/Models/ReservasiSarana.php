@@ -45,6 +45,32 @@ class ReservasiSarana extends Model
     }
 
     /** "07.30–10.00 WITA" (MySQL mengembalikan jam sebagai 07:30:00); null bila jam tidak diisi. */
+    /**
+     * Peminjaman disetujui yang jatuh tempo (tanggal kembali) dalam 2 hari ke depan atau terlewat sampai 7 hari.
+     * shortcut: belum ada penanda "sudah dikembalikan", jadi yang lewat 7 hari hilang dari pengingat sendiri; tambah kolom bila perlu.
+     */
+    public function scopeJatuhTempo(Builder $q): Builder
+    {
+        return $q->where('status', 'disetujui')
+            ->whereRaw('coalesce(tanggal_kembali, tanggal) between ? and ?', [today()->subDays(7)->toDateString(), today()->addDays(2)->toDateString()])
+            ->orderByRaw('coalesce(tanggal_kembali, tanggal)');
+    }
+
+    public function tanggalJatuhTempo(): \Illuminate\Support\Carbon
+    {
+        return $this->tanggal_kembali ?? $this->tanggal;
+    }
+
+    /** Tautan WhatsApp berisi pesan pengingat siap kirim; admin yang menekan kirim (tidak ada pengiriman otomatis). */
+    public function linkIngatkanWa(): string
+    {
+        $nomor = preg_replace('/^(\+?62|0)/', '62', preg_replace('/\D/', '', $this->no_hp));
+        $pesan = "Yth. {$this->nama}, kami dari SMP Negeri 5 Kota Kupang mengingatkan bahwa peminjaman {$this->kode_unik} ({$this->namaSarana()}) "
+            .'jatuh tempo pada '.$this->tanggalJatuhTempo()->translatedFormat('j F Y').'. Mohon dikembalikan tepat waktu. Terima kasih.';
+
+        return 'https://wa.me/'.$nomor.'?text='.rawurlencode($pesan);
+    }
+
     public function waktu(): ?string
     {
         if (! $this->jam_mulai || ! $this->jam_selesai) {

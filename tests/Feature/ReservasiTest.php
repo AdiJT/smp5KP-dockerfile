@@ -217,4 +217,19 @@ class ReservasiTest extends TestCase
             ->assertSee($lain->kode_unik)->assertDontSee($jauh->kode_unik)
             ->assertSee('Stok 5; sudah disetujui dipinjam pada rentang ini: 2');
     }
+
+    public function test_pengingat_jatuh_tempo_tampil_dengan_tautan_wa_dan_hanya_untuk_yang_disetujui(): void
+    {
+        $s = $this->sarana();
+        $dekat = $this->reservasi($s, 'disetujui', ['nama' => 'Budi Dekat', 'tanggal' => today()->subDay()->toDateString(), 'tanggal_kembali' => today()->addDay()->toDateString()]);
+        $this->reservasi($s, 'disetujui', ['nama' => 'Siti Jauh', 'tanggal_kembali' => today()->addDays(10)->toDateString()]);
+        $this->reservasi($s, 'menunggu', ['nama' => 'Andi Menunggu', 'tanggal' => today()->toDateString(), 'tanggal_kembali' => today()->toDateString()]);
+        $admin = User::factory()->create(['peran' => ['reservasi']]);
+
+        $this->actingAs($admin)->get(route('admin.reservasi.index'))
+            ->assertSee('hampir/sudah jatuh tempo')->assertSee('https://wa.me/6281234567890?text=', false);
+        // Dashboard tidak punya tabel daftar, jadi hanya yang jatuh tempo yang boleh muncul.
+        $this->actingAs($admin)->get(route('dashboard'))->assertSee('Budi Dekat')->assertDontSee('Siti Jauh')->assertDontSee('Andi Menunggu');
+        $this->assertStringStartsWith('https://wa.me/6281234567890?text=', $dekat->linkIngatkanWa());
+    }
 }

@@ -8,6 +8,7 @@
         @if (session('sukses'))
           <div class="note-box note-info" role="status" style="margin:0 0 20px">{{ session('sukses') }}</div>
         @endif
+        @include('partials.jatuh-tempo')
         <div class="tabs" role="tablist" aria-label="Filter status reservasi">
           <a class="tab {{ request('status') ? '' : 'active' }}" href="{{ route('admin.reservasi.index') }}">Semua <span class="tab-count">{{ $jumlah->sum() }}</span></a>
           @foreach (['menunggu' => 'Menunggu', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak'] as $nilai => $label)
