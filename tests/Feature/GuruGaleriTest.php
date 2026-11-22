@@ -137,4 +137,39 @@ class GuruGaleriTest extends TestCase
         $this->actingAs($admin)->get('/admin/galeri')->assertOk();
         $this->actingAs($admin)->get('/admin/galeri/create')->assertOk();
     }
+
+    public function test_foto_berita_dan_prestasi_yang_dicentang_masuk_galeri_dan_tertaut_ke_sumbernya(): void
+    {
+        $berita = fn (array $u) => \App\Models\Berita::create($u + ['judul' => 'Berita Uji', 'slug' => 'berita-uji-'.uniqid(), 'kategori' => 'Kegiatan', 'isi' => 'Isi', 'tanggal' => '2026-11-10', 'status' => 'terbit', 'gambar' => 'berita/a.png', 'tampil_galeri' => true]);
+        $kegiatan = $berita(['judul' => 'Pramuka Uji']);
+        $juara = $berita(['judul' => 'Juara Berita Uji', 'kategori' => 'Prestasi']);
+        $berita(['judul' => 'Tidak Dicentang', 'tampil_galeri' => false]);
+        $berita(['judul' => 'Masih Draf', 'status' => 'draf']);
+        $berita(['judul' => 'Tanpa Gambar', 'gambar' => null]);
+        $berita(['judul' => 'Pengumuman Uji', 'kategori' => 'Pengumuman']);
+        $prestasi = \App\Models\Prestasi::create(['nama_prestasi' => 'Juara Lomba Uji', 'peraih' => 'Tim', 'tingkat' => 'kota', 'tahun' => 2026, 'foto' => 'prestasi/b.png', 'tampil_galeri' => true]);
+        \App\Models\Prestasi::create(['nama_prestasi' => 'Prestasi Tanpa Foto', 'peraih' => 'Tim', 'tingkat' => 'kota', 'tahun' => 2026, 'tampil_galeri' => true]);
+        \App\Models\Prestasi::create(['nama_prestasi' => 'Prestasi Tidak Dicentang', 'peraih' => 'Tim', 'tingkat' => 'kota', 'tahun' => 2026, 'foto' => 'prestasi/c.png']);
+
+        $semua = $this->get('/galeri')->assertOk()
+            ->assertSee('Pramuka Uji')->assertSee('Juara Berita Uji')->assertSee('Juara Lomba Uji')->assertSee('Pengumuman Uji')
+            ->assertDontSee('Tidak Dicentang')->assertDontSee('Masih Draf')->assertDontSee('Tanpa Gambar')->assertDontSee('Prestasi Tanpa Foto')->assertDontSee('Prestasi Tidak Dicentang');
+        // klik foto = ke sumbernya
+        $semua->assertSee('href="'.route('berita.show', $kegiatan).'"', false)->assertSee('href="'.route('prestasi.show', $prestasi).'"', false);
+
+        // kategori: berita Prestasi dan prestasi di Prestasi; berita Kegiatan dan Pengumuman di Kegiatan
+        $this->get('/galeri?kategori=Prestasi')->assertSee('Juara Berita Uji')->assertSee('Juara Lomba Uji')->assertDontSee('Pramuka Uji')->assertDontSee('Pengumuman Uji');
+        $this->get('/galeri?kategori=Kegiatan')->assertSee('Pramuka Uji')->assertSee('Pengumuman Uji')->assertDontSee('Juara Berita Uji')->assertDontSee('Juara Lomba Uji');
+        $this->get('/galeri?kategori=Fasilitas')->assertSee('Belum ada foto');
+    }
+
+    public function test_kotak_centang_galeri_tersimpan_dari_form_berita_dan_prestasi(): void
+    {
+        $op = \App\Models\User::factory()->create(['peran' => ['berita']]);
+        $this->actingAs($op)->post('/admin/berita', ['judul' => 'B', 'kategori' => 'Kegiatan', 'isi' => 'i', 'tanggal' => '2026-11-10', 'status' => 'terbit', 'tampil_galeri' => '1'])->assertSessionHasNoErrors();
+        $this->assertTrue(\App\Models\Berita::firstOrFail()->tampil_galeri);
+        $this->actingAs($op)->post('/admin/prestasi', ['nama_prestasi' => 'P', 'peraih' => 'T', 'tingkat' => 'kota', 'tahun' => 2026])->assertSessionHasNoErrors();
+        $this->assertFalse(\App\Models\Prestasi::firstOrFail()->tampil_galeri);
+        $this->actingAs($op)->get('/admin/berita/create')->assertSee('Tampilkan <strong>fotonya</strong> di Galeri', false);
+    }
 }

@@ -68,6 +68,11 @@
             <div class="error-text">{{ $errors->first('gambar') }}</div>
           </div>
 
+          <label class="check" style="margin-bottom:6px">
+            <input type="checkbox" name="tampil_galeri" value="1" @checked(old('tampil_galeri', $berita->tampil_galeri))> Tampilkan <strong>fotonya</strong> di Galeri
+          </label>
+          <div class="hint" style="margin:0 0 20px">Hanya gambarnya yang tampil di halaman Galeri, kategori Prestasi bila kategori berita Prestasi, selain itu Kegiatan. Kalau gambar diklik, pengunjung dibawa ke berita ini. Berlaku bila berita berstatus Terbit dan punya gambar.</div>
+
           <div class="field {{ $errors->has('tautan') ? 'invalid' : '' }}">
             <label for="tautan">Tautan Terkait</label>
             <input id="tautan" name="tautan" type="url" maxlength="500" value="{{ old('tautan', $berita->tautan) }}" placeholder="https://...">

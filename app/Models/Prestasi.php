@@ -15,6 +15,8 @@ class Prestasi extends Model
     // Hanya diisi admin lewat Form Request (validated()).
     protected $guarded = [];
 
+    protected $casts = ['tampil_galeri' => 'boolean'];
+
     public function scopeTerbaru(Builder $q): Builder
     {
         return $q->orderByDesc('tahun')->orderByDesc('id');

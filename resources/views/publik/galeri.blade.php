@@ -29,8 +29,10 @@
           <div class="grid grid-3 gallery-grid">
             @foreach ($galeri as $g)
               <figure class="card">
-                <div class="media ratio-4-3 has-img"><img src="{{ $g->fotoUrl() }}" alt="{{ $g->judul }}" loading="lazy"></div>
-                <figcaption class="mt-16"><strong>{{ $g->judul }}</strong><p class="small muted">{{ $g->kategori }} &mdash; {{ $g->created_at->translatedFormat('j F Y') }}</p></figcaption>
+                @if ($g['tautan']) <a class="galeri-tautan" href="{{ $g['tautan'] }}" title="Buka: {{ $g['judul'] }}"> @endif
+                <div class="media ratio-4-3 has-img"><img src="{{ $g['foto'] }}" alt="{{ $g['judul'] }}" loading="lazy"></div>
+                <figcaption class="mt-16"><strong>{{ $g['judul'] }}</strong><p class="small muted">{{ $g['kategori'] }} &mdash; {{ $g['waktu']->translatedFormat('j F Y') }}</p></figcaption>
+                @if ($g['tautan']) </a> @endif
               </figure>
             @endforeach
           </div>

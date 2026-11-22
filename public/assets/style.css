@@ -778,3 +778,6 @@ dd, dt { min-width: 0; overflow-wrap: anywhere; } /* email/telepon panjang di da
 /* Kotak tahun + tingkat prestasi: 4 digit dan nama tingkat tidak boleh terpotong */
 .date-block.tahun { width: 80px; }
 .date-block.tahun strong, .date-block.tahun span { white-space: nowrap; }
+.galeri-tautan { display: block; color: inherit; }
+.galeri-tautan:hover strong { text-decoration: underline; }
+.galeri-tautan:focus-visible { outline: 3px solid #F5B800; outline-offset: 4px; border-radius: 8px; }

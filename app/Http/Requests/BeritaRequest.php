@@ -10,7 +10,7 @@ class BeritaRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
-        $this->merge(['sorotan' => $this->boolean('sorotan')]);
+        $this->merge(['sorotan' => $this->boolean('sorotan'), 'tampil_galeri' => $this->boolean('tampil_galeri')]);
     }
 
     public function rules(): array
@@ -24,6 +24,7 @@ class BeritaRequest extends FormRequest
             'tanggal' => ['required', 'date'],
             'status' => ['required', Rule::in(['draf', 'terbit'])],
             'sorotan' => ['boolean'],
+            'tampil_galeri' => ['boolean'],
             // mimes memeriksa isi file, bukan hanya ekstensi.
             'gambar' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:5120'],
         ];
