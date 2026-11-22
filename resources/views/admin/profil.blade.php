@@ -164,7 +164,7 @@
             </div>
           </form>
 
-          <aside class="stack-24">
+          <aside class="stack-24 aside-melekat">
             <nav class="card loncat-bagian" aria-label="Loncat ke bagian">
               <h3>Loncat ke bagian</h3>
               <a href="#identitas">Identitas Sekolah</a>
