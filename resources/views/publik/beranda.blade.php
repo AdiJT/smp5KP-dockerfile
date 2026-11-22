@@ -43,8 +43,7 @@
             <a class="btn btn-accent" href="{{ route('beranda') }}#layanan">Ajukan Layanan</a>
             <a class="btn btn-outline" href="{{ route('profil') }}">Lihat Profil Sekolah</a>
             @if ($profil->mars_audio)
-              <button class="btn btn-outline" type="button" id="marsTombol" data-putar="&#9654; Putar Mars" data-jeda="&#10073;&#10073; Jeda Mars" aria-pressed="false">&#9654; Putar Mars</button>
-              <audio id="marsAudio" src="{{ $profil->urlFoto('mars_audio') }}" preload="none"></audio>
+              <button class="btn btn-outline" type="button" id="marsTombol" data-mars-tombol data-putar="&#9654; Putar Mars" data-jeda="&#10073;&#10073; Jeda Mars" aria-pressed="false">&#9654; Putar Mars</button>
             @endif
           </div>
           @if ($profil->akreditasi || $profil->npsn)

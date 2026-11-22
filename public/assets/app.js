@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function () {
+function inisialisasi() {
   var toastEl;
   function toast(message) {
     if (!toastEl) {
@@ -50,9 +50,12 @@ document.addEventListener('DOMContentLoaded', function () {
       if (d.open) dropdowns.forEach(function (o) { if (o !== d) o.open = false; });
     });
   });
-  document.addEventListener('click', function (e) {
+  // Pendengar tingkat dokumen dipasang ulang (bukan ditumpuk) tiap halaman dimuat ulang tanpa refresh penuh.
+  if (window.__klikDok) document.removeEventListener('click', window.__klikDok);
+  window.__klikDok = function (e) {
     dropdowns.forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
-  });
+  };
+  document.addEventListener('click', window.__klikDok);
 
   if (sideToggle && sidebar && overlay) {
     sideToggle.addEventListener('click', function () {
@@ -82,9 +85,11 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('[data-close]').forEach(function (el) {
     el.addEventListener('click', closeDrawers);
   });
-  document.addEventListener('keydown', function (event) {
+  if (window.__tombolDok) document.removeEventListener('keydown', window.__tombolDok);
+  window.__tombolDok = function (event) {
     if (event.key === 'Escape') closeDrawers();
-  });
+  };
+  document.addEventListener('keydown', window.__tombolDok);
   document.querySelectorAll('[data-drawer]').forEach(function (el) {
     el.addEventListener('click', function (event) {
       event.preventDefault();
@@ -181,21 +186,38 @@ document.addEventListener('DOMContentLoaded', function () {
       applyPrestasiFilter();
     });
   });
-});
+}
 
-// Tombol Putar/Jeda Mars sekolah di beranda.
-(function () {
-  var tombol = document.getElementById('marsTombol'), audio = document.getElementById('marsAudio');
-  if (!tombol || !audio) return;
-  function atur(main) { tombol.innerHTML = main ? tombol.dataset.jeda : tombol.dataset.putar; tombol.setAttribute('aria-pressed', main ? 'true' : 'false'); }
-  tombol.addEventListener('click', function () { if (audio.paused) { audio.play().catch(function () { atur(false); }); } else { audio.pause(); } });
-  audio.addEventListener('play', function () { atur(true); });
-  audio.addEventListener('pause', function () { atur(false); });
-  audio.addEventListener('ended', function () { atur(false); });
-})();
+// Tombol Putar/Jeda Mars. Elemen audio ada di layout (permanen), jadi tetap berbunyi saat pindah halaman.
+function aturMars() {
+  var audio = document.getElementById('marsAudio');
+  if (!audio) return;
+  var main = !audio.paused;
+  document.querySelectorAll('[data-mars-tombol]').forEach(function (b) {
+    b.innerHTML = main ? b.dataset.jeda : b.dataset.putar;
+    b.setAttribute('aria-pressed', main ? 'true' : 'false');
+  });
+  var mengambang = document.getElementById('marsMengambang');
+  if (mengambang && (main || audio.currentTime > 0)) mengambang.hidden = false;
+}
+function pasangMars() {
+  var audio = document.getElementById('marsAudio');
+  if (!audio) return;
+  if (!audio.dataset.terpasang) {
+    audio.dataset.terpasang = '1';
+    ['play', 'pause', 'ended'].forEach(function (ev) { audio.addEventListener(ev, aturMars); });
+  }
+  document.querySelectorAll('[data-mars-tombol]').forEach(function (b) {
+    if (b.dataset.terpasang) return;
+    b.dataset.terpasang = '1';
+    b.addEventListener('click', function () { if (audio.paused) { audio.play().catch(aturMars); } else { audio.pause(); } });
+  });
+  aturMars();
+}
+
 
 // Tombol buka/sembunyikan teks lengkap sambutan kepala sekolah.
-(function () {
+function pasangSambutan() {
   var tombol = document.getElementById('sambutanTombol'), teks = document.getElementById('sambutanTeks');
   if (!tombol || !teks) return;
   tombol.addEventListener('click', function () {
@@ -203,10 +225,10 @@ document.addEventListener('DOMContentLoaded', function () {
     tombol.textContent = buka ? tombol.dataset.tutup : tombol.dataset.buka;
     tombol.setAttribute('aria-expanded', buka ? 'true' : 'false');
   });
-})();
+}
 
 // Menu samping halaman profil: penanda aktif pindah saat tautan diklik dan saat halaman digulir.
-(function () {
+function pasangMenuProfil() {
   var nav = document.querySelector('.side-nav');
   if (!nav) return;
   var items = [].slice.call(nav.querySelectorAll('a[href^="#"]')).map(function (a) {
@@ -235,9 +257,79 @@ document.addEventListener('DOMContentLoaded', function () {
   items.forEach(function (x) {
     x.a.addEventListener('click', function () { terkunci = true; tandai(x.a); clearTimeout(timer); timer = setTimeout(lepas, 1500); });
   });
-  window.addEventListener('scroll', function () {
+  if (window.__gulirProfil) window.removeEventListener('scroll', window.__gulirProfil);
+  window.__gulirProfil = function () {
     if (terkunci) { clearTimeout(timer); timer = setTimeout(lepas, 200); return; }
     ikuti();
-  }, { passive: true });
+  };
+  window.addEventListener('scroll', window.__gulirProfil, { passive: true });
   ikuti();
+}
+
+function mulai() {
+  inisialisasi();
+  pasangMars();
+  pasangSambutan();
+  pasangMenuProfil();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();
+
+// Pindah halaman publik tanpa memuat ulang seluruh halaman, supaya Mars (elemen audio permanen) tetap berbunyi.
+// Admin, login, unduhan, dan formulir tetap memakai pemuatan biasa. Gagal apa pun = pemuatan biasa.
+(function () {
+  if (!document.body.hasAttribute('data-pjax') || !window.fetch || !window.DOMParser) return;
+  var KECUALI = /^\/(admin|login|logout|storage|sitemap\.xml|robots\.txt)(\/|$)|\.(pdf|docx?|xlsx?|zip|png|jpe?g|gif|mp3|xml|txt)$/i;
+  var permintaan = 0, terakhir = location.pathname + location.search;
+
+  function tetap(n) { return n.hasAttribute('data-permanen') || n.tagName === 'SCRIPT'; }
+
+  function tukar(doc) {
+    document.title = doc.title;
+    ['meta[name="description"]', 'meta[name="robots"]', 'link[rel="canonical"]', 'meta[property^="og:"]'].forEach(function (sel) {
+      document.head.querySelectorAll(sel).forEach(function (n) { n.remove(); });
+      doc.head.querySelectorAll(sel).forEach(function (n) { document.head.appendChild(document.importNode(n, true)); });
+    });
+    [].slice.call(document.body.children).forEach(function (n) { if (!tetap(n)) n.remove(); });
+    var jangkar = [].slice.call(document.body.children).filter(tetap)[0] || null;
+    [].slice.call(doc.body.children).forEach(function (n) {
+      if (!tetap(n)) document.body.insertBefore(document.importNode(n, true), jangkar);
+    });
+    document.body.className = doc.body.className;
+  }
+
+  function muat(url, dorong) {
+    var token = ++permintaan, tujuan = new URL(url, location.href);
+    fetch(tujuan.href, { headers: { 'X-Requested-With': 'pjax', 'Accept': 'text/html' }, credentials: 'same-origin' }).then(function (res) {
+      if (!res.ok || (res.headers.get('content-type') || '').indexOf('text/html') < 0) throw new Error('bukan halaman biasa');
+      return res.text().then(function (teks) { return { teks: teks, url: res.url }; });
+    }).then(function (h) {
+      if (token !== permintaan) return;
+      var doc = new DOMParser().parseFromString(h.teks, 'text/html');
+      if (!doc.body.hasAttribute('data-pjax')) throw new Error('bukan tata letak publik');
+      var akhir = new URL(h.url, location.href);
+      if (dorong) history.pushState({ pjax: 1 }, '', akhir.pathname + akhir.search + tujuan.hash);
+      terakhir = location.pathname + location.search;
+      tukar(doc);
+      mulai();
+      var sasaran = tujuan.hash && document.getElementById(decodeURIComponent(tujuan.hash.slice(1)));
+      if (sasaran) sasaran.scrollIntoView(); else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      var konten = document.getElementById('konten');
+      if (konten) { konten.setAttribute('tabindex', '-1'); konten.focus({ preventScroll: true }); }
+    }).catch(function () {
+      if (token === permintaan) location.href = tujuan.href;
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a || !a.href || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.target || a.hasAttribute('download') || a.origin !== location.origin || KECUALI.test(a.pathname)) return;
+    if (a.pathname === location.pathname && a.search === location.search && a.hash) return; // anchor di halaman yang sama: biar browser
+    e.preventDefault();
+    muat(a.href, true);
+  });
+  window.addEventListener('popstate', function () {
+    if (location.pathname + location.search === terakhir) return; // hanya ganti anchor
+    muat(location.href, false);
+  });
 })();

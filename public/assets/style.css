@@ -725,3 +725,9 @@ dd, dt { min-width: 0; overflow-wrap: anywhere; } /* email/telepon panjang di da
 .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 320px)); gap: 16px; }
 /* Sambutan kepala sekolah: ringkas 3 baris, bisa dibuka penuh */
 .sambutan-ringkas { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Kontrol Mars melayang: muncul setelah Mars diputar, tetap ada di semua halaman publik */
+.mars-mengambang { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 70; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 10px 16px; background: rgba(20, 30, 60, .92); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+.mars-mengambang:hover { background: rgba(20, 30, 60, 1); }
+.mars-mengambang:focus-visible { outline: 3px solid #F5B800; outline-offset: 2px; }
+.mars-mengambang[hidden] { display: none; }

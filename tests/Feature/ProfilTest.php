@@ -253,6 +253,10 @@ class ProfilTest extends TestCase
         $path = ProfilSekolah::first()->mars_audio;
         Storage::disk('public')->assertExists($path);
         $this->get('/')->assertSee('id="marsTombol"', false);
+        // Elemen audio hanya satu, ada di layout (permanen) sehingga juga ada di halaman lain dan Mars tetap berbunyi saat pindah menu.
+        $beranda = $this->get('/')->getContent();
+        $this->assertSame(1, substr_count($beranda, 'id="marsAudio"'));
+        $this->get('/berita')->assertSee('id="marsAudio"', false)->assertSee('id="marsMengambang"', false)->assertSee('data-pjax', false);
         $this->actingAs($op)->put('/admin/profil', $this->data(['mars_audio' => $this->berkasNyata('mars.mp3', '<?php echo 1;')]))->assertSessionHasErrors('mars_audio');
 
         $this->flushSession(); // buang pesan galat dari permintaan sebelumnya

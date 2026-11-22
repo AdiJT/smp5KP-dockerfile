@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" href="{{ asset('assets/img/logo.png') }}">
   <link rel="stylesheet" href="{{ asset('assets/style.css') }}">
 </head>
-<body @if ($profil->foto_latar) class="punya-latar" style="--latar: url('{{ $profil->urlFoto('foto_latar') }}')" @endif>
+<body data-pjax @if ($profil->foto_latar) class="punya-latar" style="--latar: url('{{ $profil->urlFoto('foto_latar') }}')" @endif>
   <a class="skip-link" href="#konten">Lewati ke konten utama</a>
   @php($aktif = fn (...$nama) => request()->routeIs(...$nama) ? 'active' : '')
   <header class="site-header">
@@ -138,6 +138,11 @@
       </div>
     </div>
   </footer>
+  @if ($profil->mars_audio)
+    {{-- Permanen: tidak ikut diganti saat pindah halaman, jadi Mars terus berbunyi. --}}
+    <audio id="marsAudio" src="{{ $profil->urlFoto('mars_audio') }}" preload="none" data-permanen></audio>
+    <button type="button" id="marsMengambang" class="mars-mengambang" data-permanen data-mars-tombol data-putar="&#9654; Putar Mars" data-jeda="&#10073;&#10073; Jeda Mars" aria-pressed="false" hidden>&#9654; Putar Mars</button>
+  @endif
   <script src="{{ asset('assets/app.js') }}"></script>
 </body>
 </html>
