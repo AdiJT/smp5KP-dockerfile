@@ -204,3 +204,40 @@ document.addEventListener('DOMContentLoaded', function () {
     tombol.setAttribute('aria-expanded', buka ? 'true' : 'false');
   });
 })();
+
+// Menu samping halaman profil: penanda aktif pindah saat tautan diklik dan saat halaman digulir.
+(function () {
+  var nav = document.querySelector('.side-nav');
+  if (!nav) return;
+  var items = [].slice.call(nav.querySelectorAll('a[href^="#"]')).map(function (a) {
+    return { a: a, s: document.querySelector(a.getAttribute('href')) };
+  }).filter(function (x) { return x.s; });
+  if (!items.length) return;
+  var terkunci = false, timer = null;
+
+  function tandai(a) {
+    items.forEach(function (x) {
+      x.a.classList.toggle('active', x.a === a);
+      if (x.a === a) x.a.setAttribute('aria-current', 'true'); else x.a.removeAttribute('aria-current');
+    });
+    // Di HP menu berderet menyamping: bawa tombol aktif ke area terlihat tanpa menggeser halaman.
+    if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - 12, behavior: 'smooth' });
+  }
+  function ikuti() {
+    var aktif = items[0];
+    items.forEach(function (x) { if (x.s.getBoundingClientRect().top <= 140) aktif = x; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) aktif = items[items.length - 1];
+    tandai(aktif.a);
+  }
+  // Selama gulir akibat klik berlangsung, penanda tetap di tombol yang diklik (bagian terakhir halaman
+  // pendek tidak bisa mencapai puncak layar, jadi pilihan pengguna tidak boleh ditimpa setelahnya).
+  function lepas() { terkunci = false; }
+  items.forEach(function (x) {
+    x.a.addEventListener('click', function () { terkunci = true; tandai(x.a); clearTimeout(timer); timer = setTimeout(lepas, 1500); });
+  });
+  window.addEventListener('scroll', function () {
+    if (terkunci) { clearTimeout(timer); timer = setTimeout(lepas, 200); return; }
+    ikuti();
+  }, { passive: true });
+  ikuti();
+})();
