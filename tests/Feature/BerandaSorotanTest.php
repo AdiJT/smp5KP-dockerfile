@@ -103,7 +103,7 @@ class BerandaSorotanTest extends TestCase
     public function test_layanan_online_memakai_data_nyata_dan_keterangan_cadangan_bila_kosong(): void
     {
         // Kosong: keterangan cadangan, tautan tetap ada, tidak ada kartu berikon.
-        $this->get('/')->assertOk()->assertSee('Urus keperluan sekolah dari HP, tanpa antre.')
+        $this->get('/')->assertOk()->assertSee('Ajukan layanan tanpa datang ke sekolah')
             ->assertSee('Belum ada lomba yang dibuka.')->assertSee('Belum ada kegiatan terjadwal.')->assertSee('Pinjam ruang atau barang milik sekolah.')
             ->assertSee('href="'.route('kunjungan.create').'"', false)->assertSee('href="'.route('cek-status').'"', false)
             ->assertDontSee('icon-tile', false)->assertDontSee('service-card', false);
