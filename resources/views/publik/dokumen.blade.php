@@ -8,7 +8,7 @@
       <div class="container">
         <div class="breadcrumb"><a href="{{ route('beranda') }}">Beranda</a><span>/</span><span>Akademik</span><span>/</span><span>Dokumen &amp; Tautan</span></div>
         <h1>Dokumen &amp; Tautan</h1>
-        <p class="lead">Dokumen akademik yang dapat diunduh, tautan ke platform belajar, dan layanan Tata Usaha dalam satu halaman.</p>
+        <p class="lead">Dokumen akademik yang dapat diunduh dan tautan ke platform belajar dalam satu halaman.</p>
       </div>
     </section>
 
@@ -28,7 +28,7 @@
         </section>
 
         <section id="tautan">
-          <div class="section-head" style="margin-bottom:16px"><div><div class="eyebrow">Tautan</div><h2 class="mt-8">Platform &amp; Layanan</h2></div></div>
+          <div class="section-head" style="margin-bottom:16px"><div><div class="eyebrow">Tautan</div><h2 class="mt-8">Tautan Platform</h2></div></div>
           @if ($tautan->isEmpty())
             <p class="small muted">Belum ada tautan.</p>
           @else

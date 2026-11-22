@@ -2,7 +2,7 @@
 
 @section('title', 'Dokumen & Tautan')
 @section('judul', 'Dokumen & Tautan')
-@section('subjudul', 'Kelola dokumen unduhan dan tautan layanan di halaman Akademik.')
+@section('subjudul', 'Kelola dokumen unduhan dan tautan platform di halaman Akademik.')
 
 @section('content')
         @if (session('sukses'))
@@ -49,7 +49,7 @@
 
         <div class="spread" style="margin:32px 0 24px">
           <div>
-            <h2 style="font-size:20px">Tautan Layanan</h2>
+            <h2 style="font-size:20px">Tautan Platform</h2>
             <p class="small muted">Tautan ke platform luar dan formulir yang sudah dipakai sekolah.</p>
           </div>
           <a class="btn btn-outline" href="{{ route('admin.dokumen.create', ['tipe' => 'tautan']) }}">+ Tambah Tautan</a>

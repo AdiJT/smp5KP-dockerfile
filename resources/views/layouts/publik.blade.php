@@ -50,7 +50,7 @@
           <summary class="{{ $aktif('dokumen') }}">Akademik <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div class="drop">
             <a href="{{ route('dokumen') }}#dokumen">Dokumen &amp; Kurikulum</a>
-            <a href="{{ route('dokumen') }}#tautan">Tautan Layanan</a>
+            <a href="{{ route('dokumen') }}#tautan">Tautan Platform</a>
           </div>
         </details>
         <details class="nav-drop">

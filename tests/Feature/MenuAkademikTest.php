@@ -13,7 +13,7 @@ class MenuAkademikTest extends TestCase
 
     public function test_menu_dan_beranda_tanpa_learning_room_dan_english_day(): void
     {
-        $this->get('/')->assertOk()->assertSee('Tautan Layanan')
+        $this->get('/')->assertOk()->assertSee('Tautan Platform')->assertDontSee('Tautan Layanan')
             ->assertDontSee('Learning Room')->assertDontSee('English Day');
     }
 
