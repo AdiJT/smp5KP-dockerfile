@@ -140,22 +140,6 @@
       </div>
     </section>
 
-    <section class="section-tight">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">Akses Cepat</div>
-            <h2 class="mt-8">Akademik &amp; Layanan Tata Usaha</h2>
-          </div>
-          <a class="btn btn-text" href="{{ route('dokumen') }}">Semua dokumen &amp; tautan</a>
-        </div>
-        <div class="grid grid-2">
-          <a class="card link-card" href="{{ route('dokumen') }}#dokumen"><span class="tag">Unduhan</span><h3>Dokumen &amp; Kurikulum</h3><p class="small muted">Kurikulum, kalender pendidikan, jadwal pelajaran.</p></a>
-          <a class="card link-card" href="{{ route('dokumen') }}#tautan"><span class="tag">Tata Usaha</span><h3>Cetak Kwitansi</h3><p class="small muted">Permintaan cetak kwitansi pembayaran.</p></a>
-        </div>
-      </div>
-    </section>
-
     <section class="section" id="agenda">
       <div class="container split">
         <div>
