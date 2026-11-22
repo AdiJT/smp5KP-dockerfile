@@ -65,6 +65,7 @@ class ProfilRequest extends FormRequest
         return [
             'peta_embed.regex' => 'Tautan peta harus dari Google Maps (diawali https://www.google.com/maps). Tempel tautan embed atau kode iframe dari Google Maps.',
             'mars_audio.mimetypes' => 'Berkas Mars harus berformat MP3.',
+            'uploaded' => ':attribute gagal diunggah. Kemungkinan melebihi batas unggah server (upload_max_filesize di php.ini). Perbesar batas itu lalu coba lagi.',
         ];
     }
 
