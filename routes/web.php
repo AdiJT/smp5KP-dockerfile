@@ -75,6 +75,7 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
             Route::get('slide', [AdminSlideBerandaController::class, 'index'])->name('slide');
             Route::post('slide', [AdminSlideBerandaController::class, 'store'])->name('slide.store');
             Route::put('slide', [AdminSlideBerandaController::class, 'update'])->name('slide.update');
+            Route::put('slide/judul', [AdminSlideBerandaController::class, 'judul'])->name('slide.judul');
             Route::delete('slide/{slide}', [AdminSlideBerandaController::class, 'destroy'])->name('slide.hapus');
             Route::get('profil', [AdminProfilController::class, 'edit'])->name('profil');
             Route::put('profil', [AdminProfilController::class, 'update'])->name('profil.update');

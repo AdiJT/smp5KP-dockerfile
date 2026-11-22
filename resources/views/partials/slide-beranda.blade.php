@@ -1,6 +1,7 @@
 @if ($slide->isNotEmpty())
 <section class="section-tight" id="slide" aria-roledescription="carousel" aria-label="Foto kegiatan sekolah">
   <div class="container">
+    @if (filled($judulSlide))<h2 class="slide-judul">{{ $judulSlide }}</h2>@endif
     <div class="slider" data-slider>
       <div class="slider-track" tabindex="0" aria-live="off">
         @foreach ($slide as $s)

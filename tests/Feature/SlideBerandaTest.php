@@ -137,4 +137,22 @@ class SlideBerandaTest extends TestCase
         }
         $this->assertSame(20, $s->fresh()->fokus_x);
     }
+
+    public function test_tulisan_di_atas_slide_bawaan_bisa_diubah_dan_dikosongkan(): void
+    {
+        SlideBeranda::create(['foto' => 'slide/satu.png', 'urutan' => 1]);
+        $op = User::factory()->create();
+
+        // Bawaan tampil tepat di atas slide.
+        $this->get('/')->assertSeeInOrder(['Nikmati penjelajahan anda!', 'data-slider'], false);
+
+        $this->actingAs($op)->put('/admin/slide/judul', ['judul_slide' => 'Galeri <b>Sekolah</b>'])->assertSessionHasNoErrors();
+        $this->get('/')->assertSee('Galeri &lt;b&gt;Sekolah&lt;/b&gt;', false)->assertDontSee('Nikmati penjelajahan anda!');
+
+        $this->actingAs($op)->put('/admin/slide/judul', ['judul_slide' => ''])->assertSessionHasNoErrors();
+        $this->get('/')->assertDontSee('slide-judul', false)->assertSee('data-slider', false);
+
+        $this->actingAs($op)->put('/admin/slide/judul', ['judul_slide' => str_repeat('a', 101)])->assertSessionHasErrors('judul_slide');
+        $this->actingAs(User::factory()->create(['peran' => ['berita']]))->put('/admin/slide/judul', ['judul_slide' => 'x'])->assertForbidden();
+    }
 }

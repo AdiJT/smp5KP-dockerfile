@@ -70,6 +70,17 @@
           </div>
 
           <aside class="stack-24">
+            <form class="card" method="POST" action="{{ route('admin.slide.judul') }}">
+              @csrf @method('PUT')
+              <h3>Tulisan di Atas Slide</h3>
+              <div class="field mt-16 {{ $errors->has('judul_slide') ? 'invalid' : '' }}">
+                <label for="judul_slide">Tulisan</label>
+                <input id="judul_slide" name="judul_slide" type="text" maxlength="100" value="{{ old('judul_slide', $judul) }}" placeholder="{{ \App\Models\SlideBeranda::JUDUL_BAWAAN }}">
+                <div class="hint">Judul di atas foto slide, maksimal 100 karakter. Kosongkan untuk menyembunyikannya.</div>
+                <div class="error-text">{{ $errors->first('judul_slide') }}</div>
+              </div>
+              <button class="btn btn-primary" type="submit">Simpan Tulisan</button>
+            </form>
             <form class="card" method="POST" action="{{ route('admin.slide.store') }}" enctype="multipart/form-data">
               @csrf
               <h3>Tambah Foto</h3>

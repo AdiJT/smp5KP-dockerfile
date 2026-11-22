@@ -15,6 +15,7 @@ class BerandaController extends Controller
             // Satu baris = satu pesan, digabung dengan pemisah titik.
             'teksBerjalan' => collect(preg_split('/\R/', (string) Pengaturan::ambil('teks_berjalan', '')))->map(fn ($t) => trim($t))->filter()->implode("   \u{2022}   "),
             'slide' => SlideBeranda::berurutan()->get(),
+            'judulSlide' => Pengaturan::ambil('judul_slide', SlideBeranda::JUDUL_BAWAAN),
             // Berita yang ditandai pengelola agar tampil paling atas (maks 3, hanya yang terbit).
             'sorotan' => Berita::terbit()->where('sorotan', true)->take(3)->get(),
         ]);

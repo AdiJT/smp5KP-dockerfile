@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\LogAktivitas;
+use App\Models\Pengaturan;
 use App\Models\SlideBeranda;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -11,7 +13,11 @@ class SlideBerandaController extends Controller
 {
     public function index()
     {
-        return view('admin.slide', ['slide' => SlideBeranda::berurutan()->get(), 'maks' => SlideBeranda::MAKS]);
+        return view('admin.slide', [
+            'slide' => SlideBeranda::berurutan()->get(),
+            'maks' => SlideBeranda::MAKS,
+            'judul' => Pengaturan::ambil('judul_slide', SlideBeranda::JUDUL_BAWAAN),
+        ]);
     }
 
     // Boleh memilih beberapa foto sekaligus; total semua slide dibatasi MAKS.
@@ -40,6 +46,17 @@ class SlideBerandaController extends Controller
         }
 
         return redirect()->route('admin.slide')->with('sukses', count($request->file('foto')).' foto ditambahkan.');
+    }
+
+    // Tulisan di atas slide. Dikosongkan = disembunyikan.
+    public function judul(Request $request)
+    {
+        $data = $request->validate(['judul_slide' => ['nullable', 'string', 'max:100']], [], ['judul_slide' => 'tulisan di atas slide']);
+
+        Pengaturan::simpan('judul_slide', trim((string) ($data['judul_slide'] ?? '')));
+        LogAktivitas::catat('ubah', 'Slide Beranda', 'judul_slide', 'nilai', 'operator');
+
+        return redirect()->route('admin.slide')->with('sukses', filled($data['judul_slide'] ?? null) ? 'Tulisan di atas slide disimpan.' : 'Tulisan di atas slide dikosongkan dan disembunyikan.');
     }
 
     // Simpan keterangan dan urutan semua slide sekaligus.

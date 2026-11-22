@@ -266,21 +266,50 @@ function pasangMenuProfil() {
   ikuti();
 }
 
-// Slide foto beranda: putar otomatis tiap 5 detik, jeda saat disentuh/diarahkan/difokus, tombol maju-mundur.
+// Slide foto beranda: berputar tanpa ujung. Salinan foto terakhir ditaruh di kiri dan salinan foto pertama di kanan;
+// begitu gulir berhenti di salinan, posisi dipindah diam-diam ke foto aslinya, jadi selalu lanjut ke arah yang sama.
 function pasangSlide() {
   if (window.__slideTimer) { clearInterval(window.__slideTimer); window.__slideTimer = null; }
+  if (window.__ukuranSlide) { window.removeEventListener('resize', window.__ukuranSlide); window.__ukuranSlide = null; }
   var slider = document.querySelector('[data-slider]');
   if (!slider) return;
-  var trek = slider.querySelector('.slider-track'), n = trek.children.length;
-  if (n < 2) return;
+  var trek = slider.querySelector('.slider-track'), asli = [].slice.call(trek.children), n = asli.length;
+  if (n < 2 || trek.dataset.berulang) return;
+  trek.dataset.berulang = '1';
+  function salin(el) { var k = el.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.removeAttribute('role'); k.querySelectorAll('img').forEach(function (g) { g.loading = 'eager'; }); return k; }
+  trek.insertBefore(salin(asli[n - 1]), asli[0]);
+  trek.appendChild(salin(asli[0]));
+  // Posisi 0 = salinan terakhir, 1..n = foto asli, n+1 = salinan pertama.
   function indeks() { return Math.round(trek.scrollLeft / trek.clientWidth); }
-  function ke(i) { trek.scrollTo({ left: ((i + n) % n) * trek.clientWidth, behavior: 'smooth' }); }
+  function lompat(i) { // pindah seketika (tanpa animasi dan tanpa menahan di titik snap)
+    trek.style.scrollSnapType = 'none';
+    trek.scrollLeft = i * trek.clientWidth;
+    requestAnimationFrame(function () { trek.style.scrollSnapType = ''; });
+  }
+  function ke(i) { trek.scrollTo({ left: i * trek.clientWidth, behavior: 'smooth' }); }
+  lompat(1);
+  var diam;
+  trek.addEventListener('scroll', function () {
+    clearTimeout(diam);
+    diam = setTimeout(function () {
+      var i = indeks();
+      if (i === 0) lompat(n); else if (i === n + 1) lompat(1);
+    }, 120);
+  }, { passive: true });
+  window.__ukuranSlide = function () { lompat(Math.min(Math.max(indeks(), 1), n)); };
+  window.addEventListener('resize', window.__ukuranSlide);
   slider.querySelector('.prev').addEventListener('click', function () { ke(indeks() - 1); });
   slider.querySelector('.next').addEventListener('click', function () { ke(indeks() + 1); });
+
+  // Putar otomatis berhenti hanya saat kursor di atas slide, disentuh, atau difokus lewat keyboard.
+  // Fokus akibat klik tombol maju/mundur TIDAK menghentikannya (fokus mouse bukan :focus-visible).
   var jeda = false;
-  ['mouseenter', 'focusin', 'touchstart'].forEach(function (e) { slider.addEventListener(e, function () { jeda = true; }, { passive: true }); });
-  ['mouseleave', 'focusout'].forEach(function (e) { slider.addEventListener(e, function () { jeda = false; }); });
+  slider.addEventListener('mouseenter', function () { jeda = true; });
+  slider.addEventListener('mouseleave', function () { jeda = false; });
+  slider.addEventListener('touchstart', function () { jeda = true; }, { passive: true });
   slider.addEventListener('touchend', function () { setTimeout(function () { jeda = false; }, 4000); }, { passive: true });
+  slider.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) jeda = true; });
+  slider.addEventListener('focusout', function () { jeda = false; });
   // Pengguna yang meminta gerak dikurangi tidak diputar otomatis (tombol dan usapan tetap bisa).
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     window.__slideTimer = setInterval(function () { if (!jeda && !document.hidden) ke(indeks() + 1); }, 5000);
