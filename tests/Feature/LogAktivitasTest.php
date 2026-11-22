@@ -188,4 +188,32 @@ class LogAktivitasTest extends TestCase
         $this->assertSame('maria', $l->objek);
         $this->assertStringNotContainsString('rahasia123', json_encode(LogAktivitas::all()->toArray()));
     }
+
+    public function test_hapus_semua_log_hanya_operator_dengan_ketikan_hapus_dan_meninggalkan_jejak(): void
+    {
+        $op = User::factory()->create();
+        LogAktivitas::catat('tambah', 'Berita', 'LogLamaA');
+        LogAktivitas::catat('ubah', 'Galeri', 'LogLamaB');
+        $sebelum = LogAktivitas::count();
+
+        // Bukan operator: ditolak, log utuh.
+        $this->actingAs(User::factory()->peran('berita')->create())->delete('/admin/log', ['konfirmasi' => 'HAPUS'])->assertForbidden();
+        $this->assertSame($sebelum, LogAktivitas::count());
+
+        // Tanpa atau salah ketikan: tidak menghapus.
+        $this->actingAs($op)->delete('/admin/log')->assertSessionHasErrors('konfirmasi');
+        $this->actingAs($op)->delete('/admin/log', ['konfirmasi' => 'hapus'])->assertSessionHasErrors('konfirmasi');
+        $this->assertSame($sebelum, LogAktivitas::count());
+
+        // Benar: semua hilang, tersisa satu catatan jejak.
+        $this->actingAs($op)->delete('/admin/log', ['konfirmasi' => 'HAPUS'])->assertRedirect('/admin/log')->assertSessionHas('sukses');
+        $this->assertDatabaseMissing('log_aktivitas', ['objek' => 'LogLamaA']);
+        $this->assertDatabaseMissing('log_aktivitas', ['objek' => 'LogLamaB']);
+        $this->assertSame(1, LogAktivitas::count());
+        $jejak = LogAktivitas::firstOrFail();
+        $this->assertSame(['hapus', 'Log History'], [$jejak->aksi, $jejak->modul]);
+        $this->assertStringContainsString("semua log ($sebelum catatan)", $jejak->objek);
+
+        $this->actingAs($op)->get('/admin/log')->assertOk()->assertSee('Hapus Semua Log');
+    }
 }

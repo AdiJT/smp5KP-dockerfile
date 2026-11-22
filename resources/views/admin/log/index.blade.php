@@ -22,6 +22,22 @@
           <p class="hint mt-8">Log yang lebih lama dari {{ $masaSimpan }} hari dihapus otomatis (dicek saat ada aktivitas baru). Sekarang tersimpan {{ $total }} catatan. Yang dicatat hanya nama kolom yang berubah, bukan isinya.</p>
         </section>
 
+        <section class="card mt-16">
+          <form method="POST" action="{{ route('admin.log.bersihkan') }}" onsubmit="return confirm('Hapus SEMUA {{ $total }} catatan log sekarang? Ini tidak bisa dibatalkan.')">
+            @csrf @method('DELETE')
+            <h3>Hapus Semua Log</h3>
+            <p class="small muted mt-8">Menghapus seluruh catatan sekarang juga, tidak menunggu masa simpan, dan tidak bisa dibatalkan. Hanya satu catatan baru yang tersisa: bahwa log dibersihkan. Hanya Operator yang bisa melakukannya.</p>
+            <div class="row mt-16" style="align-items:flex-end;flex-wrap:wrap">
+              <div class="field {{ $errors->has('konfirmasi') ? 'invalid' : '' }}" style="margin:0;max-width:260px">
+                <label for="konfirmasi">Ketik <strong>HAPUS</strong> untuk melanjutkan</label>
+                <input id="konfirmasi" name="konfirmasi" type="text" autocomplete="off" required>
+                <div class="error-text">{{ $errors->first('konfirmasi') }}</div>
+              </div>
+              <button class="btn btn-danger" type="submit">Hapus Semua Log</button>
+            </div>
+          </form>
+        </section>
+
         <section class="card mt-16" style="padding:0">
           <form class="filter-bar" method="GET" action="{{ route('admin.log.index') }}">
             <div class="field">

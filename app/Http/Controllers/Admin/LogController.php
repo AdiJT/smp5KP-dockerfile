@@ -37,6 +37,21 @@ class LogController extends Controller
         ]);
     }
 
+    /** Hapus seluruh log sekarang juga. Wajib mengetik HAPUS; yang tersisa hanya satu catatan bahwa log dibersihkan. */
+    public function bersihkan(Request $request)
+    {
+        $request->validate(['konfirmasi' => ['required', 'in:HAPUS']], [
+            'konfirmasi.required' => 'Ketik HAPUS untuk menghapus semua log.',
+            'konfirmasi.in' => 'Ketik HAPUS (huruf besar semua) untuk menghapus semua log.',
+        ]);
+
+        $jumlah = LogAktivitas::count();
+        LogAktivitas::query()->delete();
+        LogAktivitas::catat('hapus', 'Log History', "semua log ($jumlah catatan)", null, 'operator');
+
+        return redirect()->route('admin.log.index')->with('sukses', "$jumlah catatan log dihapus.");
+    }
+
     public function pengaturan(PengaturanLogRequest $request)
     {
         Pengaturan::simpan('log_simpan_hari', $request->integer('log_simpan_hari'));
