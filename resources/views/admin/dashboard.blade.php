@@ -9,6 +9,7 @@
         @if ($akun->punyaPeran('reservasi'))
           @include('partials.jatuh-tempo')
         @endif
+
         <section class="card">
           <div class="eyebrow">Selamat datang, {{ $akun->name }}</div>
           <h2 class="mt-8" style="font-size:22px">{{ $akun->namaPeran() }}</h2>
@@ -20,6 +21,9 @@
             @endif
           </p>
         </section>
+        @isset($grafik)
+          @include('admin.partials.grafik-layanan')
+        @endisset
 
         @forelse (\App\Support\MenuAdmin::untuk($akun) as $grup => $daftar)
           <h3 class="mt-32">{{ $grup }}</h3>

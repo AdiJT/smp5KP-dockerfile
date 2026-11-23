@@ -31,5 +31,12 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('layouts.publik', fn ($view) => $view->with('banner', Pengumuman::banner()));
+
+        // Grafik layanan hanya untuk operator di dashboard; periode lewat ?periode=6 atau 12 (bulan).
+        View::composer('admin.dashboard', function ($view) {
+            if (auth()->user()?->adalahOperator()) {
+                $view->with('grafik', \App\Support\GrafikLayanan::susun((int) request('periode', 6)));
+            }
+        });
     }
 }

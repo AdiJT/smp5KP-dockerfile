@@ -359,6 +359,47 @@ function pasangKetersediaan() {
   muat();
 }
 
+// Grafik layanan (dashboard operator): tooltip di atas tiap kolom/batang (juga saat difokus keyboard), dan angka di dalam
+// segmen hanya ditampilkan bila muat (tidak pernah terpotong).
+function pasangGrafik() {
+  var grafik = document.querySelector('.grafik');
+  if (!grafik) return;
+  grafik.querySelectorAll('.st-angka').forEach(function (a) {
+    a.classList.toggle('tampil', a.parentElement.clientWidth >= a.offsetWidth + 12);
+  });
+  var tip = grafik.querySelector('.grafik-tip');
+  if (!tip) { tip = document.createElement('div'); tip.className = 'grafik-tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip'); grafik.appendChild(tip); }
+
+  function isi(data) { // semua teks lewat textContent (nama dan angka dianggap data tak tepercaya)
+    tip.textContent = '';
+    var judul = document.createElement('div'); judul.className = 'tip-judul'; judul.textContent = data.judul; tip.appendChild(judul);
+    data.baris.forEach(function (b) {
+      var r = document.createElement('div'); r.className = 'tip-baris';
+      var k = document.createElement('span'); k.className = 'kunci ' + b.kelas; r.appendChild(k);
+      var n = document.createElement('span'); n.className = 'tip-nilai'; n.textContent = b.nilai; r.appendChild(n);
+      var m = document.createElement('span'); m.className = 'tip-nama'; m.textContent = b.nama; r.appendChild(m);
+      tip.appendChild(r);
+    });
+    var t = document.createElement('div'); t.className = 'tip-total';
+    var t1 = document.createElement('span'); t1.textContent = 'Total'; var t2 = document.createElement('span'); t2.textContent = data.total;
+    t.appendChild(t1); t.appendChild(t2); tip.appendChild(t);
+  }
+  function letak(x, y) {
+    tip.hidden = false;
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(8, Math.min(x + 14, window.innerWidth - w - 8)) + 'px';
+    tip.style.top = Math.max(8, Math.min(y - h - 10, window.innerHeight - h - 8)) + 'px';
+  }
+  grafik.querySelectorAll('[data-grafik]').forEach(function (el) {
+    var data = JSON.parse(el.dataset.grafik);
+    el.addEventListener('pointerenter', function (e) { isi(data); letak(e.clientX, e.clientY); });
+    el.addEventListener('pointermove', function (e) { letak(e.clientX, e.clientY); });
+    el.addEventListener('pointerleave', function () { tip.hidden = true; });
+    el.addEventListener('focus', function () { isi(data); var r = el.getBoundingClientRect(); letak(r.left + r.width / 2, r.top); });
+    el.addEventListener('blur', function () { tip.hidden = true; });
+  });
+}
+
 function mulai() {
   inisialisasi();
   pasangMars();
@@ -366,6 +407,7 @@ function mulai() {
   pasangMenuProfil();
   pasangSlide();
   pasangKetersediaan();
+  pasangGrafik();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();
 
