@@ -7,12 +7,13 @@ import sys
 
 # kode, nama tampil, sisi ('kanan' = konten, 'kiri' = layanan), atribut
 ENT = [
-    ('ADM', 'Admin', 'tengah', ['id_admin', 'nama', 'username', 'email', 'password', 'peran (operator/pengelola)', 'aktif']),
-    ('PRF', 'Profil Sekolah', 'kanan', ['id_profil', 'nama_sekolah', 'npsn', 'akreditasi', 'nama_kepala_sekolah', 'foto_kepala_sekolah', 'foto_gedung', 'foto_latar', 'judul_beranda', 'teks_beranda', 'peta_embed', 'sambutan', 'sejarah', 'visi', 'misi', 'struktur_organisasi', 'alamat', 'telepon', 'email']),
+    ('ADM', 'Admin', 'tengah', ['id_admin', 'nama', 'username', 'email (opsional)', 'password', 'peran (operator/pengelola)', 'aktif']),
+    ('PRF', 'Profil Sekolah', 'kanan', ['id_profil', 'nama_sekolah', 'npsn', 'akreditasi', 'nama_kepala_sekolah', 'foto_kepala_sekolah', 'foto_gedung', 'foto_latar', 'judul_beranda', 'teks_beranda', 'peta_embed', 'youtube_url', 'mars_audio', 'wa_operator', 'sambutan', 'sejarah', 'visi', 'misi', 'struktur_organisasi', 'alamat', 'telepon', 'email']),
     ('GUR', 'Guru / Staf', 'kanan', ['id_guru', 'nip', 'nama_guru', 'kategori', 'jabatan', 'mapel', 'foto', 'aktif', 'urutan']),
-    ('BRT', 'Berita', 'kanan', ['id_berita', 'judul', 'slug', 'kategori', 'ringkasan', 'isi', 'gambar', 'tanggal', 'status', 'sorotan']),
-    ('PRS', 'Prestasi', 'kanan', ['id_prestasi', 'nama_prestasi', 'peraih', 'tingkat', 'tahun', 'deskripsi', 'foto']),
+    ('BRT', 'Berita', 'kanan', ['id_berita', 'judul', 'slug', 'kategori', 'ringkasan', 'isi', 'gambar', 'tanggal', 'status', 'sorotan', 'tautan', 'tampil_galeri']),
+    ('PRS', 'Prestasi', 'kanan', ['id_prestasi', 'nama_prestasi', 'peraih', 'tingkat', 'tahun', 'deskripsi', 'foto', 'tautan', 'tampil_galeri']),
     ('GAL', 'Galeri', 'kanan', ['id_galeri', 'judul', 'kategori', 'foto']),
+    ('SLD', 'Slide Beranda', 'kanan', ['id_slide', 'foto', 'keterangan', 'urutan', 'fokus_x', 'fokus_y']),
     ('PGM', 'Pengumuman', 'kanan', ['id_pengumuman', 'teks', 'tautan', 'tampil_sampai', 'aktif']),
     ('DOK', 'Dokumen & Tautan', 'kanan', ['id_dokumen', 'judul', 'kategori', 'tipe (file/tautan)', 'file_url']),
     ('SPM', 'Info SPMB', 'kanan', ['id_spmb', 'tahun_ajaran', 'status', 'kuota', 'link_portal', 'persyaratan']),
@@ -22,7 +23,7 @@ ENT = [
     ('SAR', 'Sarana & Barang', 'kiri', ['id_sarana', 'nama_sarana', 'kode_barang', 'kategori', 'spesifikasi', 'kapasitas', 'jumlah', 'status']),
     ('DLM', 'Pendaftaran Lomba', 'kiri', ['id_daftar_lomba', 'kode_unik', 'nama', 'asal_instansi', 'kelas', 'no_hp', 'judul_karya', 'file_karya', 'nama_file_asli', 'setuju_data', 'status', 'catatan_panitia', 'juara']),
     ('DKG', 'Pendaftaran Kegiatan', 'kiri', ['id_daftar_kegiatan', 'kode_unik', 'nama', 'asal_instansi', 'no_hp', 'setuju_data', 'status', 'catatan_admin']),
-    ('RSV', 'Reservasi Sarana', 'kiri', ['id_reservasi', 'kode_unik', 'nama', 'jabatan', 'unit', 'no_hp', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data', 'status', 'catatan_admin']),
+    ('RSV', 'Reservasi Sarana', 'kiri', ['id_reservasi', 'kode_unik', 'nama', 'jabatan', 'unit', 'no_hp', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data', 'status', 'catatan_admin', 'dikembalikan_pada']),
     ('ITM', 'Item Peminjaman', 'kiri', ['id_item', 'jumlah']),
     ('KUN', 'Kunjungan', 'kiri', ['id_kunjungan', 'kode_unik', 'nama', 'instansi', 'no_hp', 'jenis_kunjungan', 'tanggal', 'keperluan', 'file_surat', 'nama_file_surat', 'setuju_data', 'status', 'jadwal_konfirmasi', 'catatan_admin']),
     ('LOG', 'Log Aktivitas', 'kanan', ['id_log', 'nama_akun', 'peran', 'aksi', 'modul', 'objek', 'kolom', 'ip', 'waktu']),
@@ -41,7 +42,7 @@ REL = [
 KONSEPTUAL = {'R1', 'R4', 'R10'}
 
 GARIS = [
-    ('ADM', '1', 'R1'), ('R1', '1', 'PRF'), ('R1', 'N', 'GUR'), ('R1', 'N', 'PRS'), ('R1', 'N', 'GAL'),
+    ('ADM', '1', 'R1'), ('R1', '1', 'PRF'), ('R1', 'N', 'GUR'), ('R1', 'N', 'PRS'), ('R1', 'N', 'GAL'), ('R1', 'N', 'SLD'),
     ('R1', 'N', 'PGM'), ('R1', 'N', 'SPM'), ('R1', 'N', 'DOK'),
     ('ADM', '1', 'R2'), ('R2', 'N', 'BRT'),
     ('SPM', '1', 'R3'), ('R3', 'N', 'JSP'),
@@ -58,7 +59,13 @@ GARIS = [
 o = ['%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 150, "padding": 6, "curve": "basis"}}}%%',
      'flowchart LR',
      '    %% ==========================================',
-     '    %% ERD v5 - sesuai database terbaru (migration Laravel), 20 entitas = 20 tabel, 11 kunci asing',
+     '    %% ERD v6 - sesuai database terbaru (migration Laravel), 21 entitas = 21 tabel, 11 kunci asing',
+     '    %% Perubahan dari v5:',
+     '    %%   - Entitas baru Slide Beranda (slide_beranda): foto penggeser di beranda, dikelola Operator (relasi konsep)',
+     '    %%   - Profil Sekolah: tambah youtube_url, mars_audio, wa_operator (nomor WhatsApp operator untuk pengunjung yang lupa kode)',
+     '    %%   - Berita dan Prestasi: tambah tautan (tautan terkait) dan tampil_galeri (foto ikut tampil di Galeri)',
+     '    %%   - Reservasi Sarana: tambah dikembalikan_pada (penanda sudah dikembalikan, membebaskan stok)',
+     '    %%   - Admin: email menjadi opsional (login tetap lewat username)',
      '    %% Perubahan dari v4:',
      '    %%   - Entitas baru Item Peminjaman (reservasi_item): satu peminjaman memuat sampai 5 sarana/barang beserta jumlahnya',
      '    %%   - Sarana & Barang: tambah kode_barang, spesifikasi, jumlah (stok); relasi Digunakan diganti Dipinjam (ke Item Peminjaman)',

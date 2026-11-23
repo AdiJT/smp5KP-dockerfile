@@ -13,7 +13,7 @@ for node in ast.parse(open('tools/buat-erd.py', encoding='utf-8').read()).body:
 NAMA = {'ADM': 'ADMIN', 'PRF': 'PROFIL_SEKOLAH', 'GUR': 'GURU_STAF', 'BRT': 'BERITA', 'PRS': 'PRESTASI', 'GAL': 'GALERI',
         'PGM': 'PENGUMUMAN', 'DOK': 'DOKUMEN', 'SPM': 'SPMB', 'JSP': 'JADWAL_SPMB', 'LMB': 'LOMBA', 'KGT': 'KEGIATAN',
         'SAR': 'SARANA', 'ITM': 'RESERVASI_ITEM', 'DLM': 'PENDAFTARAN_LOMBA', 'DKG': 'PENDAFTARAN_KEGIATAN', 'RSV': 'RESERVASI_SARANA',
-        'KUN': 'KUNJUNGAN', 'LOG': 'LOG_AKTIVITAS', 'PGT': 'PENGATURAN'}
+        'KUN': 'KUNJUNGAN', 'LOG': 'LOG_AKTIVITAS', 'PGT': 'PENGATURAN', 'SLD': 'SLIDE_BERANDA'}
 # kolom kunci asing yang ditambahkan per entitas: (nama kolom, tabel induk)
 FK = {'BRT': [('user_id', 'ADM')], 'JSP': [('spmb_id', 'SPM')], 'DLM': [('lomba_id', 'LMB'), ('diverifikasi_oleh', 'ADM')],
       'DKG': [('kegiatan_id', 'KGT'), ('diverifikasi_oleh', 'ADM')], 'RSV': [('diverifikasi_oleh', 'ADM')], 'ITM': [('reservasi_id', 'RSV'), ('sarana_id', 'SAR')],
@@ -24,13 +24,13 @@ REL = [('ADM', '|o--o{', 'BRT', 'menulis'), ('SPM', '||--o{', 'JSP', 'memiliki')
        ('ADM', '|o--o{', 'KUN', 'memverifikasi'), ('ADM', '|o--o{', 'DLM', 'memverifikasi'),
        ('ADM', '|o--o{', 'DKG', 'memverifikasi'), ('ADM', '|o--o{', 'RSV', 'memverifikasi'),
        ('ADM', '|o--o{', 'LOG', 'menghasilkan')]
-REL += [('ADM', '||..o{', k, 'mengelola') for k in ('PRF', 'GUR', 'PRS', 'GAL', 'PGM', 'SPM', 'DOK', 'LMB', 'KGT', 'SAR', 'PGT')]
+REL += [('ADM', '||..o{', k, 'mengelola') for k in ('PRF', 'GUR', 'PRS', 'GAL', 'SLD', 'PGM', 'SPM', 'DOK', 'LMB', 'KGT', 'SAR', 'PGT')]
 
 def tipe(a):
     if a.startswith(('tanggal', 'tampil_sampai', 'deadline')) or a in ('waktu',): return 'datetime' if a == 'waktu' else 'date'
-    if a.startswith('jam') or a == 'jadwal_konfirmasi': return 'time' if a.startswith('jam') else 'datetime'
-    if a in ('aktif', 'setuju_data'): return 'boolean'
-    if a in ('kuota', 'kapasitas', 'tahun', 'urutan'): return 'int'
+    if a.startswith('jam') or a in ('jadwal_konfirmasi', 'dikembalikan_pada'): return 'time' if a.startswith('jam') else 'datetime'
+    if a in ('aktif', 'setuju_data', 'sorotan', 'tampil_galeri'): return 'boolean'
+    if a in ('kuota', 'kapasitas', 'tahun', 'urutan', 'jumlah', 'fokus_x', 'fokus_y'): return 'int'
     if a in ('isi', 'sejarah', 'visi', 'misi', 'sambutan', 'persyaratan', 'deskripsi', 'keperluan', 'struktur_organisasi'): return 'text'
     return 'string'
 
