@@ -3,13 +3,15 @@
 namespace App\Http\Requests;
 
 use App\Models\Sarana;
+use App\Support\Ketersediaan;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Form publik peminjaman sarana/barang (pemohon tidak login), maks 5 baris barang.
- * Sengaja TANPA cek bentrok jadwal otomatis: admin memeriksa manual (batasan sistem).
- * Yang dicek hanya jumlah yang diminta tidak melebihi stok barang.
+ * Jumlah yang diminta tidak boleh melebihi stok yang MASIH TERSEDIA pada tanggal (dan jam) itu: stok dikurangi
+ * pengajuan yang sudah disetujui admin dan belum dikembalikan (lihat App\Support\Ketersediaan). Untuk ruang, ini
+ * sekaligus mencegah bentrok jadwal. Persetujuan tetap di tangan admin.
  */
 class ReservasiRequest extends FormRequest
 {
@@ -50,19 +52,32 @@ class ReservasiRequest extends FormRequest
         ];
     }
 
-    /** Jumlah yang diminta tidak boleh melebihi stok sarana/barang. */
+    /** Jumlah yang diminta tidak boleh melebihi stok yang masih tersedia pada tanggal dan jam itu. */
     public function after(): array
     {
         return [function ($validator) {
-            if ($validator->errors()->has('item') || $validator->errors()->hasAny(['item.*.sarana_id', 'item.*.jumlah'])) {
+            if ($validator->errors()->has('item') || $validator->errors()->hasAny(['item.*.sarana_id', 'item.*.jumlah', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai'])) {
                 return;
             }
             $sarana = Sarana::whereIn('id', collect($this->input('item'))->pluck('sarana_id'))->get()->keyBy('id');
+            $tersedia = Ketersediaan::hitung($sarana, $this->input('tanggal'), $this->input('tanggal_kembali'), $this->input('jam_mulai'), $this->input('jam_selesai'));
+
             foreach ((array) $this->input('item') as $i => $baris) {
                 $s = $sarana[$baris['sarana_id']] ?? null;
-                if ($s && (int) $baris['jumlah'] > $s->jumlah) {
-                    $validator->errors()->add("item.$i.jumlah", "Jumlah {$s->nama_sarana} maksimal {$s->jumlah}.");
+                $info = $s ? $tersedia[$s->id] : null;
+                if (! $s || (int) $baris['jumlah'] <= $info['tersisa']) {
+                    continue;
                 }
+                if ($s->kategori === 'ruang') {
+                    $pesan = "{$s->nama_sarana} sudah dipakai pada jadwal tersebut (ada pengajuan lain yang disetujui). Pilih tanggal atau jam lain.";
+                } elseif ($info['terpakai'] === 0) {
+                    $pesan = "Jumlah {$s->nama_sarana} maksimal {$s->jumlah}.";
+                } elseif ($info['tersisa'] === 0) {
+                    $pesan = "{$s->nama_sarana} tidak tersedia pada tanggal tersebut (stok {$s->jumlah}, semuanya sudah disetujui dipinjam).";
+                } else {
+                    $pesan = "{$s->nama_sarana} yang tersedia pada tanggal tersebut hanya {$info['tersisa']} (stok {$s->jumlah}, {$info['terpakai']} sudah disetujui dipinjam).";
+                }
+                $validator->errors()->add("item.$i.jumlah", $pesan);
             }
         }];
     }

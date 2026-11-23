@@ -100,7 +100,7 @@
             @forelse ($lomba as $l)
               <div class="mt-16">
                 <strong class="small">{{ $l->nama_lomba }}</strong>
-                <div class="tiny muted">{{ $l->namaKategori() }} &bull; tutup {{ $l->deadline->translatedFormat('j F Y') }}@if ($l->kuota) &bull; kuota {{ $l->kuota }}@endif</div>
+                <div class="tiny muted">{{ $l->namaKategori() }} &bull; tutup {{ $l->deadline->translatedFormat('j F Y') }}@if ($l->kuota) &bull; sisa {{ max(0, $l->kuota - $l->jumlahPendaftar()) }} dari {{ $l->kuota }} kuota @endif</div>
                 @if ($l->deskripsi)<p class="tiny muted mt-8">{{ $l->deskripsi }}</p>@endif
               </div>
             @empty

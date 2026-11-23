@@ -100,7 +100,13 @@ class ReservasiTest extends TestCase
             ->assertRedirect("/admin/reservasi/{$r->id}");
         $this->assertSame('ditolak', $r->fresh()->status);
 
-        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1']);
+        // Ruang yang sama jam 09.00-11.00 sudah disetujui untuk pengajuan lain, jadi persetujuan yang bentrok diblokir.
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1'])->assertSessionHasErrors('stok');
+        $this->assertSame('ditolak', $r->fresh()->status);
+
+        // Setelah pengajuan lain dikembalikan, ruang kembali bebas dan persetujuan berhasil.
+        $lain->forceFill(['dikembalikan_pada' => now()])->save();
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1'])->assertSessionHasNoErrors();
         $r->refresh();
         $this->assertSame('disetujui', $r->status);
         $this->assertSame($admin->id, $r->diverifikasi_oleh);
@@ -215,7 +221,7 @@ class ReservasiTest extends TestCase
 
         $this->actingAs($admin)->get("/admin/reservasi/{$r->id}")->assertOk()
             ->assertSee($lain->kode_unik)->assertDontSee($jauh->kode_unik)
-            ->assertSee('Stok 5; sudah disetujui dipinjam pada rentang ini: 2');
+            ->assertSee('Stok 5; terpakai pengajuan lain yang disetujui (hari terpadat): 2; tersisa 3');
     }
 
     public function test_pengingat_jatuh_tempo_tampil_dengan_tautan_wa_dan_hanya_untuk_yang_disetujui(): void
@@ -255,5 +261,106 @@ class ReservasiTest extends TestCase
         $menunggu = $this->reservasi($s, 'menunggu');
         $this->actingAs($admin)->put(route('admin.reservasi.kembali', $menunggu))->assertForbidden();
         $this->actingAs(User::factory()->create(['peran' => ['berita']]))->put(route('admin.reservasi.kembali', $lama))->assertForbidden();
+    }
+
+    private function ajukan(Sarana $s, int $jumlah, array $ubah = [])
+    {
+        return $this->post('/reservasi', $this->data($s, ['item' => [['sarana_id' => $s->id, 'jumlah' => $jumlah]]] + $ubah));
+    }
+
+    public function test_pengaju_hanya_bisa_meminjam_stok_yang_tersisa_setelah_yang_disetujui(): void
+    {
+        $laptop = $this->sarana(['nama_sarana' => 'Laptop', 'kategori' => 'alat', 'jumlah' => 3]);
+        $hari = now()->addDays(10)->toDateString();
+        $this->reservasi($laptop, 'disetujui', ['tanggal' => $hari, 'tanggal_kembali' => $hari], 2);
+
+        // Stok 3, 2 sudah disetujui: ajukan 5 atau 2 ditolak, ajukan 1 diterima.
+        $this->ajukan($laptop, 5, ['tanggal' => $hari, 'tanggal_kembali' => $hari])->assertSessionHasErrors('item.0.jumlah');
+        $this->ajukan($laptop, 2, ['tanggal' => $hari, 'tanggal_kembali' => $hari])->assertSessionHasErrors('item.0.jumlah');
+        $pesan = session('errors')->first('item.0.jumlah');
+        $this->assertStringContainsString('hanya 1', $pesan);
+        $this->assertStringContainsString('2 sudah disetujui', $pesan);
+        $this->flushSession();
+        $this->ajukan($laptop, 1, ['tanggal' => $hari, 'tanggal_kembali' => $hari])->assertSessionHasNoErrors();
+
+        // Pengajuan yang masih menunggu TIDAK mengurangi stok: stok 3 tetap bisa diajukan penuh di hari lain.
+        $lain = now()->addDays(20)->toDateString();
+        $this->ajukan($laptop, 3, ['tanggal' => $lain, 'tanggal_kembali' => $lain])->assertSessionHasNoErrors();
+        $this->ajukan($laptop, 3, ['tanggal' => $lain, 'tanggal_kembali' => $lain])->assertSessionHasNoErrors();
+
+        // Habis total pada hari itu.
+        $this->reservasi($laptop, 'disetujui', ['tanggal' => $lain, 'tanggal_kembali' => $lain], 3);
+        $this->ajukan($laptop, 1, ['tanggal' => $lain, 'tanggal_kembali' => $lain])->assertSessionHasErrors('item.0.jumlah');
+        $this->assertStringContainsString('tidak tersedia', session('errors')->first('item.0.jumlah'));
+    }
+
+    public function test_stok_dihitung_per_hari_dan_dikembalikan_membebaskan_stok(): void
+    {
+        $laptop = $this->sarana(['nama_sarana' => 'Laptop', 'kategori' => 'alat', 'jumlah' => 3]);
+        $d = fn (int $n) => now()->addDays($n)->toDateString();
+        // Dua pengajuan disetujui yang TIDAK pernah bersamaan: hari ke-10 (2 unit) dan hari ke-14 (2 unit).
+        $a = $this->reservasi($laptop, 'disetujui', ['tanggal' => $d(10), 'tanggal_kembali' => $d(10)], 2);
+        $this->reservasi($laptop, 'disetujui', ['tanggal' => $d(14), 'tanggal_kembali' => $d(14)], 2);
+
+        // Meminjam 1 unit selama hari ke-10 sampai 14: puncaknya 2 per hari (bukan 4), jadi tersisa 1 dan lolos.
+        $this->ajukan($laptop, 1, ['tanggal' => $d(10), 'tanggal_kembali' => $d(14)])->assertSessionHasNoErrors();
+        // 2 unit tidak lolos karena pada hari ke-10 hanya tersisa 1.
+        $this->ajukan($laptop, 2, ['tanggal' => $d(10), 'tanggal_kembali' => $d(14)])->assertSessionHasErrors('item.0.jumlah');
+        $this->flushSession();
+        // Di antaranya (hari ke-12) tidak ada yang dipakai: 3 unit boleh.
+        $this->ajukan($laptop, 3, ['tanggal' => $d(12), 'tanggal_kembali' => $d(12)])->assertSessionHasNoErrors();
+
+        // Sudah dikembalikan = stok bebas lagi.
+        $a->forceFill(['dikembalikan_pada' => now()])->save();
+        $this->ajukan($laptop, 3, ['tanggal' => $d(10), 'tanggal_kembali' => $d(10)])->assertSessionHasNoErrors();
+    }
+
+    public function test_ruang_tidak_bisa_dipesan_bila_jadwalnya_bentrok_dengan_yang_disetujui(): void
+    {
+        $aula = $this->sarana();
+        $hari = now()->addDays(8)->toDateString();
+        $this->reservasi($aula, 'disetujui', ['tanggal' => $hari, 'tanggal_kembali' => $hari, 'jam_mulai' => '08:00', 'jam_selesai' => '10:00']);
+        $coba = fn (array $u) => $this->ajukan($aula, 1, ['tanggal' => $hari, 'tanggal_kembali' => $hari] + $u);
+
+        $coba(['jam_mulai' => '09:00', 'jam_selesai' => '11:00'])->assertSessionHasErrors('item.0.jumlah'); // beririsan
+        $this->assertStringContainsString('sudah dipakai', session('errors')->first('item.0.jumlah'));
+        $coba(['jam_mulai' => '07:00', 'jam_selesai' => '12:00'])->assertSessionHasErrors('item.0.jumlah'); // membungkus
+        $coba(['jam_mulai' => '', 'jam_selesai' => ''])->assertSessionHasErrors('item.0.jumlah');             // seharian
+        $this->flushSession();
+        $coba(['jam_mulai' => '10:00', 'jam_selesai' => '12:00'])->assertSessionHasNoErrors();              // bersebelahan, tidak bentrok
+        $coba(['jam_mulai' => '06:00', 'jam_selesai' => '08:00'])->assertSessionHasNoErrors();
+    }
+
+    public function test_admin_tidak_bisa_menyetujui_dua_pengajuan_yang_melampaui_stok(): void
+    {
+        $admin = User::factory()->create();
+        $laptop = $this->sarana(['nama_sarana' => 'Laptop', 'kategori' => 'alat', 'jumlah' => 3]);
+        $hari = now()->addDays(10)->toDateString();
+        $a = $this->reservasi($laptop, 'menunggu', ['tanggal' => $hari, 'tanggal_kembali' => $hari], 2);
+        $b = $this->reservasi($laptop, 'menunggu', ['tanggal' => $hari, 'tanggal_kembali' => $hari], 2);
+
+        $this->actingAs($admin)->put("/admin/reservasi/{$a->id}", ['aksi' => 'setujui', 'sudah_cek' => '1'])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->put("/admin/reservasi/{$b->id}", ['aksi' => 'setujui', 'sudah_cek' => '1'])->assertSessionHasErrors('stok');
+        $this->assertSame('menunggu', $b->fresh()->status);
+        $this->actingAs($admin)->get("/admin/reservasi/{$b->id}")->assertSee('tersisa 1');
+
+        // Menolak tetap boleh.
+        $this->actingAs($admin)->put("/admin/reservasi/{$b->id}", ['aksi' => 'tolak', 'catatan_admin' => 'Stok habis.'])->assertSessionHasNoErrors();
+        $this->assertSame('ditolak', $b->fresh()->status);
+    }
+
+    public function test_endpoint_ketersediaan_menampilkan_stok_tersisa_tanpa_data_pemohon(): void
+    {
+        $laptop = $this->sarana(['nama_sarana' => 'Laptop', 'kategori' => 'alat', 'jumlah' => 3]);
+        $hari = now()->addDays(10)->toDateString();
+        $this->reservasi($laptop, 'disetujui', ['nama' => 'Rahasia Pemohon', 'tanggal' => $hari, 'tanggal_kembali' => $hari], 2);
+
+        $this->getJson('/reservasi/ketersediaan?tanggal='.$hari)->assertOk()->assertExactJson([(string) $laptop->id => ['stok' => 3, 'terpakai' => 2, 'tersisa' => 1]])->assertDontSee('Rahasia');
+        // Tanggal lain atau tanpa tanggal: stok penuh.
+        $this->getJson('/reservasi/ketersediaan?tanggal='.now()->addDays(30)->toDateString())->assertOk()->assertJsonPath($laptop->id.'.tersisa', 3);
+        $this->getJson('/reservasi/ketersediaan')->assertOk()->assertJsonPath($laptop->id.'.tersisa', 3);
+        $this->getJson('/reservasi/ketersediaan?tanggal=bukan-tanggal')->assertOk()->assertJsonPath($laptop->id.'.tersisa', 3);
+        // Form memuat alamat endpoint untuk pembaruan langsung.
+        $this->get('/reservasi')->assertOk()->assertSee('data-ketersediaan-url', false)->assertSee('data-sisa-info', false);
     }
 }

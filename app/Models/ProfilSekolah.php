@@ -90,6 +90,18 @@ class ProfilSekolah extends Model
         return $daftar ?: ['https://www.youtube-nocookie.com/embed/videoseries?list=UU'.substr(self::KANAL_YOUTUBE, 2)];
     }
 
+    /** Tautan WhatsApp ke operator untuk pengunjung yang lupa kode pengajuan; null bila nomornya belum diisi. */
+    public function linkWaOperator(): ?string
+    {
+        if (blank($this->wa_operator)) {
+            return null;
+        }
+        $nomor = preg_replace('/^(\+?62|0)/', '62', preg_replace('/\D/', '', $this->wa_operator));
+        $pesan = 'Halo operator SMPN 5 Kupang, saya lupa kode pengajuan saya. Nama pengaju: ..., layanan: ..., nomor HP yang saya pakai saat mengajukan: ...';
+
+        return 'https://wa.me/'.$nomor.'?text='.rawurlencode($pesan);
+    }
+
     /** Misi ditulis satu baris satu butir. */
     public function daftarMisi(): array
     {

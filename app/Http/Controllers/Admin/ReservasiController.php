@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ReservasiSarana;
+use App\Models\Sarana;
+use App\Support\Ketersediaan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 class ReservasiController extends Controller
@@ -37,11 +40,8 @@ class ReservasiController extends Controller
             ->whereRaw('coalesce(tanggal_kembali, tanggal) >= ?', [$mulai->toDateString()])
             ->orderBy('tanggal')->orderBy('jam_mulai')->get();
 
-        // Per baris: stok vs jumlah yang sudah disetujui dipinjam pada rentang itu.
-        $stok = $reservasi->item->mapWithKeys(fn ($i) => [$i->sarana_id => [
-            'stok' => $i->sarana->jumlah,
-            'terpakai' => $lain->flatMap->item->where('sarana_id', $i->sarana_id)->sum('jumlah'),
-        ]]);
+        // Per baris: stok vs pemakaian terpadat (per hari) oleh pengajuan lain yang sudah disetujui pada rentang itu.
+        $stok = Ketersediaan::hitung($reservasi->item->pluck('sarana')->unique('id'), $mulai, $akhir, $reservasi->jam_mulai, $reservasi->jam_selesai, $reservasi->id);
 
         return view('admin.reservasi.show', ['reservasi' => $reservasi, 'jadwalLain' => $lain, 'stok' => $stok]);
     }
@@ -57,11 +57,36 @@ class ReservasiController extends Controller
             'catatan_admin.required_if' => 'Tulis alasan penolakan agar pemohon tahu.',
         ]);
 
-        $reservasi->forceFill([
-            'status' => $data['aksi'] === 'setujui' ? 'disetujui' : 'ditolak',
-            'catatan_admin' => $data['catatan_admin'] ?? null,
-            'diverifikasi_oleh' => $request->user()->id,
-        ])->save();
+        // Menyetujui diperiksa ulang terhadap pengajuan lain yang sudah disetujui. Baris sarana dikunci selama
+        // pemeriksaan supaya dua admin yang menyetujui bersamaan tidak melampaui stok.
+        $kurang = DB::transaction(function () use ($data, $reservasi, $request) {
+            $reservasi->load('item.sarana');
+            $kurang = [];
+
+            if ($data['aksi'] === 'setujui') {
+                $sarana = Sarana::whereIn('id', $reservasi->item->pluck('sarana_id'))->lockForUpdate()->get();
+                $tersedia = Ketersediaan::hitung($sarana, $reservasi->tanggal, $reservasi->tanggal_kembali ?? $reservasi->tanggal, $reservasi->jam_mulai, $reservasi->jam_selesai, $reservasi->id);
+                foreach ($reservasi->item as $i) {
+                    if ($i->jumlah > $tersedia[$i->sarana_id]['tersisa']) {
+                        $kurang[] = $i->sarana->nama_sarana.': diminta '.$i->jumlah.', tersisa '.$tersedia[$i->sarana_id]['tersisa'].' (sudah disetujui untuk pengajuan lain)';
+                    }
+                }
+            }
+
+            if ($kurang === []) {
+                $reservasi->forceFill([
+                    'status' => $data['aksi'] === 'setujui' ? 'disetujui' : 'ditolak',
+                    'catatan_admin' => $data['catatan_admin'] ?? null,
+                    'diverifikasi_oleh' => $request->user()->id,
+                ])->save();
+            }
+
+            return $kurang;
+        });
+
+        if ($kurang !== []) {
+            return back()->withErrors(['stok' => 'Tidak bisa disetujui, stok atau jadwal tidak mencukupi. '.implode('; ', $kurang).'.']);
+        }
 
         return redirect()->route('admin.reservasi.show', $reservasi)->with('sukses', 'Verifikasi disimpan.');
     }

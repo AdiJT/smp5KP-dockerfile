@@ -16,7 +16,7 @@ class KunjunganTest extends TestCase
         return array_merge([
             'nama' => 'Yohanes Tefa',
             'instansi' => 'Dinas Pendidikan Kota Kupang',
-            'jenis_kunjungan' => 'perpustakaan',
+            'jenis_kunjungan' => 'dinas',
             'no_hp' => '0812-3456 7890',
             'tanggal' => now()->addDays(3)->toDateString(),
             'keperluan' => 'Koordinasi program literasi.',
@@ -162,5 +162,18 @@ class KunjunganTest extends TestCase
         $this->actingAs($admin)->get('/admin/kunjungan')->assertOk()->assertSee('Pengunjung Menunggu')->assertSee('Pengunjung Ditolak');
         $this->actingAs($admin)->get('/admin/kunjungan?status=ditolak')->assertDontSee('Pengunjung Menunggu')->assertSee('Pengunjung Ditolak');
         $this->actingAs($admin)->get("/admin/kunjungan/{$a->id}")->assertOk()->assertSee($a->no_hp);
+    }
+
+    public function test_opsi_kunjungan_perpustakaan_sudah_tidak_ditawarkan_tetapi_data_lama_tetap_terbaca(): void
+    {
+        $this->get('/kunjungan')->assertOk()->assertDontSee('Kunjungan perpustakaan')->assertDontSee('value="perpustakaan"', false)
+            ->assertSee('Kunjungan dinas / instansi')->assertSee('Studi banding / penelitian');
+
+        $this->post('/kunjungan', $this->data(['jenis_kunjungan' => 'perpustakaan']))->assertSessionHasErrors('jenis_kunjungan');
+        $this->assertDatabaseCount('kunjungan', 0);
+
+        // Data lama dengan jenis itu tetap tampil dengan namanya, bukan kunci mentah.
+        $lama = Kunjungan::create($this->data(['jenis_kunjungan' => 'perpustakaan']) + ['setuju_data' => true]);
+        $this->assertSame('Kunjungan perpustakaan', $lama->namaJenis());
     }
 }

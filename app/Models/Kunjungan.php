@@ -21,10 +21,12 @@ class Kunjungan extends Model
     public const JENIS = [
         'dinas' => 'Kunjungan dinas / instansi',
         'studi' => 'Studi banding / penelitian',
-        'perpustakaan' => 'Kunjungan perpustakaan',
         'orang_tua' => 'Orang tua / wali murid',
         'lainnya' => 'Lainnya',
     ];
+
+    /** Jenis yang sudah tidak ditawarkan di form, tetapi masih dikenali pada data lama. */
+    public const JENIS_LAMA = ['perpustakaan' => 'Kunjungan perpustakaan'];
 
     protected $table = 'kunjungan';
 
@@ -40,7 +42,7 @@ class Kunjungan extends Model
 
     public function namaJenis(): string
     {
-        return self::JENIS[$this->jenis_kunjungan] ?? $this->jenis_kunjungan;
+        return self::JENIS[$this->jenis_kunjungan] ?? self::JENIS_LAMA[$this->jenis_kunjungan] ?? $this->jenis_kunjungan;
     }
 
     public function pengingat(): ?string

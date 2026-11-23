@@ -15,7 +15,10 @@ class ProfilRequest extends FormRequest
         if (preg_match('/<iframe[^>]*\ssrc\s*=\s*["\']([^"\']+)["\']/i', $peta, $m)) {
             $peta = html_entity_decode($m[1], ENT_QUOTES);
         }
-        $this->merge(['peta_embed' => $peta !== '' ? $peta : null]);
+        $this->merge([
+            'peta_embed' => $peta !== '' ? $peta : null,
+            'wa_operator' => preg_replace('/[\s\-]/', '', (string) $this->input('wa_operator')) ?: null,
+        ]);
     }
 
     public function rules(): array
@@ -40,6 +43,7 @@ class ProfilRequest extends FormRequest
             'mars_audio' => ['nullable', 'file', 'mimetypes:audio/mpeg', 'max:10240'],
             'judul_beranda' => ['nullable', 'string', 'max:150'],
             'teks_beranda' => ['nullable', 'string', 'max:300'],
+            'wa_operator' => ['nullable', 'regex:/^(\+62|62|0)8[0-9]{7,13}$/'],
             'npsn' => ['nullable', 'string', 'max:20'],
             'akreditasi' => ['nullable', 'string', 'max:30'],
             'nama_kepala_sekolah' => ['nullable', 'string', 'max:150'],
@@ -65,12 +69,13 @@ class ProfilRequest extends FormRequest
         return [
             'peta_embed.regex' => 'Tautan peta harus dari Google Maps (diawali https://www.google.com/maps). Tempel tautan embed atau kode iframe dari Google Maps.',
             'mars_audio.mimetypes' => 'Berkas Mars harus berformat MP3.',
+            'wa_operator.regex' => 'Nomor WhatsApp operator tidak valid. Gunakan format 08xx xxxx xxxx.',
             'uploaded' => ':attribute gagal diunggah. Kemungkinan melebihi batas unggah server (upload_max_filesize di php.ini). Perbesar batas itu lalu coba lagi.',
         ];
     }
 
     public function attributes(): array
     {
-        return ['npsn' => 'NPSN', 'peta_embed' => 'tautan peta', 'judul_beranda' => 'judul beranda', 'teks_beranda' => 'kalimat di bawah judul', 'foto_kepala_sekolah' => 'foto kepala sekolah', 'struktur_organisasi' => 'gambar struktur organisasi', 'foto_gedung' => 'foto gedung sekolah', 'foto_latar' => 'foto latar beranda', 'youtube_url' => 'tautan YouTube', 'mars_audio' => 'berkas Mars'];
+        return ['npsn' => 'NPSN', 'peta_embed' => 'tautan peta', 'judul_beranda' => 'judul beranda', 'teks_beranda' => 'kalimat di bawah judul', 'foto_kepala_sekolah' => 'foto kepala sekolah', 'struktur_organisasi' => 'gambar struktur organisasi', 'foto_gedung' => 'foto gedung sekolah', 'foto_latar' => 'foto latar beranda', 'youtube_url' => 'tautan YouTube', 'wa_operator' => 'nomor WhatsApp operator', 'mars_audio' => 'berkas Mars'];
     }
 }

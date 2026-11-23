@@ -38,6 +38,12 @@
                   <input id="akreditasi" name="akreditasi" type="text" maxlength="30" value="{{ old('akreditasi', $profil->akreditasi) }}" placeholder="mis. A">
                   <div class="error-text">{{ $errors->first('akreditasi') }}</div>
                 </div>
+                <div class="field {{ $errors->has('wa_operator') ? 'invalid' : '' }}">
+                  <label for="wa_operator">WhatsApp Operator</label>
+                  <input id="wa_operator" name="wa_operator" type="text" inputmode="tel" maxlength="20" value="{{ old('wa_operator', $profil->wa_operator) }}" placeholder="08xx xxxx xxxx">
+                  <div class="hint">Tampil di halaman Cek Status untuk pengunjung yang lupa kode pengajuan. Kosong = tidak tampil.</div>
+                  <div class="error-text">{{ $errors->first('wa_operator') }}</div>
+                </div>
                 <div class="field {{ $errors->has('email') ? 'invalid' : '' }}">
                   <label for="email">Email</label>
                   <input id="email" name="email" type="email" maxlength="150" value="{{ old('email', $profil->email) }}">

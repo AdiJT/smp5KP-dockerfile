@@ -265,4 +265,23 @@ class ProfilTest extends TestCase
         Storage::disk('public')->assertMissing($path);
         $this->get('/')->assertDontSee('marsTombol');
     }
+
+    public function test_nomor_whatsapp_operator_tampil_di_cek_status_bila_diisi(): void
+    {
+        $op = User::factory()->create();
+        $this->get('/cek-status')->assertOk()->assertDontSee('Lupa kode pengajuan?');
+
+        $this->actingAs($op)->put('/admin/profil', $this->data(['wa_operator' => '0812-3456 7890']))->assertSessionHasNoErrors();
+        $this->assertSame('081234567890', ProfilSekolah::first()->wa_operator);
+        $this->get('/cek-status')->assertOk()->assertSee('Lupa kode pengajuan?')->assertSee('081234567890')
+            ->assertSee('https://wa.me/6281234567890?text=', false);
+
+        // Tidak valid ditolak; dikosongkan = hilang lagi.
+        $this->flushSession();
+        $this->actingAs($op)->put('/admin/profil', $this->data(['wa_operator' => 'abc']))->assertSessionHasErrors('wa_operator');
+        $this->flushSession();
+        $this->actingAs($op)->put('/admin/profil', $this->data(['wa_operator' => '']))->assertSessionHasNoErrors();
+        $this->assertNull(ProfilSekolah::first()->wa_operator);
+        $this->get('/cek-status')->assertDontSee('Lupa kode pengajuan?');
+    }
 }

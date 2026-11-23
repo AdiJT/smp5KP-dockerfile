@@ -316,12 +316,56 @@ function pasangSlide() {
   }
 }
 
+// Form peminjaman: stok/ruang yang tampil mengikuti tanggal dan jam yang dipilih (memperhitungkan pengajuan yang sudah disetujui).
+function pasangKetersediaan() {
+  var form = document.querySelector('[data-ketersediaan-url]');
+  if (!form) return;
+  var url = form.dataset.ketersediaanUrl, timer = null;
+  var tgl = form.querySelector('#tanggal'), kmb = form.querySelector('#tanggal_kembali'), jm = form.querySelector('#jam_mulai'), js = form.querySelector('#jam_selesai');
+  var baris = [].slice.call(form.querySelectorAll('select[name^="item["]'));
+
+  function terapkan(data) {
+    baris.forEach(function (sel) {
+      var info = sel.closest('.field').querySelector('[data-sisa-info]');
+      var jumlah = sel.closest('.grid-2-sm').querySelector('[data-jumlah]');
+      [].slice.call(sel.options).forEach(function (o) {
+        if (!o.value) return;
+        var d = data[o.value], ruang = o.dataset.kat === 'ruang';
+        if (!d) { o.textContent = o.dataset.dasar + (ruang ? '' : ' (stok ' + o.dataset.stok + ')'); o.disabled = false; return; }
+        var tersisa = d.tersisa;
+        o.disabled = tersisa <= 0;
+        o.textContent = o.dataset.dasar + (ruang ? (tersisa <= 0 ? ' - sudah dipakai pada jadwal itu' : '') : (tersisa <= 0 ? ' - habis pada tanggal itu' : ' (tersisa ' + tersisa + ' dari ' + d.stok + ')'));
+        if (sel.value === o.value) {
+          if (tersisa <= 0) sel.value = '';
+          if (jumlah) { if (ruang) { jumlah.value = 1; } jumlah.max = Math.max(tersisa, 1); if (+jumlah.value > tersisa && tersisa > 0) jumlah.value = tersisa; }
+        }
+      });
+      var dipilih = sel.options[sel.selectedIndex];
+      if (info) {
+        var d2 = dipilih && dipilih.value ? data[dipilih.value] : null;
+        info.textContent = d2 ? (dipilih.dataset.kat === 'ruang' ? (d2.tersisa > 0 ? 'Ruang tersedia pada jadwal ini.' : '') : 'Tersisa ' + d2.tersisa + ' dari ' + d2.stok + ' pada tanggal ini.') : '';
+      }
+    });
+  }
+  function muat() {
+    if (!tgl || !tgl.value) { terapkan({}); return; }
+    var q = new URLSearchParams({ tanggal: tgl.value, tanggal_kembali: (kmb && kmb.value) || tgl.value, jam_mulai: (jm && jm.value) || '', jam_selesai: (js && js.value) || '' });
+    fetch(url + '?' + q.toString(), { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : {}; }).then(terapkan).catch(function () {});
+  }
+  function tunda() { clearTimeout(timer); timer = setTimeout(muat, 250); }
+  [tgl, kmb, jm, js].forEach(function (el) { if (el) { el.addEventListener('change', tunda); el.addEventListener('input', tunda); } });
+  baris.forEach(function (sel) { sel.addEventListener('change', tunda); });
+  muat();
+}
+
 function mulai() {
   inisialisasi();
   pasangMars();
   pasangSambutan();
   pasangMenuProfil();
   pasangSlide();
+  pasangKetersediaan();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();
 

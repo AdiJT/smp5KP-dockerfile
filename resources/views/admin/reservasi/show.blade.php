@@ -2,7 +2,7 @@
 
 @section('title', 'Verifikasi Reservasi')
 @section('judul', 'Verifikasi Peminjaman')
-@section('subjudul', 'Sistem tidak memblokir bentrok otomatis. Periksa jadwal dan stok sebelum menyetujui.')
+@section('subjudul', 'Sistem menolak persetujuan bila stok atau jadwal sudah terpakai pengajuan lain yang disetujui. Periksa tetap dilakukan sebelum menyetujui.')
 
 @section('content')
         @if (session('sukses'))
@@ -19,7 +19,7 @@
                 <div><dt>Sarana / Barang</dt><dd>
                   @foreach ($reservasi->item as $i)
                     <span style="display:block;margin-bottom:6px">{{ $i->sarana->nama_sarana }}@if ($i->sarana->kode_barang) <span class="tiny muted">({{ $i->sarana->kode_barang }})</span>@endif &times; {{ $i->jumlah }}
-                      @if ($i->sarana->kategori === 'alat')<span class="tiny muted" style="display:block">Stok {{ $i->sarana->jumlah }}; sudah disetujui dipinjam pada rentang ini: {{ $stok[$i->sarana_id]['terpakai'] }}</span>@endif
+                      @if ($i->sarana->kategori === 'alat')<span class="tiny muted" style="display:block">Stok {{ $i->sarana->jumlah }}; terpakai pengajuan lain yang disetujui (hari terpadat): {{ $stok[$i->sarana_id]['terpakai'] }}; tersisa {{ $stok[$i->sarana_id]['tersisa'] }}</span>@endif
                     </span>
                   @endforeach
                 </dd></div>
@@ -53,9 +53,11 @@
           <form class="card" method="POST" action="{{ route('admin.reservasi.update', $reservasi) }}">
             @csrf @method('PUT')
             <h3>Keputusan</h3>
-            @if ($errors->any())
+            @error('stok')
+              <div class="note-box note-danger" role="alert">{{ $message }}</div>
+            @elseif ($errors->any())
               <div class="note-box note-danger" role="alert">Periksa kembali isian yang bertanda merah.</div>
-            @endif
+            @enderror
             <div class="field mt-16 {{ $errors->has('sudah_cek') ? 'invalid' : '' }}">
               <div class="check">
                 <input id="sudah_cek" name="sudah_cek" type="checkbox" value="1">

@@ -28,6 +28,12 @@
           @else
             <p class="hint mt-8">Kode terdiri dari 3 huruf awalan layanan dan 8 karakter acak. Satu kolom untuk semua layanan.</p>
           @enderror
+          @if ($profil->linkWaOperator())
+            <div class="note-box note-info mt-16" id="lupa-kode">
+              <strong>Lupa kode pengajuan?</strong>
+              <p class="small mt-8">Hubungi operator lewat WhatsApp di <a href="{{ $profil->linkWaOperator() }}" target="_blank" rel="noopener"><strong>{{ $profil->wa_operator }}</strong></a>. Sebutkan nama pengaju, layanan, dan nomor HP yang Anda pakai saat mengajukan.</p>
+            </div>
+          @endif
         </div>
 
         <div style="max-width:760px;margin:0 auto">
@@ -99,7 +105,7 @@
 
         <div class="center mt-24">
           <a class="btn btn-text" href="{{ route('kunjungan.create') }}">Ajukan kunjungan lain</a>
-          <p class="tiny muted mt-8">Kode tidak ditemukan? Periksa kembali atau hubungi Tata Usaha.</p>
+          <p class="tiny muted mt-8">Kode tidak ditemukan? Periksa kembali @if ($profil->linkWaOperator()) atau <a href="{{ $profil->linkWaOperator() }}" target="_blank" rel="noopener">hubungi operator lewat WhatsApp</a> @else atau hubungi Tata Usaha @endif .</p>
         </div>
       </div>
     </section>

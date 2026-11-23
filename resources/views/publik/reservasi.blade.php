@@ -14,7 +14,7 @@
 
     <section class="section">
       <div class="container split-form">
-        <form class="card" method="POST" action="{{ route('reservasi.store') }}">
+        <form class="card" method="POST" action="{{ route('reservasi.store') }}" data-ketersediaan-url="{{ route('reservasi.ketersediaan') }}">
           @csrf
           @include('partials.honeypot')
           <h2 style="font-size:20px">Data Peminjam</h2>
@@ -62,14 +62,18 @@
                   <select id="item_{{ $i }}" name="item[{{ $i }}][sarana_id]" @required($i === 0) @disabled($sarana->isEmpty())>
                     <option value="">{{ $sarana->isEmpty() ? 'Belum ada sarana atau barang yang bisa dipinjam' : ($i === 0 ? 'Pilih sarana / barang' : '(kosong)') }}</option>
                     @foreach ($sarana as $s)
-                      <option value="{{ $s->id }}" @selected((string) old("item.$i.sarana_id") === (string) $s->id)>{{ $s->nama_sarana }}{{ $s->kategori === 'ruang' ? ($s->kapasitas ? ' (ruang, kapasitas '.$s->kapasitas.')' : ' (ruang)') : ' (stok '.$s->jumlah.')' }}</option>
+                      @php
+                        $dasar = $s->nama_sarana.($s->kategori === 'ruang' ? ($s->kapasitas ? ' (ruang, kapasitas '.$s->kapasitas.')' : ' (ruang)') : '');
+                      @endphp
+                      <option value="{{ $s->id }}" data-dasar="{{ $dasar }}" data-kat="{{ $s->kategori }}" data-stok="{{ $s->jumlah }}" @selected((string) old("item.$i.sarana_id") === (string) $s->id)>{{ $dasar }}{{ $s->kategori === 'ruang' ? '' : ' (stok '.$s->jumlah.')' }}</option>
                     @endforeach
                   </select>
+                  <div class="hint" data-sisa-info aria-live="polite"></div>
                   <div class="error-text">{{ $errors->first("item.$i.sarana_id") }}</div>
                 </div>
                 <div class="field {{ $errors->has("item.$i.jumlah") ? 'invalid' : '' }}">
                   <label for="jumlah_{{ $i }}">Jumlah</label>
-                  <input id="jumlah_{{ $i }}" name="item[{{ $i }}][jumlah]" type="number" min="1" value="{{ old("item.$i.jumlah", 1) }}">
+                  <input id="jumlah_{{ $i }}" name="item[{{ $i }}][jumlah]" type="number" min="1" value="{{ old("item.$i.jumlah", 1) }}" data-jumlah>
                   <div class="error-text">{{ $errors->first("item.$i.jumlah") }}</div>
                 </div>
               </div>
@@ -111,7 +115,7 @@
             <div class="field {{ $errors->has('setuju') ? 'invalid' : '' }}">
               <div class="check">
                 <input id="setuju" name="setuju" type="checkbox" value="1" @checked(old('setuju')) required>
-                <label for="setuju">Saya memahami jadwal diverifikasi manual dan belum tentu tersedia.</label>
+                <label for="setuju">Saya memahami pengajuan baru berlaku setelah disetujui admin, dan stok yang tampil sudah memperhitungkan pengajuan yang disetujui.</label>
               </div>
               <div class="error-text">{{ $errors->first('setuju') }}</div>
             </div>
