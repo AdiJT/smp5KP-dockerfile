@@ -176,6 +176,11 @@ img, svg { display: block; }
 .hero-foto p.lead, .hero-foto .trust { color: rgba(255, 255, 255, .88); }
 .hero-foto .btn-outline { background: transparent; border-color: rgba(255, 255, 255, .7); color: #fff; }
 .hero-foto .btn-outline:hover { background: rgba(255, 255, 255, .14); }
+/* Desktop: foto latar memenuhi tinggi layar di bawah header; isi di tengah, bagian lain menyesuaikan. */
+@media (min-width: 901px) {
+  .hero-foto { min-height: calc(100vh - 82px); min-height: calc(100svh - 82px); display: flex; align-items: center; }
+  .hero-foto > .container { width: 100%; }
+}
 .running-text { background: rgba(10, 22, 52, .94); color: #fff; overflow: hidden; white-space: nowrap; font-size: 14px; font-weight: 600; border-top: 1px solid rgba(255, 255, 255, .15); }
 .running-track { display: inline-block; padding: 10px 0 10px 100%; animation: teks-berjalan var(--durasi, 25s) linear infinite; }
 .running-text:hover .running-track { animation-play-state: paused; }
