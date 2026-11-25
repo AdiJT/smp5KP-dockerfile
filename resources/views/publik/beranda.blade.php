@@ -34,7 +34,7 @@
 
     <section class="hero{{ $profil->foto_latar ? ' hero-foto' : '' }}" @if ($profil->foto_latar) style="--latar: url('{{ $profil->urlFoto('foto_latar') }}')" @endif>
       <img class="hero-logo" src="{{ asset('assets/img/logo.png') }}" alt="" aria-hidden="true">
-      <div class="container split">
+      <div class="container hero-isi">
         <div>
           <div class="eyebrow">Selamat datang</div>
           <h1 class="mt-8">{{ $profil->judulBeranda() }}</h1>
@@ -50,22 +50,6 @@
           <p class="trust">{{ collect([$profil->akreditasi ? 'Akreditasi '.$profil->akreditasi : null, $profil->npsn ? 'NPSN '.$profil->npsn : null])->filter()->implode(' • ') }}</p>
           @endif
         </div>
-        <div class="hero-media{{ $profil->foto_gedung ? ' punya-foto' : '' }}">
-          @if ($profil->foto_gedung)
-            <div class="media ratio-4-3 has-img"><img src="{{ $profil->urlFoto('foto_gedung') }}" alt="Gedung {{ $profil->nama_sekolah }}"></div>
-          @else
-          <div class="media ratio-4-3">
-            <div>
-              <svg class="media-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4"/></svg>
-              Foto: Gedung sekolah
-            </div>
-          </div>
-          @endif
-          <div class="floating-card">
-            <div><strong>SPMB 2027/2028</strong><span>Jadwal, jalur, dan persyaratan pendaftaran</span></div>
-            <a class="btn btn-text" href="{{ route('spmb') }}">Lihat informasi</a>
-          </div>
-        </div>
       </div>
     </section>
     @if (filled($teksBerjalan))
@@ -75,6 +59,27 @@
     @endif
 
     @include('partials.slide-beranda')
+
+    <section class="section-tight" id="gedung" aria-label="Gedung sekolah">
+      <div class="container">
+      <div class="gedung">
+        @if ($profil->foto_gedung)
+          <div class="media ratio-gedung has-img"><img src="{{ $profil->urlFoto('foto_gedung') }}" alt="Gedung {{ $profil->nama_sekolah }}"></div>
+        @else
+        <div class="media ratio-gedung">
+          <div>
+            <svg class="media-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4"/></svg>
+            Foto: Gedung sekolah
+          </div>
+        </div>
+        @endif
+        <div class="floating-card">
+          <div><strong>SPMB 2027/2028</strong><span>Jadwal, jalur, dan persyaratan pendaftaran</span></div>
+          <a class="btn btn-text" href="{{ route('spmb') }}">Lihat informasi</a>
+        </div>
+      </div>
+      </div>
+    </section>
 
     <section class="section" style="background:var(--surface);border-block:1px solid var(--border)">
       <div class="container">
