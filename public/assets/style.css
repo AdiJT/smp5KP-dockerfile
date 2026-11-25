@@ -176,10 +176,17 @@ img, svg { display: block; }
 .hero-foto p.lead, .hero-foto .trust { color: rgba(255, 255, 255, .88); }
 .hero-foto .btn-outline { background: transparent; border-color: rgba(255, 255, 255, .7); color: #fff; }
 .hero-foto .btn-outline:hover { background: rgba(255, 255, 255, .14); }
-/* Desktop: foto latar memenuhi tinggi layar di bawah header; isi di tengah, bagian lain menyesuaikan. */
+/* Desktop: foto latar memenuhi tinggi layar di bawah header. Isi turun ke bagian bawah dengan huruf lebih besar,
+   bagian atas dibiarkan memperlihatkan foto, sehingga tidak menumpuk di tengah. */
 @media (min-width: 901px) {
-  .hero-foto { min-height: calc(100vh - 82px); min-height: calc(100svh - 82px); display: flex; align-items: center; }
-  .hero-foto > .container { width: 100%; }
+  .hero-foto { min-height: calc(100vh - 82px); min-height: calc(100svh - 82px); display: flex; align-items: flex-end; padding: 0 0 clamp(40px, 9vh, 96px);
+    background-image: linear-gradient(to top, rgba(10, 22, 52, .9) 0%, rgba(10, 22, 52, .62) 45%, rgba(10, 22, 52, .38) 100%), var(--latar); }
+  .hero-foto > .container { width: 100%; align-items: end; }
+  .hero-foto h1 { font-size: clamp(42px, 4.6vw, 72px); line-height: 1.1; max-width: 820px; }
+  .hero-foto p.lead { font-size: clamp(17px, 1.5vw, 21px); max-width: 640px; }
+  .hero-foto .hero-actions { margin-top: 32px; }
+  .hero-foto .hero-actions .btn { padding: 14px 24px; font-size: 16px; }
+  .hero-foto .hero-media.punya-foto { width: 100%; max-width: 520px; }
 }
 .running-text { background: rgba(10, 22, 52, .94); color: #fff; overflow: hidden; white-space: nowrap; font-size: 14px; font-weight: 600; border-top: 1px solid rgba(255, 255, 255, .15); }
 .running-track { display: inline-block; padding: 10px 0 10px 100%; animation: teks-berjalan var(--durasi, 25s) linear infinite; }
