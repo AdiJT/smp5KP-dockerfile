@@ -2,7 +2,7 @@
 @if ($jatuhTempo->isNotEmpty())
   <section class="note-box note-warning" role="status" style="margin:0 0 20px">
     <strong>{{ $jatuhTempo->count() }} peminjaman hampir/sudah jatuh tempo</strong>
-    <p class="small mt-8">Ingatkan peminjam lewat WhatsApp. Tombol membuka WhatsApp berisi pesan siap kirim; Anda yang menekan kirim.</p>
+    <p class="small mt-8">Pengingat dikirim otomatis lewat email sekolah ke peminjam 3 hari sebelum jatuh tempo. Tandai &quot;Sudah Dikembalikan&quot; setelah barang diterima.</p>
     <div class="stack-24 mt-16" style="gap:12px">
       @foreach ($jatuhTempo as $r)
         @php($selisih = today()->diffInDays($r->tanggalJatuhTempo(), false))
@@ -14,7 +14,6 @@
               {{ $selisih < 0 ? 'terlambat '.abs($selisih).' hari' : ($selisih == 0 ? 'hari ini' : $selisih.' hari lagi') }}</div>
           </div>
           <div class="row" style="gap:8px">
-            <a class="btn btn-outline btn-sm" href="{{ $r->linkIngatkanWa() }}" target="_blank" rel="noopener">Ingatkan via WhatsApp</a>
             <form method="POST" action="{{ route('admin.reservasi.kembali', $r) }}" onsubmit="return confirm('Tandai {{ $r->kode_unik }} sudah dikembalikan?')">
               @csrf @method('PUT')
               <button class="btn btn-primary btn-sm" type="submit">Sudah Dikembalikan</button>

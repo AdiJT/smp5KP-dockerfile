@@ -17,9 +17,9 @@ class ReservasiSarana extends Model
     protected $table = 'reservasi_sarana';
 
     // Hanya kolom isian pemohon. status, kode_unik, catatan, diverifikasi_oleh diisi lewat kode.
-    protected $fillable = ['nama', 'jabatan', 'unit', 'no_hp', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data'];
+    protected $fillable = ['nama', 'jabatan', 'unit', 'no_hp', 'email', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data'];
 
-    protected $casts = ['tanggal' => 'date', 'tanggal_kembali' => 'date', 'dikembalikan_pada' => 'datetime', 'setuju_data' => 'boolean'];
+    protected $casts = ['tanggal' => 'date', 'tanggal_kembali' => 'date', 'dikembalikan_pada' => 'datetime', 'diingatkan_pada' => 'datetime', 'setuju_data' => 'boolean'];
 
     public function item()
     {
@@ -58,16 +58,6 @@ class ReservasiSarana extends Model
     public function tanggalJatuhTempo(): \Illuminate\Support\Carbon
     {
         return $this->tanggal_kembali ?? $this->tanggal;
-    }
-
-    /** Tautan WhatsApp berisi pesan pengingat siap kirim; admin yang menekan kirim (tidak ada pengiriman otomatis). */
-    public function linkIngatkanWa(): string
-    {
-        $nomor = preg_replace('/^(\+?62|0)/', '62', preg_replace('/\D/', '', $this->no_hp));
-        $pesan = "Yth. {$this->nama}, kami dari SMP Negeri 5 Kota Kupang mengingatkan bahwa peminjaman {$this->kode_unik} ({$this->namaSarana()}) "
-            .'jatuh tempo pada '.$this->tanggalJatuhTempo()->translatedFormat('j F Y').'. Mohon dikembalikan tepat waktu. Terima kasih.';
-
-        return 'https://wa.me/'.$nomor.'?text='.rawurlencode($pesan);
     }
 
     /** "07.30–10.00 WITA" (MySQL mengembalikan jam sebagai 07:30:00); null bila jam tidak diisi. */

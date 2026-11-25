@@ -20,7 +20,7 @@ class ReservasiTest extends TestCase
     private function data(Sarana $s, array $ubah = []): array
     {
         return array_merge(['item' => [['sarana_id' => $s->id, 'jumlah' => 1]], 'nama' => 'Budi Pemohon Rahasia', 'jabatan' => 'Ketua Komite', 'unit' => 'Komite Sekolah',
-            'no_hp' => '081234567890', 'tanggal' => now()->addDays(5)->toDateString(), 'tanggal_kembali' => now()->addDays(5)->toDateString(),
+            'no_hp' => '081234567890', 'email' => 'budi@contoh.com', 'tanggal' => now()->addDays(5)->toDateString(), 'tanggal_kembali' => now()->addDays(5)->toDateString(),
             'jam_mulai' => '08:00', 'jam_selesai' => '12:00',
             'keperluan' => 'Rapat komite membahas data rahasia', 'setuju' => '1', 'setuju_data' => '1'], $ubah);
     }
@@ -233,10 +233,43 @@ class ReservasiTest extends TestCase
         $admin = User::factory()->create(['peran' => ['reservasi']]);
 
         $this->actingAs($admin)->get(route('admin.reservasi.index'))
-            ->assertSee('hampir/sudah jatuh tempo')->assertSee('https://wa.me/6281234567890?text=', false);
+            ->assertSee('hampir/sudah jatuh tempo')->assertSee('lewat email');
         // Dashboard tidak punya tabel daftar, jadi hanya yang jatuh tempo yang boleh muncul.
         $this->actingAs($admin)->get(route('dashboard'))->assertSee('Budi Dekat')->assertDontSee('Siti Jauh')->assertDontSee('Andi Menunggu');
-        $this->assertStringStartsWith('https://wa.me/6281234567890?text=', $dekat->linkIngatkanWa());
+    }
+
+    public function test_email_wajib_dan_harus_valid_di_form_peminjaman(): void
+    {
+        $s = $this->sarana();
+        $this->post('/reservasi', $this->data($s, ['email' => '']))->assertSessionHasErrors('email');
+        $this->post('/reservasi', $this->data($s, ['email' => 'bukan-email']))->assertSessionHasErrors('email');
+        $this->assertDatabaseCount('reservasi_sarana', 0);
+
+        $this->post('/reservasi', $this->data($s, ['email' => ' Budi@Contoh.COM ']))->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('reservasi_sarana', ['email' => 'budi@contoh.com']);
+    }
+
+    public function test_perintah_pengingat_h3_mengirim_email_sekali_hanya_untuk_yang_berhak(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $s = $this->sarana();
+        $tgl = fn (int $hari) => today()->addDays($hari)->toDateString();
+        $h3 = $this->reservasi($s, 'disetujui', ['email' => 'h3@contoh.com', 'tanggal' => $tgl(-2), 'tanggal_kembali' => $tgl(3)]);
+        $this->reservasi($s, 'disetujui', ['email' => 'jauh@contoh.com', 'tanggal' => $tgl(-2), 'tanggal_kembali' => $tgl(4)]);
+        $this->reservasi($s, 'menunggu', ['email' => 'tunggu@contoh.com', 'tanggal' => $tgl(-2), 'tanggal_kembali' => $tgl(3)]);
+        $sudah = $this->reservasi($s, 'disetujui', ['email' => 'kembali@contoh.com', 'tanggal' => $tgl(-2), 'tanggal_kembali' => $tgl(3)]);
+        $sudah->forceFill(['dikembalikan_pada' => now()])->save();
+        $tanpaEmail = $this->reservasi($s, 'disetujui', ['tanggal' => $tgl(-2), 'tanggal_kembali' => $tgl(2)]);
+        $tanpaEmail->forceFill(['email' => null])->save();
+
+        $this->artisan('reservasi:ingatkan')->expectsOutputToContain('terkirim')->assertSuccessful();
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\PengingatPengembalian::class, 1);
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\PengingatPengembalian::class, fn ($m) => $m->hasTo('h3@contoh.com'));
+        $this->assertNotNull($h3->fresh()->diingatkan_pada);
+
+        // Dijalankan lagi: tidak mengirim dua kali.
+        $this->artisan('reservasi:ingatkan')->expectsOutputToContain('terkirim')->assertSuccessful();
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Mail\PengingatPengembalian::class, 1);
     }
 
     public function test_tandai_sudah_dikembalikan_menghentikan_pengingat_dan_membebaskan_jadwal(): void
