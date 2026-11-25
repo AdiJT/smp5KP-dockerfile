@@ -2,7 +2,7 @@
 
 @section('title', 'Verifikasi Reservasi')
 @section('judul', 'Verifikasi Peminjaman')
-@section('subjudul', 'Sistem menolak persetujuan bila stok atau jadwal sudah terpakai pengajuan lain yang disetujui. Periksa tetap dilakukan sebelum menyetujui.')
+@section('subjudul', 'Sistem menolak persetujuan bila stok barang sudah terpakai pengajuan lain yang disetujui. Bentrok jadwal ruang Anda periksa sendiri sebelum menyetujui.')
 
 @section('content')
         @if (session('sukses'))
@@ -19,7 +19,7 @@
                 <div><dt>Sarana / Barang</dt><dd>
                   @foreach ($reservasi->item as $i)
                     <span style="display:block;margin-bottom:6px">{{ $i->sarana->nama_sarana }}@if ($i->sarana->kode_barang) <span class="tiny muted">({{ $i->sarana->kode_barang }})</span>@endif &times; {{ $i->jumlah }}
-                      @if ($i->sarana->kategori === 'alat')<span class="tiny muted" style="display:block">Stok {{ $i->sarana->jumlah }}; terpakai pengajuan lain yang disetujui (hari terpadat): {{ $stok[$i->sarana_id]['terpakai'] }}; tersisa {{ $stok[$i->sarana_id]['tersisa'] }}</span>@endif
+                      @if ($i->sarana->kategori === 'alat')<span class="tiny muted" style="display:block">Stok {{ $i->sarana->jumlah }}; sedang dipinjam pengajuan lain yang disetujui (hari terpadat): {{ $stok[$i->sarana_id]['terpakai'] }}; tersisa {{ $stok[$i->sarana_id]['tersisa'] }}</span>@endif
                     </span>
                   @endforeach
                 </dd></div>
@@ -47,7 +47,7 @@
               @empty
                 <p class="small muted mt-8">Belum ada peminjaman lain yang disetujui pada rentang itu.</p>
               @endforelse
-              <p class="small muted mt-16">Daftar ini hanya bantuan. Bandingkan tanggal, jam, dan stok sendiri sebelum menyetujui.</p>
+              <p class="small muted mt-16">Daftar ini hanya bantuan. Untuk ruang, bandingkan tanggal dan jam sendiri sebelum menyetujui.</p>
             </section>
           </div>
 

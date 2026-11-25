@@ -2,7 +2,7 @@
 
 @section('title', 'Detail Kunjungan')
 @section('judul', 'Detail Kunjungan')
-@section('subjudul', 'Cek jadwal secara manual sebelum menyetujui.')
+@section('subjudul', 'Terima bila tanggal kunjungan sesuai. Tolak dengan alasan bila tidak, lalu pengunjung mengajukan ulang.')
 
 @section('content')
         @if (session('sukses'))
@@ -41,20 +41,14 @@
             @if ($errors->any())
               <div class="note-box note-danger" role="alert">Periksa kembali isian yang bertanda merah.</div>
             @endif
-            <div class="field mt-16 {{ $errors->has('jadwal_konfirmasi') ? 'invalid' : '' }}">
-              <label for="jadwal_konfirmasi">Jadwal Konfirmasi</label>
-              <input id="jadwal_konfirmasi" name="jadwal_konfirmasi" type="datetime-local" value="{{ old('jadwal_konfirmasi', $kunjungan->jadwal_konfirmasi?->format('Y-m-d\TH:i')) }}">
-              <div class="hint">Wajib diisi untuk menyetujui. Tampil ke pengunjung di Cek Status.</div>
-              <div class="error-text">{{ $errors->first('jadwal_konfirmasi') }}</div>
-            </div>
             <div class="field {{ $errors->has('catatan_admin') ? 'invalid' : '' }}">
               <label for="catatan_admin">Catatan untuk Pengunjung</label>
-              <textarea id="catatan_admin" name="catatan_admin" maxlength="500" placeholder="Wajib diisi jika menolak.">{{ old('catatan_admin', $kunjungan->catatan_admin) }}</textarea>
+              <textarea id="catatan_admin" name="catatan_admin" maxlength="500" placeholder="Wajib diisi jika menolak, mis. tanggal bentrok. Pengunjung dapat mengajukan ulang dengan jadwal lain.">{{ old('catatan_admin', $kunjungan->catatan_admin) }}</textarea>
               <div class="error-text">{{ $errors->first('catatan_admin') }}</div>
             </div>
             <div class="row">
               <button class="btn btn-danger" type="submit" name="aksi" value="tolak">Tolak</button>
-              <button class="btn btn-primary" type="submit" name="aksi" value="setujui">Setujui</button>
+              <button class="btn btn-primary" type="submit" name="aksi" value="setujui">Terima</button>
               <button class="btn btn-outline" type="reset">Batalkan Perubahan</button>
             </div>
           </form>

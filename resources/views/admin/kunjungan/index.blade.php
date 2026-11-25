@@ -2,7 +2,7 @@
 
 @section('title', 'Kunjungan Tamu')
 @section('judul', 'Kunjungan Tamu')
-@section('subjudul', 'Verifikasi pengajuan kunjungan dan tentukan jadwal konfirmasi.')
+@section('subjudul', 'Terima atau tolak pengajuan kunjungan sesuai tanggal yang diajukan.')
 
 @section('content')
         @if (session('sukses'))

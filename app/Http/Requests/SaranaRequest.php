@@ -12,7 +12,7 @@ class SaranaRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $jumlah = $this->input('kategori') === 'ruang' || ! filled($this->input('jumlah')) ? 1 : $this->input('jumlah');
-        $this->merge(['jumlah' => $jumlah, 'kode_barang' => filled($this->input('kode_barang')) ? trim($this->input('kode_barang')) : null]);
+        $this->merge(['wajib_jam' => $this->boolean('wajib_jam'), 'jumlah' => $jumlah, 'kode_barang' => filled($this->input('kode_barang')) ? trim($this->input('kode_barang')) : null]);
     }
 
     public function rules(): array
@@ -25,6 +25,7 @@ class SaranaRequest extends FormRequest
             'kategori' => ['required', Rule::in(array_keys(Sarana::KATEGORI))],
             'kapasitas' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'status' => ['required', Rule::in(array_keys(Sarana::STATUS))],
+            'wajib_jam' => ['boolean'],
         ];
     }
 

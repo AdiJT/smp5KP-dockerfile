@@ -5,12 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SaranaRequest;
 use App\Models\Sarana;
+use App\Support\Ketersediaan;
 
 class SaranaController extends Controller
 {
     public function index()
     {
-        return view('admin.sarana.index', ['sarana' => Sarana::withCount('item')->orderBy('nama_sarana')->get()]);
+        $sarana = Sarana::withCount('item')->orderBy('kategori')->orderBy('nama_sarana')->get();
+        // Barang yang sedang dipinjam hari ini (disetujui, belum dikembalikan; yang terlambat tetap dihitung).
+        $tersedia = Ketersediaan::hitung($sarana, today(), today());
+
+        return view('admin.sarana.index', compact('sarana', 'tersedia'));
     }
 
     public function create()

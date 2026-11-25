@@ -32,8 +32,7 @@ class KunjunganController extends Controller
     {
         $kunjungan->forceFill([
             'status' => $request->aksi === 'setujui' ? 'disetujui' : 'ditolak',
-            'jadwal_konfirmasi' => $request->jadwal_konfirmasi,
-            'catatan_admin' => $request->catatan_admin,
+            'catatan_admin' => $request->aksi === 'tolak' ? $request->catatan_admin : null,
             'diverifikasi_oleh' => $request->user()->id,
         ])->save();
 

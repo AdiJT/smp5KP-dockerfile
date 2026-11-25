@@ -179,6 +179,27 @@ class SuratPeminjamanTest extends TestCase
         $this->assertStringNotContainsString('Bapak Kepala TU', json_encode($log->toArray())); // isi tidak dicatat
     }
 
+    public function test_pejabat_tercetak_otomatis_dan_kolom_tanda_tangan_tidak_berulang(): void
+    {
+        $r = $this->ajukan();
+        $admin = User::factory()->peran('reservasi')->create(['username' => 'tu']);
+        $teks = fn () => $this->teksDocx($this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890', 'unduh' => '1'])->getContent());
+
+        $this->actingAs($admin)->put('/admin/pengaturan-surat', [
+            'nama_pemberi' => 'Ibu Pemberi Sarana', 'jabatan_pemberi' => 'Pengelola Sarpras', 'nama_kepala_tu' => 'Bapak Kepala TU',
+        ])->assertRedirect('/admin/pengaturan-surat');
+        $isi = $teks();
+
+        // Nama pemberi pinjaman tercetak (kalimat pembuka dan kolom tanda tangan), jabatannya juga.
+        $this->assertSame(2, substr_count($isi, 'Ibu Pemberi Sarana'));
+        $this->assertStringContainsString('Pengelola Sarpras', $isi);
+        // "Kepala Tata Usaha" hanya satu kali (kolom Mengetahui); kolom ketiga menjadi Peminjam + nama peminjam.
+        $this->assertSame(1, substr_count($isi, 'Kepala Tata Usaha'));
+        $this->assertSame(1, substr_count($isi, 'Bapak Kepala TU'));
+        $this->assertStringContainsString('Peminjam', $isi);
+        $this->assertGreaterThanOrEqual(2, substr_count($isi, 'Maria Goreti'));
+    }
+
     public function test_halaman_pengaturan_dan_unduh_template_bawaan(): void
     {
         $admin = User::factory()->peran('reservasi')->create();

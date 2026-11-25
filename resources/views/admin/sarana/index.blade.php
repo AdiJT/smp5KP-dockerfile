@@ -23,14 +23,15 @@
         <section class="card" style="padding:0">
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Nama</th><th>Kode</th><th>Kategori</th><th>Jumlah</th><th>Status</th><th>Peminjaman</th><th>Aksi</th></tr></thead>
+              <thead><tr><th>Nama</th><th>Kode</th><th>Kategori</th><th>Stok</th><th>Tersedia hari ini</th><th>Status</th><th>Peminjaman</th><th>Aksi</th></tr></thead>
               <tbody>
                 @forelse ($sarana as $s)
                   <tr>
                     <td data-label="Nama">{{ $s->nama_sarana }}@if ($s->spesifikasi)<div class="tiny muted">{{ $s->spesifikasi }}</div>@endif</td>
                     <td data-label="Kode"><span class="table-code">{{ $s->kode_barang ?: '-' }}</span></td>
                     <td data-label="Kategori">{{ \App\Models\Sarana::KATEGORI[$s->kategori] ?? $s->kategori }}</td>
-                    <td data-label="Jumlah">{{ $s->kategori === 'ruang' ? ($s->kapasitas ? $s->kapasitas.' orang' : '-') : $s->jumlah }}</td>
+                    <td data-label="Stok">{{ $s->kategori === 'ruang' ? ($s->kapasitas ? $s->kapasitas.' orang' : '-') : $s->jumlah }}</td>
+                    <td data-label="Tersedia hari ini">{{ $s->kategori === 'ruang' ? 'Dicek operator' : $tersedia[$s->id]['tersisa'].' dari '.$s->jumlah }}</td>
                     <td data-label="Status"><span class="badge {{ $s->status === 'tersedia' ? 'badge-success' : 'badge-warning' }}">{{ \App\Models\Sarana::STATUS[$s->status] ?? $s->status }}</span></td>
                     <td data-label="Peminjaman">{{ $s->item_count }}</td>
                     <td data-label="Aksi">
@@ -44,7 +45,7 @@
                     </td>
                   </tr>
                 @empty
-                  <tr><td colspan="7" class="muted">Belum ada sarana atau barang. Tambahkan agar pemohon bisa mengajukan peminjaman.</td></tr>
+                  <tr><td colspan="8" class="muted">Belum ada sarana atau barang. Tambahkan agar pemohon bisa mengajukan peminjaman.</td></tr>
                 @endforelse
               </tbody>
             </table>

@@ -59,6 +59,15 @@
             <div class="error-text">{{ $errors->first('spesifikasi') }}</div>
           </div>
 
+          <div class="field {{ $errors->has('wajib_jam') ? 'invalid' : '' }}">
+            <div class="check">
+              <input id="wajib_jam" name="wajib_jam" type="checkbox" value="1" @checked(old('wajib_jam', $sarana->wajib_jam))>
+              <label for="wajib_jam">Wajib isi jam pemakaian</label>
+            </div>
+            <div class="hint">Centang untuk ruang atau tempat (aula, kelas, lapangan) agar pemohon wajib mengisi jam mulai dan selesai. Jam otomatis jadi wajib begitu sarana ini dipilih di form peminjaman.</div>
+            <div class="error-text">{{ $errors->first('wajib_jam') }}</div>
+          </div>
+
           <div class="field {{ $errors->has('status') ? 'invalid' : '' }}">
             <label for="status">Status <span class="req">*</span></label>
             <select id="status" name="status" required>

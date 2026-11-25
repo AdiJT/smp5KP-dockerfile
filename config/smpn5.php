@@ -6,4 +6,6 @@ return [
     'karya_lomba' => (bool) env('FITUR_KARYA_LOMBA', false),
     // Kalender pemakaian sarana di halaman publik.
     'kalender_reservasi' => (bool) env('FITUR_KALENDER_RESERVASI', false),
+    // Batas lama peminjaman (hari, dihitung dari tanggal pinjam sampai tanggal kembali).
+    'maks_hari_pinjam' => ['alat' => 14, 'ruang' => 3],
 ];

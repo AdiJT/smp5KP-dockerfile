@@ -67,11 +67,13 @@
                   <label for="item_{{ $i }}">{{ $i === 0 ? 'Sarana / Barang 1 *' : 'Sarana / Barang '.($i + 1) }}</label>
                   <select id="item_{{ $i }}" name="item[{{ $i }}][sarana_id]" @required($i === 0) @disabled($sarana->isEmpty())>
                     <option value="">{{ $sarana->isEmpty() ? 'Belum ada sarana atau barang yang bisa dipinjam' : ($i === 0 ? 'Pilih sarana / barang' : '(kosong)') }}</option>
-                    @foreach ($sarana as $s)
-                      @php
-                        $dasar = $s->nama_sarana.($s->kategori === 'ruang' ? ($s->kapasitas ? ' (ruang, kapasitas '.$s->kapasitas.')' : ' (ruang)') : '');
-                      @endphp
-                      <option value="{{ $s->id }}" data-dasar="{{ $dasar }}" data-kat="{{ $s->kategori }}" data-stok="{{ $s->jumlah }}" @selected((string) old("item.$i.sarana_id") === (string) $s->id)>{{ $dasar }}{{ $s->kategori === 'ruang' ? '' : ' (stok '.$s->jumlah.')' }}</option>
+                    @foreach ($sarana as $kat => $daftar)
+                      <optgroup label="{{ $kat === 'ruang' ? 'Ruang / Tempat' : 'Barang' }}">
+                        @foreach ($daftar as $s)
+                          @php($dasar = $s->nama_sarana.($s->kategori === 'ruang' && $s->kapasitas ? ' (kapasitas '.$s->kapasitas.' orang)' : ''))
+                          <option value="{{ $s->id }}" data-dasar="{{ $dasar }}" data-kat="{{ $s->kategori }}" data-stok="{{ $s->jumlah }}" data-wajib-jam="{{ $s->wajib_jam ? 1 : 0 }}" @selected((string) old("item.$i.sarana_id") === (string) $s->id)>{{ $dasar }}{{ $s->kategori === 'ruang' ? '' : ' (stok '.$s->jumlah.')' }}</option>
+                        @endforeach
+                      </optgroup>
                     @endforeach
                   </select>
                   <div class="hint" data-sisa-info aria-live="polite"></div>
@@ -97,21 +99,23 @@
               <div class="field {{ $errors->has('tanggal_kembali') ? 'invalid' : '' }}">
                 <label for="tanggal_kembali">Tanggal Pengembalian <span class="req">*</span></label>
                 <input id="tanggal_kembali" name="tanggal_kembali" type="date" min="{{ now()->addDay()->toDateString() }}" value="{{ old('tanggal_kembali') }}" required>
+                <div class="hint">Lama pinjam maksimal {{ $maksHari['alat'] }} hari untuk barang dan {{ $maksHari['ruang'] }} hari untuk ruang.</div>
                 <div class="error-text">{{ $errors->first('tanggal_kembali') }}</div>
               </div>
             </div>
             <div class="grid-2-sm">
               <div class="field {{ $errors->has('jam_mulai') ? 'invalid' : '' }}">
-                <label for="jam_mulai">Jam Mulai (untuk ruang)</label>
+                <label for="jam_mulai">Jam Mulai <span class="req" data-wajib-jam hidden>*</span></label>
                 <input id="jam_mulai" name="jam_mulai" type="time" value="{{ old('jam_mulai') }}">
                 <div class="error-text">{{ $errors->first('jam_mulai') }}</div>
               </div>
               <div class="field {{ $errors->has('jam_selesai') ? 'invalid' : '' }}">
-                <label for="jam_selesai">Jam Selesai (untuk ruang)</label>
+                <label for="jam_selesai">Jam Selesai <span class="req" data-wajib-jam hidden>*</span></label>
                 <input id="jam_selesai" name="jam_selesai" type="time" value="{{ old('jam_selesai') }}">
                 <div class="error-text">{{ $errors->first('jam_selesai') }}</div>
               </div>
             </div>
+            <p class="hint" data-hint-jam>Jam boleh dikosongkan. Wajib diisi bila Anda memilih ruang yang mengharuskan jam pemakaian.</p>
             <div class="field {{ $errors->has('keperluan') ? 'invalid' : '' }}">
               <label for="keperluan">Keperluan <span class="req">*</span></label>
               <textarea id="keperluan" name="keperluan" maxlength="300" placeholder="Jelaskan kegiatan yang akan menggunakan sarana atau barang ini" required data-counter="hitungReservasi">{{ old('keperluan') }}</textarea>
@@ -121,7 +125,7 @@
             <div class="field {{ $errors->has('setuju') ? 'invalid' : '' }}">
               <div class="check">
                 <input id="setuju" name="setuju" type="checkbox" value="1" @checked(old('setuju')) required>
-                <label for="setuju">Saya memahami pengajuan baru berlaku setelah disetujui admin, dan stok yang tampil sudah memperhitungkan pengajuan yang disetujui.</label>
+                <label for="setuju">Saya memahami pengajuan baru berlaku setelah disetujui admin, dan stok barang yang tampil sudah memperhitungkan pengajuan yang disetujui. Jadwal ruang dicek oleh operator.</label>
               </div>
               <div class="error-text">{{ $errors->first('setuju') }}</div>
             </div>

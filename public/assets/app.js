@@ -322,6 +322,7 @@ function pasangKetersediaan() {
   if (!form) return;
   var url = form.dataset.ketersediaanUrl, timer = null;
   var tgl = form.querySelector('#tanggal'), kmb = form.querySelector('#tanggal_kembali'), jm = form.querySelector('#jam_mulai'), js = form.querySelector('#jam_selesai');
+  var tandaJam = [].slice.call(form.querySelectorAll('[data-wajib-jam]')), hintJam = form.querySelector('[data-hint-jam]');
   var baris = [].slice.call(form.querySelectorAll('select[name^="item["]'));
 
   function terapkan(data) {
@@ -331,31 +332,40 @@ function pasangKetersediaan() {
       [].slice.call(sel.options).forEach(function (o) {
         if (!o.value) return;
         var d = data[o.value], ruang = o.dataset.kat === 'ruang';
-        if (!d) { o.textContent = o.dataset.dasar + (ruang ? '' : ' (stok ' + o.dataset.stok + ')'); o.disabled = false; return; }
+        if (ruang) { o.textContent = o.dataset.dasar; o.disabled = false; if (sel.value === o.value && jumlah) { jumlah.value = 1; jumlah.max = 1; } return; }
+        if (!d) { o.textContent = o.dataset.dasar + ' (stok ' + o.dataset.stok + ')'; o.disabled = false; return; }
         var tersisa = d.tersisa;
         o.disabled = tersisa <= 0;
-        o.textContent = o.dataset.dasar + (ruang ? (tersisa <= 0 ? ' - sudah dipakai pada jadwal itu' : '') : (tersisa <= 0 ? ' - habis pada tanggal itu' : ' (tersisa ' + tersisa + ' dari ' + d.stok + ')'));
+        o.textContent = o.dataset.dasar + (tersisa <= 0 ? ' - habis pada tanggal itu' : ' (tersisa ' + tersisa + ' dari ' + d.stok + ')');
         if (sel.value === o.value) {
           if (tersisa <= 0) sel.value = '';
-          if (jumlah) { if (ruang) { jumlah.value = 1; } jumlah.max = Math.max(tersisa, 1); if (+jumlah.value > tersisa && tersisa > 0) jumlah.value = tersisa; }
+          if (jumlah) { jumlah.max = Math.max(tersisa, 1); if (+jumlah.value > tersisa && tersisa > 0) jumlah.value = tersisa; }
         }
       });
       var dipilih = sel.options[sel.selectedIndex];
       if (info) {
         var d2 = dipilih && dipilih.value ? data[dipilih.value] : null;
-        info.textContent = d2 ? (dipilih.dataset.kat === 'ruang' ? (d2.tersisa > 0 ? 'Ruang tersedia pada jadwal ini.' : '') : 'Tersisa ' + d2.tersisa + ' dari ' + d2.stok + ' pada tanggal ini.') : '';
+        info.textContent = !dipilih || !dipilih.value ? '' : (dipilih.dataset.kat === 'ruang' ? 'Jadwal ruang dicek oleh operator.' : (d2 ? 'Tersisa ' + d2.tersisa + ' dari ' + d2.stok + ' pada tanggal ini.' : ''));
       }
     });
   }
   function muat() {
     if (!tgl || !tgl.value) { terapkan({}); return; }
-    var q = new URLSearchParams({ tanggal: tgl.value, tanggal_kembali: (kmb && kmb.value) || tgl.value, jam_mulai: (jm && jm.value) || '', jam_selesai: (js && js.value) || '' });
+    var q = new URLSearchParams({ tanggal: tgl.value, tanggal_kembali: (kmb && kmb.value) || tgl.value });
     fetch(url + '?' + q.toString(), { headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : {}; }).then(terapkan).catch(function () {});
   }
   function tunda() { clearTimeout(timer); timer = setTimeout(muat, 250); }
-  [tgl, kmb, jm, js].forEach(function (el) { if (el) { el.addEventListener('change', tunda); el.addEventListener('input', tunda); } });
-  baris.forEach(function (sel) { sel.addEventListener('change', tunda); });
+  // Jam pemakaian wajib bila salah satu sarana yang dipilih bertanda "wajib jam" (diatur operator di data sarana).
+  function aturJam() {
+    var wajib = baris.some(function (sel) { var o = sel.options[sel.selectedIndex]; return o && o.dataset.wajibJam === '1'; });
+    [jm, js].forEach(function (el) { if (el) el.required = wajib; });
+    tandaJam.forEach(function (t) { t.hidden = !wajib; });
+    if (hintJam) hintJam.textContent = wajib ? 'Jam mulai dan jam selesai wajib diisi untuk ruang yang Anda pilih.' : 'Jam boleh dikosongkan. Wajib diisi bila Anda memilih ruang yang mengharuskan jam pemakaian.';
+  }
+  [tgl, kmb].forEach(function (el) { if (el) { el.addEventListener('change', tunda); el.addEventListener('input', tunda); } });
+  baris.forEach(function (sel) { sel.addEventListener('change', function () { tunda(); aturJam(); }); });
+  aturJam();
   muat();
 }
 

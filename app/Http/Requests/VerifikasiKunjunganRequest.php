@@ -10,7 +10,6 @@ class VerifikasiKunjunganRequest extends FormRequest
     {
         return [
             'aksi' => ['required', 'in:setujui,tolak'],
-            'jadwal_konfirmasi' => ['nullable', 'required_if:aksi,setujui', 'date'],
             'catatan_admin' => ['nullable', 'required_if:aksi,tolak', 'string', 'max:500'],
         ];
     }
@@ -18,8 +17,7 @@ class VerifikasiKunjunganRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'jadwal_konfirmasi.required_if' => 'Isi jadwal konfirmasi sebelum menyetujui.',
-            'catatan_admin.required_if' => 'Tulis alasan penolakan agar pengunjung tahu.',
+            'catatan_admin.required_if' => 'Tulis alasan penolakan agar pengunjung tahu dan bisa mengajukan ulang.',
         ];
     }
 }

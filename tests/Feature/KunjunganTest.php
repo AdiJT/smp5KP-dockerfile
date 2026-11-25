@@ -130,26 +130,32 @@ class KunjunganTest extends TestCase
 
         $this->get('/admin/kunjungan')->assertRedirect('/login');
         $this->get("/admin/kunjungan/{$k->id}")->assertRedirect('/login');
-        $this->put("/admin/kunjungan/{$k->id}", ['aksi' => 'setujui', 'jadwal_konfirmasi' => '2030-01-01 09:00'])->assertRedirect('/login');
+        $this->put("/admin/kunjungan/{$k->id}", ['aksi' => 'setujui'])->assertRedirect('/login');
         $this->assertSame('menunggu', $k->fresh()->status);
     }
 
-    public function test_admin_menyetujui_dengan_jadwal_dan_menolak_dengan_catatan(): void
+    public function test_admin_menerima_tanpa_jadwal_dan_menolak_wajib_dengan_alasan(): void
     {
         $admin = User::factory()->create();
         $k = Kunjungan::create($this->data() + ['setuju_data' => true]);
 
-        // Setujui tanpa jadwal ditolak; tolak tanpa catatan ditolak.
-        $this->actingAs($admin)->put("/admin/kunjungan/{$k->id}", ['aksi' => 'setujui'])->assertSessionHasErrors('jadwal_konfirmasi');
+        // Tidak ada lagi isian jadwal: terima langsung bisa. Tolak tanpa alasan ditolak.
         $this->actingAs($admin)->put("/admin/kunjungan/{$k->id}", ['aksi' => 'tolak'])->assertSessionHasErrors('catatan_admin');
         $this->assertSame('menunggu', $k->fresh()->status);
 
         $this->actingAs($admin)->put("/admin/kunjungan/{$k->id}", ['aksi' => 'setujui', 'jadwal_konfirmasi' => '2030-01-15T09:30'])
-            ->assertRedirect("/admin/kunjungan/{$k->id}");
+            ->assertRedirect("/admin/kunjungan/{$k->id}"); // isian jadwal lama (bila terkirim) diabaikan
         $k->refresh();
         $this->assertSame('disetujui', $k->status);
         $this->assertSame($admin->id, $k->diverifikasi_oleh);
-        $this->post('/cek-status', ['kode' => $k->kode_unik])->assertSee('15 Januari 2030, 09.30 WITA');
+        $this->post('/cek-status', ['kode' => $k->kode_unik])->assertSee('Tanggal kunjungan')->assertDontSee('Jadwal konfirmasi');
+
+        // Ditolak dengan alasan: alasan tampil ke pengunjung dan ia boleh mengajukan ulang (kode baru).
+        $k2 = Kunjungan::create($this->data() + ['setuju_data' => true]);
+        $this->actingAs($admin)->put("/admin/kunjungan/{$k2->id}", ['aksi' => 'tolak', 'catatan_admin' => 'Tanggal bentrok dengan ujian.'])->assertRedirect();
+        $this->assertSame('ditolak', $k2->fresh()->status);
+        $this->post('/cek-status', ['kode' => $k2->kode_unik])->assertSee('Tanggal bentrok dengan ujian.');
+        $this->post('/kunjungan', $this->data())->assertSessionHasNoErrors();
     }
 
     public function test_halaman_admin_tampil_dan_bisa_difilter(): void

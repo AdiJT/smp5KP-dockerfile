@@ -31,8 +31,8 @@ class ReservasiController extends Controller
         $mulai = $reservasi->tanggal;
         $akhir = $reservasi->tanggal_kembali ?? $reservasi->tanggal;
 
-        // Bahan pengecekan MANUAL: peminjaman lain yang sudah disetujui, memuat sarana/barang yang sama,
-        // dan rentang tanggalnya beririsan. Sistem tidak memblokir bentrok; keputusan tetap di tangan admin.
+        // Bahan pengecekan MANUAL bentrok ruang/jadwal: peminjaman lain yang sudah disetujui, memuat sarana/barang yang sama,
+        // dan rentang tanggalnya beririsan. Sistem hanya memblokir stok BARANG; bentrok ruang diputuskan admin.
         $lain = ReservasiSarana::with('item.sarana')
             ->whereHas('item', fn ($q) => $q->whereIn('sarana_id', $reservasi->item->pluck('sarana_id')))
             ->where('status', 'disetujui')->whereNull('dikembalikan_pada')->whereKeyNot($reservasi->id)
@@ -41,7 +41,7 @@ class ReservasiController extends Controller
             ->orderBy('tanggal')->orderBy('jam_mulai')->get();
 
         // Per baris: stok vs pemakaian terpadat (per hari) oleh pengajuan lain yang sudah disetujui pada rentang itu.
-        $stok = Ketersediaan::hitung($reservasi->item->pluck('sarana')->unique('id'), $mulai, $akhir, $reservasi->jam_mulai, $reservasi->jam_selesai, $reservasi->id);
+        $stok = Ketersediaan::hitung($reservasi->item->pluck('sarana')->unique('id'), $mulai, $akhir, $reservasi->id);
 
         return view('admin.reservasi.show', ['reservasi' => $reservasi, 'jadwalLain' => $lain, 'stok' => $stok]);
     }
@@ -65,10 +65,10 @@ class ReservasiController extends Controller
 
             if ($data['aksi'] === 'setujui') {
                 $sarana = Sarana::whereIn('id', $reservasi->item->pluck('sarana_id'))->lockForUpdate()->get();
-                $tersedia = Ketersediaan::hitung($sarana, $reservasi->tanggal, $reservasi->tanggal_kembali ?? $reservasi->tanggal, $reservasi->jam_mulai, $reservasi->jam_selesai, $reservasi->id);
-                foreach ($reservasi->item as $i) {
+                $tersedia = Ketersediaan::hitung($sarana, $reservasi->tanggal, $reservasi->tanggal_kembali ?? $reservasi->tanggal, $reservasi->id);
+                foreach ($reservasi->item->where('sarana.kategori', 'alat') as $i) {
                     if ($i->jumlah > $tersedia[$i->sarana_id]['tersisa']) {
-                        $kurang[] = $i->sarana->nama_sarana.': diminta '.$i->jumlah.', tersisa '.$tersedia[$i->sarana_id]['tersisa'].' (sudah disetujui untuk pengajuan lain)';
+                        $kurang[] = $i->sarana->nama_sarana.': diminta '.$i->jumlah.', tersisa '.$tersedia[$i->sarana_id]['tersisa'].' (sedang dipinjam pengajuan lain yang disetujui)';
                     }
                 }
             }
@@ -85,7 +85,7 @@ class ReservasiController extends Controller
         });
 
         if ($kurang !== []) {
-            return back()->withErrors(['stok' => 'Tidak bisa disetujui, stok atau jadwal tidak mencukupi. '.implode('; ', $kurang).'.']);
+            return back()->withErrors(['stok' => 'Tidak bisa disetujui, stok barang tidak mencukupi. '.implode('; ', $kurang).'.']);
         }
 
         return redirect()->route('admin.reservasi.show', $reservasi)->with('sukses', 'Verifikasi disimpan.');

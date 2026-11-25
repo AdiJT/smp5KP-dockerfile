@@ -33,7 +33,7 @@ class Kunjungan extends Model
     // Hanya kolom isian pengunjung. status, kode_unik, file surat, catatan, diverifikasi_oleh diisi lewat kode.
     protected $fillable = ['nama', 'instansi', 'no_hp', 'jenis_kunjungan', 'tanggal', 'keperluan', 'setuju_data'];
 
-    protected $casts = ['tanggal' => 'date', 'jadwal_konfirmasi' => 'datetime', 'setuju_data' => 'boolean'];
+    protected $casts = ['tanggal' => 'date', 'setuju_data' => 'boolean'];
 
     public function verifikator()
     {
@@ -55,10 +55,7 @@ class Kunjungan extends Model
     {
         return [
             'Jenis kunjungan' => $this->namaJenis(),
-            'Tanggal diajukan' => $this->tanggal->translatedFormat('j F Y'),
-            'Jadwal konfirmasi' => $this->jadwal_konfirmasi
-                ? $this->jadwal_konfirmasi->translatedFormat('j F Y, H.i').' WITA'
-                : 'Belum ditentukan',
+            'Tanggal kunjungan' => $this->tanggal->translatedFormat('l, j F Y'),
         ];
     }
 }

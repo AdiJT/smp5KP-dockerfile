@@ -13,11 +13,23 @@
 
           <form class="card" method="POST" action="{{ route('admin.pengaturan-surat.update') }}">
             @csrf @method('PUT')
-            <h2 style="font-size:20px">Tanda Tangan</h2>
-            <div class="field mt-24 {{ $errors->has('nama_kepala_tu') ? 'invalid' : '' }}">
+            <h2 style="font-size:20px">Pejabat pada Surat</h2>
+            <p class="small muted mt-8">Isi agar nama tercetak otomatis di setiap surat. Dikosongkan = titik-titik, ditulis tangan. Tanda tangan tetap dibubuhkan langsung pada kertas.</p>
+            <div class="field mt-24 {{ $errors->has('nama_pemberi') ? 'invalid' : '' }}">
+              <label for="nama_pemberi">Nama Pemberi Pinjaman (penanggung jawab sarana)</label>
+              <input id="nama_pemberi" name="nama_pemberi" type="text" maxlength="100" value="{{ old('nama_pemberi', $namaPemberi) }}" placeholder="Kosong = titik-titik, diisi tangan">
+              <div class="hint">Tercetak pada kalimat "Yang bertanda tangan di bawah ini" dan di bawah kolom tanda tangan "Pemberi Pinjaman".</div>
+              <div class="error-text">{{ $errors->first('nama_pemberi') }}</div>
+            </div>
+            <div class="field {{ $errors->has('jabatan_pemberi') ? 'invalid' : '' }}">
+              <label for="jabatan_pemberi">Jabatan Pemberi Pinjaman</label>
+              <input id="jabatan_pemberi" name="jabatan_pemberi" type="text" maxlength="100" value="{{ old('jabatan_pemberi', $jabatanPemberi) }}" placeholder="Contoh: Pengelola Sarana dan Prasarana">
+              <div class="error-text">{{ $errors->first('jabatan_pemberi') }}</div>
+            </div>
+            <div class="field {{ $errors->has('nama_kepala_tu') ? 'invalid' : '' }}">
               <label for="nama_kepala_tu">Nama Kepala Tata Usaha</label>
               <input id="nama_kepala_tu" name="nama_kepala_tu" type="text" maxlength="100" value="{{ old('nama_kepala_tu', $namaKtu) }}" placeholder="Kosong = titik-titik, diisi tangan">
-              <div class="hint">Tercetak di bawah "Mengetahui, Kepala Tata Usaha".</div>
+              <div class="hint">Tercetak di bawah "Mengetahui, Kepala Tata Usaha". Kolom tanda tangan peminjam memakai nama peminjam dari form.</div>
               <div class="error-text">{{ $errors->first('nama_kepala_tu') }}</div>
             </div>
             <div class="form-actions">

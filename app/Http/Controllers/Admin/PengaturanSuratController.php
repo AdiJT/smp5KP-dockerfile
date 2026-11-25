@@ -16,6 +16,8 @@ class PengaturanSuratController extends Controller
     {
         return view('admin.pengaturan-surat', [
             'namaKtu' => (string) Pengaturan::ambil('surat_nama_kepala_tu', ''),
+            'namaPemberi' => (string) Pengaturan::ambil('surat_nama_pemberi', ''),
+            'jabatanPemberi' => (string) Pengaturan::ambil('surat_jabatan_pemberi', ''),
             'kustom' => SuratDocx::adaTemplateKustom(),
             'penanda' => [
                 '{{KODE}}' => 'Kode pengajuan (wajib)',
@@ -26,6 +28,7 @@ class PengaturanSuratController extends Controller
                 '{{RENTANG}}' => 'Tanggal pinjam sampai kembali, beserta jam bila ada (wajib)',
                 '{{TANGGAL_SURAT}}' => 'Tanggal pengajuan dikirim',
                 '{{KEPALA_TU}}' => 'Nama Kepala Tata Usaha (atau titik-titik)',
+                '{{PEMBERI_NAMA}}, {{PEMBERI_JABATAN}}' => 'Nama dan jabatan pemberi pinjaman / penanggung jawab sarana (atau titik-titik)',
                 '{{B1_KODE}}, {{B1_NAMA}}, {{B1_SPEK}}, {{B1_JUMLAH}}, {{B1_KEMBALI}}' => 'Baris barang ke-1 (nama wajib). Baris ke-2 sampai ke-5 memakai B2_ sampai B5_.',
             ],
         ]);
@@ -33,12 +36,19 @@ class PengaturanSuratController extends Controller
 
     public function update(Request $request)
     {
-        $data = $request->validate(['nama_kepala_tu' => ['nullable', 'string', 'max:100']], [], ['nama_kepala_tu' => 'nama Kepala Tata Usaha']);
+        $data = $request->validate([
+            'nama_kepala_tu' => ['nullable', 'string', 'max:100'],
+            'nama_pemberi' => ['nullable', 'string', 'max:100'],
+            'jabatan_pemberi' => ['nullable', 'string', 'max:100'],
+        ], [], ['nama_kepala_tu' => 'nama Kepala Tata Usaha', 'nama_pemberi' => 'nama pemberi pinjaman', 'jabatan_pemberi' => 'jabatan pemberi pinjaman']);
 
-        $baru = trim((string) ($data['nama_kepala_tu'] ?? ''));
-        if ($baru !== (string) Pengaturan::ambil('surat_nama_kepala_tu', '')) {
-            Pengaturan::simpan('surat_nama_kepala_tu', $baru);
-            LogAktivitas::catat('ubah', 'Pengaturan Surat', 'surat_peminjaman', 'nama_kepala_tu', 'reservasi'); // nama kolom saja
+        // Kunci pengaturan => (isian form, nama kolom untuk log). Hanya yang berubah dicatat, dan hanya nama kolomnya.
+        foreach (['surat_nama_kepala_tu' => 'nama_kepala_tu', 'surat_nama_pemberi' => 'nama_pemberi', 'surat_jabatan_pemberi' => 'jabatan_pemberi'] as $kunci => $isian) {
+            $baru = trim((string) ($data[$isian] ?? ''));
+            if ($baru !== (string) Pengaturan::ambil($kunci, '')) {
+                Pengaturan::simpan($kunci, $baru);
+                LogAktivitas::catat('ubah', 'Pengaturan Surat', 'surat_peminjaman', $isian, 'reservasi'); // nama kolom saja
+            }
         }
 
         return redirect()->route('admin.pengaturan-surat')->with('sukses', 'Pengaturan surat disimpan.');
