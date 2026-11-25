@@ -71,7 +71,7 @@
                       <optgroup label="{{ $kat === 'ruang' ? 'Ruang / Tempat' : 'Barang' }}">
                         @foreach ($daftar as $s)
                           @php($dasar = $s->nama_sarana.($s->kategori === 'ruang' && $s->kapasitas ? ' (kapasitas '.$s->kapasitas.' orang)' : ''))
-                          <option value="{{ $s->id }}" data-dasar="{{ $dasar }}" data-kat="{{ $s->kategori }}" data-stok="{{ $s->jumlah }}" data-wajib-jam="{{ $s->wajib_jam ? 1 : 0 }}" @selected((string) old("item.$i.sarana_id") === (string) $s->id)>{{ $dasar }}{{ $s->kategori === 'ruang' ? '' : ' (stok '.$s->jumlah.')' }}</option>
+                          <option value="{{ $s->id }}" data-dasar="{{ $dasar }}" data-kat="{{ $s->kategori }}" data-stok="{{ $s->jumlah }}" data-butuh-jam="{{ $s->wajib_jam ? 1 : 0 }}" @selected((string) old("item.$i.sarana_id") === (string) $s->id)>{{ $dasar }}{{ $s->kategori === 'ruang' ? '' : ' (stok '.$s->jumlah.')' }}</option>
                         @endforeach
                       </optgroup>
                     @endforeach

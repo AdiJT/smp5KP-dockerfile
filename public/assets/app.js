@@ -358,7 +358,7 @@ function pasangKetersediaan() {
   function tunda() { clearTimeout(timer); timer = setTimeout(muat, 250); }
   // Jam pemakaian wajib bila salah satu sarana yang dipilih bertanda "wajib jam" (diatur operator di data sarana).
   function aturJam() {
-    var wajib = baris.some(function (sel) { var o = sel.options[sel.selectedIndex]; return o && o.dataset.wajibJam === '1'; });
+    var wajib = baris.some(function (sel) { var o = sel.options[sel.selectedIndex]; return o && o.dataset.butuhJam === '1'; });
     [jm, js].forEach(function (el) { if (el) el.required = wajib; });
     tandaJam.forEach(function (t) { t.hidden = !wajib; });
     if (hintJam) hintJam.textContent = wajib ? 'Jam mulai dan jam selesai wajib diisi untuk ruang yang Anda pilih.' : 'Jam boleh dikosongkan. Wajib diisi bila Anda memilih ruang yang mengharuskan jam pemakaian.';
