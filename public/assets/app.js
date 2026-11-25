@@ -367,6 +367,12 @@ function pasangKetersediaan() {
   baris.forEach(function (sel) { sel.addEventListener('change', function () { tunda(); aturJam(); }); });
   aturJam();
   muat();
+  // Stok ikut diperbarui otomatis bila admin menyetujui, membatalkan, atau menandai dikembalikan saat form ini terbuka.
+  clearInterval(window.__ketTimer);
+  window.__ketTimer = setInterval(function () { if (!document.hidden && document.body.contains(form)) muat(); }, 30000);
+  if (window.__ketFokus) document.removeEventListener('visibilitychange', window.__ketFokus);
+  window.__ketFokus = function () { if (!document.hidden && document.body.contains(form)) muat(); };
+  document.addEventListener('visibilitychange', window.__ketFokus);
 }
 
 // Grafik layanan (dashboard operator): tooltip di atas tiap kolom/batang (juga saat difokus keyboard), dan angka di dalam

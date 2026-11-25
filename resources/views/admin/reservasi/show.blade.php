@@ -94,7 +94,7 @@
           @if ($reservasi->bisaDihapusOleh(auth()->user()))
             <form class="card" method="POST" action="{{ route('admin.reservasi.destroy', $reservasi) }}" onsubmit="return confirm('Hapus pengajuan {{ $reservasi->kode_unik }} secara permanen?')">
               @csrf @method('DELETE')
-              <p class="small muted">Hapus bila tidak diperlukan lagi. Data dan berkasnya hilang permanen.</p>
+              <p class="small muted">Hanya pengajuan yang ditolak atau sudah dikembalikan yang bisa dihapus. Data hilang permanen dan stok tidak berubah (stok sudah kembali saat ditolak atau dikembalikan).</p>
               <button class="btn btn-danger" type="submit">Hapus Pengajuan</button>
             </form>
           @endif

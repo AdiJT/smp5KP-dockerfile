@@ -31,6 +31,15 @@ class ReservasiSarana extends Model
         return $this->belongsTo(User::class, 'diverifikasi_oleh');
     }
 
+    /**
+     * Peminjaman hanya boleh dihapus bila ditolak atau sudah dikembalikan. Yang masih menunggu, atau disetujui tetapi
+     * belum dikembalikan, tidak bisa dihapus (barangnya masih dipinjam); batalkan dulu dengan mengubahnya menjadi ditolak.
+     */
+    public function bisaDihapusOleh($user): bool
+    {
+        return $this->status === 'ditolak' || ($this->status === 'disetujui' && $this->dikembalikan_pada !== null);
+    }
+
     /** Verifikasi pemilik untuk membuka surat: 4 digit terakhir nomor WhatsApp yang didaftarkan. */
     public function cocokHp(string $empatDigit): bool
     {

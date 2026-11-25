@@ -103,7 +103,7 @@ class ReservasiController extends Controller
     // Hanya pengajuan yang sudah ditolak boleh dihapus; item peminjaman ikut terhapus (cascade).
     public function destroy(ReservasiSarana $reservasi)
     {
-        abort_unless($reservasi->bisaDihapusOleh(request()->user()), 403, 'Hanya yang ditolak (atau yang disetujui, khusus operator) yang bisa dihapus.');
+        abort_unless($reservasi->bisaDihapusOleh(request()->user()), 403, 'Hanya pengajuan yang ditolak atau sudah dikembalikan yang bisa dihapus.');
         $reservasi->delete();
 
         return redirect()->route('admin.reservasi.index')->with('sukses', 'Pengajuan '.$reservasi->kode_unik.' dihapus.');

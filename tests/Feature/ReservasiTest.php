@@ -381,6 +381,37 @@ class ReservasiTest extends TestCase
         $this->ajukan($aula, 1, ['tanggal' => $mulai->toDateString(), 'tanggal_kembali' => $mulai->copy()->addDays(3)->toDateString()])->assertSessionHasNoErrors();
     }
 
+    public function test_hapus_hanya_bila_ditolak_atau_sudah_dikembalikan_dan_stok_ikut_kembali(): void
+    {
+        $operator = User::factory()->create(['peran' => ['reservasi']]);
+        $laptop = $this->sarana(['nama_sarana' => 'Laptop', 'kategori' => 'alat', 'jumlah' => 5]);
+        $hari = today()->addDays(4);
+        $sisa = fn () => $this->get('/reservasi/ketersediaan?tanggal='.$hari->toDateString())->json((string) $laptop->id.'.tersisa');
+        $buat = fn (string $status) => $this->reservasi($laptop, $status, ['tanggal' => $hari->toDateString(), 'tanggal_kembali' => $hari->toDateString()], 2);
+
+        // Menunggu dan disetujui-belum-dikembalikan tidak bisa dihapus (juga oleh operator utama).
+        $menunggu = $buat('menunggu');
+        $setuju = $buat('disetujui');
+        $this->assertSame(3, $sisa());
+        $this->actingAs($operator)->delete(route('admin.reservasi.destroy', $menunggu))->assertForbidden();
+        $this->actingAs($operator)->delete(route('admin.reservasi.destroy', $setuju))->assertForbidden();
+        $this->assertSame(3, $sisa());
+
+        // Dibatalkan (diubah jadi ditolak): stok kembali, lalu boleh dihapus; stok tetap.
+        $this->actingAs($operator)->put("/admin/reservasi/{$setuju->id}", ['aksi' => 'tolak', 'catatan_admin' => 'Dibatalkan.']);
+        $this->assertSame(5, $sisa());
+        $this->actingAs($operator)->delete(route('admin.reservasi.destroy', $setuju))->assertRedirect(route('admin.reservasi.index'));
+        $this->assertSame(5, $sisa());
+
+        // Disetujui lalu dikembalikan: stok kembali dan boleh dihapus.
+        $kembali = $buat('disetujui');
+        $this->assertSame(3, $sisa());
+        $this->actingAs($operator)->put("/admin/reservasi/{$kembali->id}/kembali");
+        $this->assertSame(5, $sisa());
+        $this->actingAs($operator)->delete(route('admin.reservasi.destroy', $kembali))->assertRedirect(route('admin.reservasi.index'));
+        $this->assertModelMissing($kembali);
+    }
+
     public function test_stok_barang_selalu_akurat_di_setiap_tahap_pengajuan(): void
     {
         $admin = User::factory()->create();
