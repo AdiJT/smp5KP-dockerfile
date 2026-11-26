@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use App\Models\Pengaturan;
 use App\Models\ReservasiSarana;
 use Illuminate\Support\Facades\Storage;
 use ZipArchive;
@@ -72,8 +71,8 @@ class SuratDocx
     public static function nilai(ReservasiSarana $r): array
     {
         $rentang = $r->rentang().($r->waktu() ? ' ('.$r->waktu().')' : '');
-        // Nama pejabat diisi otomatis dari Pengaturan Surat; bila kosong, titik-titik agar ditulis tangan.
-        $atur = fn (string $kunci) => ($v = trim((string) Pengaturan::ambil($kunci, ''))) !== '' ? $v : self::TITIK;
+        // Nama penandatangan diisi admin saat menyetujui; sebelum itu (atau bila kosong) titik-titik agar ditulis tangan.
+        $atur = fn (?string $nilai) => ($v = trim((string) $nilai)) !== '' ? $v : self::TITIK;
 
         $nilai = [
             '{{KODE}}' => $r->kode_unik,
@@ -83,9 +82,9 @@ class SuratDocx
             '{{KEPERLUAN}}' => preg_replace('/\s+/', ' ', $r->keperluan),
             '{{RENTANG}}' => $rentang,
             '{{TANGGAL_SURAT}}' => $r->created_at->translatedFormat('j F Y'),
-            '{{KEPALA_TU}}' => $atur('surat_nama_kepala_tu'),
-            '{{PEMBERI_NAMA}}' => $atur('surat_nama_pemberi'),
-            '{{PEMBERI_JABATAN}}' => $atur('surat_jabatan_pemberi'),
+            '{{KEPALA_TU}}' => $atur($r->nama_kepala_tu),
+            '{{PEMBERI_NAMA}}' => $atur($r->nama_pemberi),
+            '{{PEMBERI_JABATAN}}' => $atur($r->jabatan_pemberi),
         ];
 
         $kembali = ($r->tanggal_kembali ?? $r->tanggal)->translatedFormat('j F Y');

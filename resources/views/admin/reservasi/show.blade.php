@@ -67,6 +67,23 @@
               </div>
               <div class="error-text">{{ $errors->first('sudah_cek') }}</div>
             </div>
+            <h4 class="mt-16" style="font-size:15px">Penandatangan Surat <span class="small muted">(diisi saat menyetujui)</span></h4>
+            <div class="field mt-8 {{ $errors->has('nama_pemberi') ? 'invalid' : '' }}">
+              <label for="nama_pemberi">Nama Pemberi Pinjaman</label>
+              <input id="nama_pemberi" name="nama_pemberi" type="text" maxlength="100" value="{{ old('nama_pemberi', $reservasi->nama_pemberi) }}" placeholder="Yang bertanda tangan sebagai pemberi pinjaman">
+              <div class="error-text">{{ $errors->first('nama_pemberi') }}</div>
+            </div>
+            <div class="field {{ $errors->has('jabatan_pemberi') ? 'invalid' : '' }}">
+              <label for="jabatan_pemberi">Jabatan Pemberi Pinjaman <span class="small muted">(boleh kosong)</span></label>
+              <input id="jabatan_pemberi" name="jabatan_pemberi" type="text" maxlength="100" value="{{ old('jabatan_pemberi', $reservasi->jabatan_pemberi) }}" placeholder="Contoh: Pengelola Sarana dan Prasarana">
+              <div class="error-text">{{ $errors->first('jabatan_pemberi') }}</div>
+            </div>
+            <div class="field {{ $errors->has('nama_kepala_tu') ? 'invalid' : '' }}">
+              <label for="nama_kepala_tu">Nama Kepala Tata Usaha (Mengetahui)</label>
+              <input id="nama_kepala_tu" name="nama_kepala_tu" type="text" maxlength="100" value="{{ old('nama_kepala_tu', $reservasi->nama_kepala_tu) }}">
+              <div class="hint">Kedua nama wajib diisi saat menyetujui dan tercetak di surat peminjaman ini. Tanda tangan tetap dibubuhkan langsung pada kertas.</div>
+              <div class="error-text">{{ $errors->first('nama_kepala_tu') }}</div>
+            </div>
             <div class="field {{ $errors->has('catatan_admin') ? 'invalid' : '' }}">
               <label for="catatan_admin">Catatan untuk Pemohon</label>
               <textarea id="catatan_admin" name="catatan_admin" maxlength="500" placeholder="Wajib diisi jika menolak, mis. jadwal bentrok.">{{ old('catatan_admin', $reservasi->catatan_admin) }}</textarea>

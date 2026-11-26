@@ -173,31 +173,22 @@ class SuratPeminjamanTest extends TestCase
         $this->assertStringContainsString($r->kode_unik, $this->teksDocx($this->actingAs($admin)->get("/admin/reservasi/{$r->id}/surat?unduh=1")->assertOk()->getContent()));
     }
 
-    public function test_nama_kepala_tu_tercetak_atau_titik_titik_bila_kosong(): void
-    {
-        $r = $this->ajukan();
-        $admin = User::factory()->peran('reservasi')->create(['username' => 'tu']);
-        $ambil = fn () => $this->teksDocx($this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890', 'unduh' => '1'])->getContent());
-
-        $this->assertStringContainsString('. . . . . . . . . . . . . . . . . . . . . . . .', $ambil());
-
-        $this->actingAs($admin)->put('/admin/pengaturan-surat', ['nama_kepala_tu' => 'Bapak Kepala TU, S.Pd.'])->assertRedirect('/admin/pengaturan-surat');
-        $this->assertStringContainsString('Bapak Kepala TU, S.Pd.', $ambil());
-
-        $log = LogAktivitas::where('modul', 'Pengaturan Surat')->firstOrFail();
-        $this->assertSame('reservasi', $log->peran);
-        $this->assertStringNotContainsString('Bapak Kepala TU', json_encode($log->toArray())); // isi tidak dicatat
-    }
-
-    public function test_pejabat_tercetak_otomatis_dan_kolom_tanda_tangan_tidak_berulang(): void
+    public function test_penandatangan_diisi_saat_menyetujui_dan_tercetak_tanpa_mengulang_kepala_tu(): void
     {
         $r = $this->ajukan();
         $admin = User::factory()->peran('reservasi')->create(['username' => 'tu']);
         $teks = fn () => $this->teksDocx($this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890', 'unduh' => '1'])->getContent());
 
-        $this->actingAs($admin)->put('/admin/pengaturan-surat', [
-            'nama_pemberi' => 'Ibu Pemberi Sarana', 'jabatan_pemberi' => 'Pengelola Sarpras', 'nama_kepala_tu' => 'Bapak Kepala TU',
-        ])->assertRedirect('/admin/pengaturan-surat');
+        // Sebelum disetujui: titik-titik (ditulis tangan).
+        $this->assertStringContainsString('. . . . . . . . . . . . . . . . . . . . . . . .', $teks());
+
+        // Menyetujui tanpa nama penandatangan ditolak.
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1'])->assertSessionHasErrors(['nama_pemberi', 'nama_kepala_tu']);
+        $this->assertSame('menunggu', $r->fresh()->status);
+
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", [
+            'aksi' => 'setujui', 'sudah_cek' => '1', 'nama_pemberi' => 'Ibu Pemberi Sarana', 'jabatan_pemberi' => 'Pengelola Sarpras', 'nama_kepala_tu' => 'Bapak Kepala TU, S.Pd.',
+        ])->assertSessionHasNoErrors();
         $isi = $teks();
 
         // Nama pemberi pinjaman tercetak (kalimat pembuka dan kolom tanda tangan), jabatannya juga.
@@ -205,9 +196,16 @@ class SuratPeminjamanTest extends TestCase
         $this->assertStringContainsString('Pengelola Sarpras', $isi);
         // "Kepala Tata Usaha" hanya satu kali (kolom Mengetahui); kolom ketiga menjadi Peminjam + nama peminjam.
         $this->assertSame(1, substr_count($isi, 'Kepala Tata Usaha'));
-        $this->assertSame(1, substr_count($isi, 'Bapak Kepala TU'));
+        $this->assertSame(1, substr_count($isi, 'Bapak Kepala TU, S.Pd.'));
         $this->assertStringContainsString('Peminjam', $isi);
         $this->assertGreaterThanOrEqual(2, substr_count($isi, 'Maria Goreti'));
+
+        // Log hanya mencatat nama kolom, bukan nama yang diketik.
+        $this->assertStringNotContainsString('Ibu Pemberi Sarana', json_encode(LogAktivitas::all()->toArray()));
+
+        // Menolak tidak memerlukan nama penandatangan, dan menghapus isian lama.
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'tolak', 'catatan_admin' => 'Dibatalkan.'])->assertSessionHasNoErrors();
+        $this->assertNull($r->fresh()->nama_pemberi);
     }
 
     public function test_halaman_pengaturan_dan_unduh_template_bawaan(): void

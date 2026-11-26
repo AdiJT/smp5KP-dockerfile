@@ -52,9 +52,15 @@ class ReservasiController extends Controller
             'aksi' => ['required', 'in:setujui,tolak'],
             'sudah_cek' => ['exclude_unless:aksi,setujui', 'accepted'],
             'catatan_admin' => ['nullable', 'required_if:aksi,tolak', 'string', 'max:500'],
+            // Penandatangan surat: diisi tiap kali menyetujui.
+            'nama_pemberi' => ['exclude_unless:aksi,setujui', 'required', 'string', 'max:100'],
+            'jabatan_pemberi' => ['exclude_unless:aksi,setujui', 'nullable', 'string', 'max:100'],
+            'nama_kepala_tu' => ['exclude_unless:aksi,setujui', 'required', 'string', 'max:100'],
         ], [
             'sudah_cek.accepted' => 'Centang bahwa Anda sudah memeriksa ketersediaan sarana sebelum menyetujui.',
             'catatan_admin.required_if' => 'Tulis alasan penolakan agar pemohon tahu.',
+            'nama_pemberi.required' => 'Isi nama pemberi pinjaman (yang bertanda tangan) sebelum menyetujui.',
+            'nama_kepala_tu.required' => 'Isi nama Kepala Tata Usaha (yang mengetahui) sebelum menyetujui.',
         ]);
 
         // Menyetujui diperiksa ulang terhadap pengajuan lain yang sudah disetujui. Baris sarana dikunci selama
@@ -77,6 +83,9 @@ class ReservasiController extends Controller
                 $reservasi->forceFill([
                     'status' => $data['aksi'] === 'setujui' ? 'disetujui' : 'ditolak',
                     'catatan_admin' => $data['catatan_admin'] ?? null,
+                    'nama_pemberi' => $data['nama_pemberi'] ?? null,
+                    'jabatan_pemberi' => $data['jabatan_pemberi'] ?? null,
+                    'nama_kepala_tu' => $data['nama_kepala_tu'] ?? null,
                     'diverifikasi_oleh' => $request->user()->id,
                 ])->save();
             }

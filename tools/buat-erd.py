@@ -23,7 +23,7 @@ ENT = [
     ('SAR', 'Sarana & Barang', 'kiri', ['id_sarana', 'nama_sarana', 'kode_barang', 'kategori', 'spesifikasi', 'kapasitas', 'jumlah', 'status']),
     ('DLM', 'Pendaftaran Lomba', 'kiri', ['id_daftar_lomba', 'kode_unik', 'nama', 'asal_instansi', 'kelas', 'no_hp', 'judul_karya', 'file_karya', 'nama_file_asli', 'setuju_data', 'status', 'catatan_panitia', 'juara']),
     ('DKG', 'Pendaftaran Kegiatan', 'kiri', ['id_daftar_kegiatan', 'kode_unik', 'nama', 'asal_instansi', 'no_hp', 'setuju_data', 'status', 'catatan_admin']),
-    ('RSV', 'Reservasi Sarana', 'kiri', ['id_reservasi', 'kode_unik', 'nama', 'jabatan', 'unit', 'no_hp', 'email', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data', 'status', 'catatan_admin', 'dikembalikan_pada', 'diingatkan_pada']),
+    ('RSV', 'Reservasi Sarana', 'kiri', ['id_reservasi', 'kode_unik', 'nama', 'jabatan', 'unit', 'no_hp', 'email', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data', 'status', 'catatan_admin', 'dikembalikan_pada', 'diingatkan_pada', 'nama_pemberi', 'jabatan_pemberi', 'nama_kepala_tu']),
     ('ITM', 'Item Peminjaman', 'kiri', ['id_item', 'jumlah']),
     ('KUN', 'Kunjungan', 'kiri', ['id_kunjungan', 'kode_unik', 'nama', 'instansi', 'no_hp', 'jenis_kunjungan', 'tanggal', 'keperluan', 'file_surat', 'nama_file_surat', 'setuju_data', 'status', 'catatan_admin']),
     ('LOG', 'Log Aktivitas', 'kanan', ['id_log', 'nama_akun', 'peran', 'aksi', 'modul', 'objek', 'kolom', 'ip', 'waktu']),

@@ -12,6 +12,8 @@ class ReservasiTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const PENANDATANGAN = ['nama_pemberi' => 'Ibu Pemberi', 'nama_kepala_tu' => 'Bapak Kepala TU'];
+
     private function sarana(array $ubah = []): Sarana
     {
         return Sarana::create(array_merge(['nama_sarana' => 'Aula Serbaguna', 'kategori' => 'ruang', 'kapasitas' => 200, 'status' => 'tersedia'], $ubah));
@@ -101,7 +103,7 @@ class ReservasiTest extends TestCase
         $this->assertSame('ditolak', $r->fresh()->status);
 
         // Ruang tidak dicek bentrok oleh sistem: operator yang memutuskan, jadi persetujuan tidak diblokir.
-        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1'])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1', ...self::PENANDATANGAN])->assertSessionHasNoErrors();
         $r->refresh();
         $this->assertSame('disetujui', $r->status);
         $this->assertSame($admin->id, $r->diverifikasi_oleh);
@@ -129,7 +131,7 @@ class ReservasiTest extends TestCase
 
         $this->get('/admin/reservasi')->assertRedirect('/login');
         $this->get('/admin/sarana')->assertRedirect('/login');
-        $this->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1'])->assertRedirect('/login');
+        $this->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1', ...self::PENANDATANGAN])->assertRedirect('/login');
         $this->assertSame('menunggu', $r->fresh()->status);
 
         $admin = User::factory()->create();
@@ -391,6 +393,15 @@ class ReservasiTest extends TestCase
         $this->post('/reservasi', $dasar + ['jenis' => 'sarana', 'ruang_id' => $laptop->id])->assertSessionHasErrors('item');
     }
 
+    public function test_halaman_verifikasi_memuat_isian_penandatangan_surat(): void
+    {
+        $r = $this->reservasi($this->sarana(), 'menunggu');
+        $this->actingAs(User::factory()->create(['peran' => ['reservasi']]))->get("/admin/reservasi/{$r->id}")->assertOk()
+            ->assertSee('Penandatangan Surat')->assertSee('name="nama_pemberi"', false)->assertSee('name="nama_kepala_tu"', false);
+        // Pengaturan Surat tidak lagi memuat isian nama.
+        $this->actingAs(User::factory()->create(['peran' => ['reservasi']]))->get('/admin/pengaturan-surat')->assertOk()->assertDontSee('name="nama_pemberi"', false);
+    }
+
     public function test_lama_pinjam_dibatasi_per_kategori(): void
     {
         $laptop = $this->sarana(['nama_sarana' => 'Laptop', 'kategori' => 'alat', 'jumlah' => 3]);
@@ -452,13 +463,13 @@ class ReservasiTest extends TestCase
         $r = $this->reservasi($laptop, 'menunggu', ['tanggal' => $hari->toDateString(), 'tanggal_kembali' => $hari->toDateString()], 3);
         $this->assertSame(5, $tersisa(), 'pengajuan yang menunggu tidak mengurangi stok');
 
-        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1']);
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1', ...self::PENANDATANGAN]);
         $this->assertSame(2, $tersisa(), 'disetujui mengurangi stok');
 
         $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'tolak', 'catatan_admin' => 'Batal.']);
         $this->assertSame(5, $tersisa(), 'diubah jadi ditolak mengembalikan stok');
 
-        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1']);
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1', ...self::PENANDATANGAN]);
         $this->assertSame(2, $tersisa());
         $this->actingAs($admin)->put("/admin/reservasi/{$r->id}/kembali");
         $this->assertSame(5, $tersisa(), 'sudah dikembalikan mengembalikan stok');
@@ -478,8 +489,8 @@ class ReservasiTest extends TestCase
         $a = $this->reservasi($laptop, 'menunggu', ['tanggal' => $hari, 'tanggal_kembali' => $hari], 2);
         $b = $this->reservasi($laptop, 'menunggu', ['tanggal' => $hari, 'tanggal_kembali' => $hari], 2);
 
-        $this->actingAs($admin)->put("/admin/reservasi/{$a->id}", ['aksi' => 'setujui', 'sudah_cek' => '1'])->assertSessionHasNoErrors();
-        $this->actingAs($admin)->put("/admin/reservasi/{$b->id}", ['aksi' => 'setujui', 'sudah_cek' => '1'])->assertSessionHasErrors('stok');
+        $this->actingAs($admin)->put("/admin/reservasi/{$a->id}", ['aksi' => 'setujui', 'sudah_cek' => '1', ...self::PENANDATANGAN])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->put("/admin/reservasi/{$b->id}", ['aksi' => 'setujui', 'sudah_cek' => '1', ...self::PENANDATANGAN])->assertSessionHasErrors('stok');
         $this->assertSame('menunggu', $b->fresh()->status);
         $this->actingAs($admin)->get("/admin/reservasi/{$b->id}")->assertSee('tersisa 1');
 
