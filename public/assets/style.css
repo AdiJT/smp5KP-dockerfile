@@ -970,3 +970,8 @@ dd, dt { min-width: 0; overflow-wrap: anywhere; } /* email/telepon panjang di da
 .sambutan-admin h2 { color: #fff; }
 .sambutan-admin .muted { color: rgba(255, 255, 255, .85); }
 .sidebar { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .35) transparent; }
+
+/* Latar halaman, bilah atas, dan kepala tabel SAMA di semua menu (nuansa biru seperti Konten). Warna layanan hanya sebagai aksen: garis, sidebar, kartu, tab. */
+.admin-main { background: #E7EDF8; }
+.topbar { background: #E9EEF8; }
+.admin-content th { background: #E9EEF8; }
