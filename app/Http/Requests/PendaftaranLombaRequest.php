@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Teks;
 use App\Models\Lomba;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -28,7 +29,7 @@ class PendaftaranLombaRequest extends FormRequest
             'nama' => ['required', 'string', 'max:150'],
             'asal_instansi' => ['required', 'string', 'max:150'],
             'kelas' => ['required', 'string', 'max:20'],
-            'no_hp' => ['required', 'regex:/^(\+62|62|0)8[0-9]{7,13}$/'],
+            'no_hp' => ['required', 'regex:'.Teks::NOMOR_WA],
             'setuju_data' => ['accepted'],
             'website' => ['prohibited'], // honeypot
         ] + (config('smpn5.karya_lomba') ? [
@@ -43,7 +44,7 @@ class PendaftaranLombaRequest extends FormRequest
     {
         return [
             'lomba_id.required' => 'Pilih lomba yang ingin diikuti.',
-            'no_hp.regex' => 'Nomor WhatsApp tidak valid. Gunakan format 08xx xxxx xxxx.',
+            'no_hp.regex' => Teks::PESAN_NOMOR_WA,
             'berkas.mimes' => 'Berkas karya harus PDF, JPG, atau PNG.',
             'berkas.max' => 'Berkas karya maksimal 5 MB.',
             'setuju.accepted' => 'Centang pernyataan bahwa karya milik Anda dan data benar.',

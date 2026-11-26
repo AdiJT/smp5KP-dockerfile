@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Teks;
 use App\Models\Kegiatan;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -26,7 +27,7 @@ class PendaftaranKegiatanRequest extends FormRequest
             }],
             'nama' => ['required', 'string', 'max:150'],
             'asal_instansi' => ['nullable', 'string', 'max:150'],
-            'no_hp' => ['required', 'regex:/^(\+62|62|0)8[0-9]{7,13}$/'],
+            'no_hp' => ['required', 'regex:'.Teks::NOMOR_WA],
             'setuju' => ['accepted'],
             'setuju_data' => ['accepted'],
             'website' => ['prohibited'], // honeypot
@@ -37,7 +38,7 @@ class PendaftaranKegiatanRequest extends FormRequest
     {
         return [
             'kegiatan_id.required' => 'Pilih kegiatan yang ingin diikuti.',
-            'no_hp.regex' => 'Nomor WhatsApp tidak valid. Gunakan format 08xx xxxx xxxx.',
+            'no_hp.regex' => Teks::PESAN_NOMOR_WA,
             'setuju.accepted' => 'Centang pernyataan sebelum mengirim.',
             'setuju_data.accepted' => 'Persetujuan penggunaan data pribadi wajib dicentang.',
             'website.prohibited' => 'Pendaftaran tidak dapat diproses.',

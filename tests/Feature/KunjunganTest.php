@@ -41,6 +41,19 @@ class KunjunganTest extends TestCase
         $this->get('/pengajuan/sukses')->assertOk()->assertDontSee($k->kode_unik)->assertSee('Tidak ada pengajuan baru');
     }
 
+    public function test_nomor_whatsapp_harus_diawali_08_dengan_10_sampai_13_digit(): void
+    {
+        // Ditolak: awalan +62/62, bukan 08, terlalu pendek (9 digit), terlalu panjang (14 digit), mengandung huruf.
+        foreach (['+6281234567890', '6281234567890', '0712345678901', '081234567', '08123456789012', '0812abc78901'] as $salah) {
+            $this->post('/kunjungan', $this->data(['no_hp' => $salah]))->assertSessionHasErrors('no_hp');
+        }
+        // Diterima: 10 dan 13 digit; spasi dan tanda hubung diabaikan.
+        foreach (['0812345678', '0812-3456-78901', '0812 3456 7890'] as $benar) {
+            $this->flushSession();
+            $this->post('/kunjungan', $this->data(['no_hp' => $benar]))->assertSessionHasNoErrors();
+        }
+    }
+
     public function test_kode_unik_berbeda_setiap_pengajuan(): void
     {
         $this->post('/kunjungan', $this->data());

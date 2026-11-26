@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Teks;
 use App\Models\Sarana;
 use App\Support\Ketersediaan;
 use Illuminate\Foundation\Http\FormRequest;
@@ -43,7 +44,7 @@ class ReservasiRequest extends FormRequest
             'nama' => ['required', 'string', 'max:150'],
             'jabatan' => ['required', 'string', 'max:100'],
             'unit' => ['nullable', 'string', 'max:150'],
-            'no_hp' => ['required', 'regex:/^(\+62|62|0)8[0-9]{7,13}$/'],
+            'no_hp' => ['required', 'regex:'.Teks::NOMOR_WA],
             'email' => ['required', 'email:rfc', 'max:150'],
             'tanggal' => ['required', 'date', 'after:today', 'before:+1 year'],
             'tanggal_kembali' => ['required', 'date', 'after_or_equal:tanggal'],
@@ -114,7 +115,7 @@ class ReservasiRequest extends FormRequest
             'item.*.sarana_id.distinct' => 'Sarana/barang yang sama dipilih dua kali.',
             'email.required' => 'Email wajib diisi untuk menerima pengingat pengembalian.',
             'email.email' => 'Format email tidak valid.',
-            'no_hp.regex' => 'Nomor WhatsApp tidak valid. Gunakan format 08xx xxxx xxxx.',
+            'no_hp.regex' => Teks::PESAN_NOMOR_WA,
             'tanggal.after' => 'Tanggal pinjam paling cepat besok.',
             'tanggal_kembali.after_or_equal' => 'Tanggal pengembalian tidak boleh sebelum tanggal pinjam.',
             'jam_mulai.required_with' => 'Isi jam mulai, atau kosongkan kedua jam.',

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Teks;
 use App\Models\Kunjungan;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -21,7 +22,7 @@ class KunjunganRequest extends FormRequest
             'nama' => ['required', 'string', 'max:150'],
             'instansi' => ['required', 'string', 'max:150'],
             'jenis_kunjungan' => ['required', Rule::in(array_keys(Kunjungan::JENIS))],
-            'no_hp' => ['required', 'regex:/^(\+62|62|0)8[0-9]{7,13}$/'],
+            'no_hp' => ['required', 'regex:'.Teks::NOMOR_WA],
             'tanggal' => ['required', 'date', 'after:today', 'before:+1 year'],
             'keperluan' => ['required', 'string', 'max:300'],
             // Opsional. mimes memeriksa ISI berkas (bukan hanya ekstensi); maks 5 MB.
@@ -35,7 +36,7 @@ class KunjunganRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'no_hp.regex' => 'Nomor WhatsApp tidak valid. Gunakan format 08xx xxxx xxxx.',
+            'no_hp.regex' => Teks::PESAN_NOMOR_WA,
             'tanggal.after' => 'Tanggal kunjungan paling cepat besok.',
             'setuju.accepted' => 'Centang pernyataan bahwa data yang diisi benar.',
             'setuju_data.accepted' => 'Persetujuan penggunaan data pribadi wajib dicentang.',
