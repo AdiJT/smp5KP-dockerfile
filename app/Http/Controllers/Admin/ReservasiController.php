@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ReservasiSarana;
+use App\Models\RiwayatPeminjaman;
 use App\Models\Sarana;
 use App\Support\Ketersediaan;
 use Illuminate\Support\Facades\DB;
@@ -63,6 +64,8 @@ class ReservasiController extends Controller
             'nama_kepala_tu.required' => 'Isi nama Kepala Tata Usaha (yang mengetahui) sebelum menyetujui.',
         ]);
 
+        $statusSebelum = $reservasi->status;
+
         // Menyetujui diperiksa ulang terhadap pengajuan lain yang sudah disetujui. Baris sarana dikunci selama
         // pemeriksaan supaya dua admin yang menyetujui bersamaan tidak melampaui stok.
         $kurang = DB::transaction(function () use ($data, $reservasi, $request) {
@@ -93,6 +96,15 @@ class ReservasiController extends Controller
             return $kurang;
         });
 
+        if ($kurang === []) {
+            // Arsip riwayat (dan berkas spreadsheet) ikut diperbarui.
+            if ($data['aksi'] === 'setujui') {
+                RiwayatPeminjaman::catatSetuju($reservasi->fresh(['item.sarana']), $request->user()->name);
+            } elseif ($statusSebelum === 'disetujui') {
+                RiwayatPeminjaman::perbarui($reservasi, 'dibatalkan');
+            }
+        }
+
         if ($kurang !== []) {
             return back()->withErrors(['stok' => 'Tidak bisa disetujui, stok barang tidak mencukupi. '.implode('; ', $kurang).'.']);
         }
@@ -105,6 +117,7 @@ class ReservasiController extends Controller
     {
         abort_unless($reservasi->status === 'disetujui', 403, 'Hanya peminjaman yang disetujui yang bisa ditandai dikembalikan.');
         $reservasi->forceFill(['dikembalikan_pada' => $reservasi->dikembalikan_pada ? null : now()])->save();
+        RiwayatPeminjaman::perbarui($reservasi, $reservasi->dikembalikan_pada ? 'dikembalikan' : 'disetujui');
 
         return back()->with('sukses', $reservasi->dikembalikan_pada ? 'Ditandai sudah dikembalikan.' : 'Tanda dikembalikan dibatalkan.');
     }

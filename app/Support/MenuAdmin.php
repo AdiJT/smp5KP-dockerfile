@@ -28,6 +28,7 @@ class MenuAdmin
             ['Kegiatan', 'admin.kegiatan.index', ['admin.kegiatan.*', 'admin.pendaftaran-kegiatan.*'], 'kegiatan'],
             ['Lomba', 'admin.lomba.index', ['admin.lomba.*', 'admin.pendaftaran-lomba.*'], 'lomba'],
             ['Reservasi', 'admin.reservasi.index', ['admin.reservasi.*'], 'reservasi'],
+            ['Riwayat Peminjaman', 'admin.riwayat.index', ['admin.riwayat.*'], 'reservasi'],
             ['Sarana & Barang', 'admin.sarana.index', ['admin.sarana.*'], 'reservasi'],
             ['Pengaturan Surat', 'admin.pengaturan-surat', ['admin.pengaturan-surat*'], 'reservasi'],
         ],

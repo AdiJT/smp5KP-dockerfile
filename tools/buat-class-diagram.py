@@ -123,7 +123,7 @@ def atribut(kelas):
 # ---------------------------------------------------------------- asosiasi dari kunci asing database
 LABEL_FK = {('berita', 'user_id'): 'menulis', ('jadwal_spmb', 'spmb_id'): 'memiliki', ('log_aktivitas', 'user_id'): 'menghasilkan',
             ('pendaftaran_lomba', 'lomba_id'): 'memiliki', ('pendaftaran_kegiatan', 'kegiatan_id'): 'memiliki',
-            ('reservasi_item', 'sarana_id'): 'dipinjam', ('reservasi_item', 'reservasi_id'): 'memuat'}
+            ('reservasi_item', 'sarana_id'): 'dipinjam', ('reservasi_item', 'reservasi_id'): 'memuat', ('riwayat_peminjaman', 'reservasi_id'): 'diarsipkan'}
 TABEL_KE_KELAS = {k['tabel']: k['nama'] for k in MODEL.values() if k['tabel']}
 
 
@@ -134,7 +134,7 @@ def asosiasi(himpunan):
         anak, induk = TABEL_KE_KELAS[tabel], TABEL_KE_KELAS[induk_tabel]
         if anak in himpunan and induk in himpunan:
             label = 'memverifikasi' if kolom == 'diverifikasi_oleh' else LABEL_FK[(tabel, kolom)]
-            hasil.append((induk, '0..1' if DB['boleh_kosong'][tabel][kolom] else '1', '0..*', anak, label))
+            hasil.append((induk, '0..1' if DB['boleh_kosong'][tabel][kolom] else '1', '0..1' if tabel == 'riwayat_peminjaman' else '0..*', anak, label))
     return hasil
 
 
@@ -238,7 +238,7 @@ d1.catatan.append(('User', 'Operator dan pengelola role mengelola kelas konten\n
 tulis(d1)
 
 # ================================================================ DIAGRAM 2: layanan
-LAYANAN = ['User', 'Lomba', 'PendaftaranLomba', 'Kegiatan', 'PendaftaranKegiatan', 'Kunjungan', 'ReservasiSarana', 'ReservasiItem', 'Sarana']
+LAYANAN = ['User', 'Lomba', 'PendaftaranLomba', 'Kegiatan', 'PendaftaranKegiatan', 'Kunjungan', 'ReservasiSarana', 'ReservasiItem', 'RiwayatPeminjaman', 'Sarana']
 SERVIS = ['Ketersediaan', 'SuratDocx', 'GrafikLayanan']
 d2 = Diagram('class-layanan', 'Class Diagram - Modul Layanan (Kunjungan, Lomba, Kegiatan, Peminjaman)',
              'Kelas model layanan, trait PunyaKodeUnik, dan kelas pendukung. Panah putus-putus = ketergantungan (use) yang dibaca dari kode.')

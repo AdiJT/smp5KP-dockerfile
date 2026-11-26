@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\ProfilController as AdminProfilController;
 use App\Http\Controllers\Admin\SlideBerandaController as AdminSlideBerandaController;
 use App\Http\Controllers\Admin\PengaturanSuratController;
 use App\Http\Controllers\Admin\ReservasiController as AdminReservasiController;
+use App\Http\Controllers\Admin\RiwayatPeminjamanController as AdminRiwayatPeminjamanController;
 use App\Http\Controllers\Admin\SaranaController as AdminSaranaController;
 use App\Http\Controllers\Admin\SpmbController as AdminSpmbController;
 use App\Http\Controllers\BerandaController;
@@ -135,6 +136,8 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
             Route::get('pengaturan-surat/template', [PengaturanSuratController::class, 'unduh'])->name('pengaturan-surat.template');
             Route::post('pengaturan-surat/template', [PengaturanSuratController::class, 'unggah'])->name('pengaturan-surat.unggah');
             Route::delete('pengaturan-surat/template', [PengaturanSuratController::class, 'kembalikan'])->name('pengaturan-surat.reset');
+            Route::get('riwayat-peminjaman', [AdminRiwayatPeminjamanController::class, 'index'])->name('riwayat.index');
+            Route::get('riwayat-peminjaman/unduh', [AdminRiwayatPeminjamanController::class, 'unduh'])->name('riwayat.unduh');
             Route::put('reservasi/{reservasi}/kembali', [AdminReservasiController::class, 'kembali'])->name('reservasi.kembali');
             Route::get('reservasi/{reservasi}/surat', [SuratPeminjamanController::class, 'admin'])->name('reservasi.surat');
             Route::resource('reservasi', AdminReservasiController::class)->only(['index', 'show', 'update', 'destroy'])->parameters(['reservasi' => 'reservasi']);
