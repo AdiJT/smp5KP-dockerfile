@@ -219,7 +219,7 @@ class ReservasiTest extends TestCase
             ->assertSee('Stok 5; sedang dipinjam pengajuan lain yang disetujui (hari terpadat): 2; tersisa 3');
     }
 
-    public function test_pengingat_jatuh_tempo_tampil_dengan_tautan_wa_dan_hanya_untuk_yang_disetujui(): void
+    public function test_pengingat_jatuh_tempo_tampil_dengan_keterangan_email_dan_hanya_untuk_yang_disetujui(): void
     {
         $s = $this->sarana();
         $dekat = $this->reservasi($s, 'disetujui', ['nama' => 'Budi Dekat', 'tanggal' => today()->subDay()->toDateString(), 'tanggal_kembali' => today()->addDay()->toDateString()]);
