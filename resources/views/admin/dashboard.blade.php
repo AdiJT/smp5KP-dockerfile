@@ -10,7 +10,7 @@
           @include('partials.jatuh-tempo')
         @endif
 
-        <section class="card">
+        <section class="card sambutan-admin">
           <div class="eyebrow">Selamat datang, {{ $akun->name }}</div>
           <h2 class="mt-8" style="font-size:22px">{{ $akun->namaPeran() }}</h2>
           <p class="small muted mt-8">

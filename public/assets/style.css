@@ -934,3 +934,39 @@ dd, dt { min-width: 0; overflow-wrap: anywhere; } /* email/telepon panjang di da
 .grup-judul::before { content: ""; width: 12px; height: 12px; border-radius: 4px; background: var(--aksen); flex: none; }
 .kartu-aksen { border-top: 4px solid var(--aksen); background: linear-gradient(180deg, var(--aksen-lembut), var(--surface) 60%); }
 .kartu-aksen:hover { box-shadow: 0 6px 18px rgba(20, 44, 94, .12); transform: translateY(-1px); }
+
+/* Panel admin: kurangi dominasi putih. Sidebar biru tua sekolah, latar halaman dan bilah atas bernuansa warna kelompok,
+   kartu bergaris warna, kepala tabel berwarna lembut. Teks tetap gelap di atas latar terang. */
+.warna-utama { --aksen-terang: #8FB0F0; --aksen-latar: #E7EDF8; }
+.warna-konten { --aksen-terang: #8FB0F0; --aksen-latar: #E7EDF8; }
+.warna-kunjungan { --aksen-terang: #6DB0FF; --aksen-latar: #E7F0FC; }
+.warna-kegiatan { --aksen-terang: #4FDDA8; --aksen-latar: #E5F6EE; }
+.warna-lomba { --aksen-terang: #FF9D78; --aksen-latar: #FDEDE5; }
+.warna-reservasi { --aksen-terang: #FFC928; --aksen-latar: #FFF4D9; }
+.warna-sistem { --aksen-terang: #B7C3CF; --aksen-latar: #ECEFF3; }
+
+.sidebar { background: var(--header); border-right: 0; }
+.sidebar .brand { border-bottom-color: rgba(255, 255, 255, .16); }
+.sidebar .brand-name { color: #fff; }
+.sidebar .brand-sub { color: rgba(255, 255, 255, .72); }
+.side-label, .side-group[class*="warna-"] .side-label { color: rgba(255, 255, 255, .78); }
+.side-link { color: rgba(255, 255, 255, .9); }
+.side-link:hover, .side-group[class*="warna-"] .side-link:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.side-link.active, .side-group[class*="warna-"] .side-link.active { background: rgba(255, 255, 255, .18); color: #fff; box-shadow: inset 3px 0 0 var(--aksen-terang, var(--accent)); font-weight: 600; }
+.side-link.active { box-shadow: inset 3px 0 0 var(--accent); }
+.side-group[class*="warna-"] { border-left-color: var(--aksen-terang); }
+.side-bottom { border-top-color: rgba(255, 255, 255, .16); }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .3); }
+
+.admin-main { background: var(--aksen-latar, #E7EDF8); }
+.topbar { background: var(--aksen-lembut, var(--primary-soft)); }
+.topbar .sub { color: #3E4F5A; }
+.icon-btn { background: rgba(255, 255, 255, .7); }
+.admin-content .card, .admin-content .card-flat { border-top: 3px solid var(--aksen, var(--primary)); box-shadow: 0 1px 3px rgba(20, 44, 94, .08); }
+.admin-content th { background: var(--aksen-lembut); color: var(--text); }
+.admin-content .tabs { border-bottom-color: rgba(20, 44, 94, .18); }
+.sambutan-admin { background: linear-gradient(120deg, var(--header), #2B5BB0); color: #fff; border: 0; border-top: 0 !important; }
+.sambutan-admin .eyebrow { color: var(--accent); }
+.sambutan-admin h2 { color: #fff; }
+.sambutan-admin .muted { color: rgba(255, 255, 255, .85); }
+.sidebar { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .35) transparent; }
