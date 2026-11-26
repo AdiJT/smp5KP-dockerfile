@@ -14,7 +14,8 @@ class ReservasiController extends Controller
     public function index()
     {
         return view('publik.reservasi', [
-            'sarana' => Sarana::where('status', 'tersedia')->orderBy('kategori')->orderBy('nama_sarana')->get()->groupBy('kategori'),
+            'barang' => Sarana::where('status', 'tersedia')->where('kategori', 'alat')->orderBy('nama_sarana')->get(),
+            'ruang' => Sarana::where('status', 'tersedia')->where('kategori', 'ruang')->orderBy('nama_sarana')->get(),
             'maksHari' => config('smpn5.maks_hari_pinjam'),
             'maksItem' => ReservasiRequest::MAKS_ITEM,
             // shortcut: kalender menampilkan 100 jadwal terdekat; tambah filter bulan bila sekolah butuh melihat lebih jauh.
@@ -44,7 +45,12 @@ class ReservasiController extends Controller
     public function store(ReservasiRequest $request)
     {
         $reservasi = DB::transaction(function () use ($request) {
-            $reservasi = ReservasiSarana::create($request->safe()->except(['item', 'setuju', 'website']) + ['setuju_data' => true]);
+            $data = $request->safe()->except(['item', 'setuju', 'website', 'jenis', 'jumlah']) + ['setuju_data' => true];
+            // Barang tidak memakai jam pemakaian (hanya sarana/ruang).
+            if (Sarana::whereKey($request->validated('item.0.sarana_id'))->value('kategori') === 'alat') {
+                $data['jam_mulai'] = $data['jam_selesai'] = null;
+            }
+            $reservasi = ReservasiSarana::create($data);
             $reservasi->item()->createMany($request->validated('item'));
 
             return $reservasi;

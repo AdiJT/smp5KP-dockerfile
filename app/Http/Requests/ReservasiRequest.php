@@ -10,10 +10,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 /**
- * Form publik peminjaman sarana/barang (pemohon tidak login), maks 5 baris barang.
+ * Form publik peminjaman (pemohon tidak login): satu pengajuan = barang (katalog, maks 5 jenis) ATAU satu ruang/sarana.
  * Jumlah BARANG yang diminta tidak boleh melebihi stok yang MASIH TERSEDIA pada tanggal itu: stok dikurangi
  * pengajuan yang sudah disetujui admin dan belum dikembalikan (lihat App\Support\Ketersediaan).
- * RUANG tidak dicek bentrok oleh sistem (operator memeriksanya); jam hanya wajib bila sarananya bertanda "wajib jam".
+ * RUANG (sarana) tidak dicek bentrok oleh sistem (operator memeriksanya); jam pemakaian wajib untuk ruang dan diabaikan untuk barang.
  * Lama pinjam dibatasi (config smpn5.maks_hari_pinjam). Persetujuan tetap di tangan admin.
  */
 class ReservasiRequest extends FormRequest
@@ -22,11 +22,22 @@ class ReservasiRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        // Baris kosong dibuang; jumlah kosong dianggap 1.
-        $item = collect((array) $this->input('item'))
-            ->filter(fn ($r) => is_array($r) && filled($r['sarana_id'] ?? null))
-            ->map(fn ($r) => ['sarana_id' => $r['sarana_id'], 'jumlah' => filled($r['jumlah'] ?? null) ? $r['jumlah'] : 1])
-            ->values()->all();
+        $jenis = $this->input('jenis');
+        if ($jenis === 'barang') {
+            // Katalog barang: jumlah[id_sarana] = angka; yang 0 atau kosong dibuang.
+            $item = collect((array) $this->input('jumlah'))
+                ->filter(fn ($j) => is_numeric($j) && (int) $j > 0)
+                ->map(fn ($j, $id) => ['sarana_id' => $id, 'jumlah' => (int) $j])->values()->all();
+        } elseif ($jenis === 'sarana') {
+            // Satu ruang per pengajuan.
+            $item = filled($this->input('ruang_id')) ? [['sarana_id' => $this->input('ruang_id'), 'jumlah' => 1]] : [];
+        } else {
+            // Bentuk lama: item[][sarana_id, jumlah]; baris kosong dibuang, jumlah kosong dianggap 1.
+            $item = collect((array) $this->input('item'))
+                ->filter(fn ($r) => is_array($r) && filled($r['sarana_id'] ?? null))
+                ->map(fn ($r) => ['sarana_id' => $r['sarana_id'], 'jumlah' => filled($r['jumlah'] ?? null) ? $r['jumlah'] : 1])
+                ->values()->all();
+        }
 
         $this->merge([
             'no_hp' => preg_replace('/[\s\-]/', '', (string) $this->input('no_hp')),
@@ -38,6 +49,8 @@ class ReservasiRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'jenis' => ['nullable', Rule::in(['barang', 'sarana'])],
+            'jumlah.*' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'item' => ['required', 'array', 'min:1', 'max:'.self::MAKS_ITEM],
             'item.*.sarana_id' => ['required', 'distinct', Rule::exists('sarana', 'id')->where('status', 'tersedia')],
             'item.*.jumlah' => ['required', 'integer', 'min:1', 'max:100000'],
@@ -57,7 +70,7 @@ class ReservasiRequest extends FormRequest
         ];
     }
 
-    /** Lama pinjam, jam wajib untuk sarana bertanda "wajib jam", dan jumlah barang tidak melebihi stok yang tersisa. */
+    /** Lama pinjam, satu jenis per pengajuan, jam wajib untuk sarana (ruang), dan jumlah barang tidak melebihi stok yang tersisa. */
     public function after(): array
     {
         return [function ($validator) {
@@ -73,12 +86,25 @@ class ReservasiRequest extends FormRequest
                 $validator->errors()->add('tanggal_kembali', "Lama peminjaman maksimal {$batas} hari untuk pilihan ini. Ajukan lagi bila perlu memperpanjang.");
             }
 
-            // Jam wajib bila ada sarana yang bertanda wajib jam.
-            if ($sarana->contains('wajib_jam', true)) {
-                $nama = $sarana->where('wajib_jam', true)->pluck('nama_sarana')->implode(', ');
+            // Satu pengajuan = satu jenis. Pilihan tab (jenis) harus sama dengan isinya.
+            $kategori = $sarana->pluck('kategori')->unique();
+            if ($kategori->count() > 1) {
+                $validator->errors()->add('item', 'Barang dan sarana diajukan terpisah. Pilih salah satu jenis per pengajuan.');
+
+                return;
+            }
+            $jenis = $this->input('jenis');
+            if (($jenis === 'barang' && $kategori->first() !== 'alat') || ($jenis === 'sarana' && $kategori->first() !== 'ruang')) {
+                $validator->errors()->add('item', 'Pilihan tidak sesuai dengan jenis peminjaman.');
+
+                return;
+            }
+
+            // Sarana (ruang): jam pemakaian wajib diisi.
+            if ($kategori->first() === 'ruang') {
                 foreach (['jam_mulai', 'jam_selesai'] as $f) {
                     if (! filled($this->input($f))) {
-                        $validator->errors()->add($f, "Jam pemakaian wajib diisi untuk {$nama}.");
+                        $validator->errors()->add($f, 'Jam pemakaian wajib diisi untuk peminjaman sarana (ruang).');
                     }
                 }
             }
@@ -109,7 +135,7 @@ class ReservasiRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'item.required' => 'Pilih minimal satu sarana atau barang yang ingin dipinjam.',
+            'item.required' => 'Pilih minimal satu barang (isi jumlahnya) atau satu ruang yang ingin dipinjam.',
             'item.max' => 'Maksimal '.self::MAKS_ITEM.' sarana/barang dalam satu pengajuan.',
             'item.*.sarana_id.exists' => 'Sarana/barang tidak tersedia untuk dipinjam.',
             'item.*.sarana_id.distinct' => 'Sarana/barang yang sama dipilih dua kali.',

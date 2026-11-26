@@ -894,3 +894,23 @@ dd, dt { min-width: 0; overflow-wrap: anywhere; } /* email/telepon panjang di da
   .batang-baris { grid-template-columns: 70px minmax(0, 1fr) 28px; gap: 8px; }
   .batang-nama { font-size: 13px; }
 }
+
+/* Form peminjaman: tab jenis dan katalog barang/sarana */
+.tab-jenis { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.tab-jenis-opsi { position: relative; cursor: pointer; }
+.tab-jenis-opsi input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.tab-jenis-opsi span { display: inline-block; padding: 10px 18px; border: 1px solid var(--border); border-radius: 999px; font-weight: 600; font-size: 14px; background: var(--surface); }
+.tab-jenis-opsi.aktif span, .tab-jenis-opsi input:checked + span { background: var(--primary); border-color: var(--primary); color: #fff; }
+.tab-jenis-opsi input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+.katalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.kartu-barang { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px; background: var(--surface); }
+.kartu-barang.dipilih, .kartu-ruang:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
+.kartu-barang.habis { opacity: .6; }
+.kartu-judul { font-weight: 600; font-size: 15px; }
+.kartu-stok { margin-top: 4px; color: var(--primary); font-weight: 600; }
+.kartu-ruang { cursor: pointer; position: relative; }
+.kartu-ruang input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.kartu-ruang:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.stepper-jumlah { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.stepper-jumlah input { width: 64px; text-align: center; padding: 8px 4px; }
+.stepper-jumlah .btn { min-width: 40px; }

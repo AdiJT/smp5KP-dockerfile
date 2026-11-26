@@ -316,39 +316,59 @@ function pasangSlide() {
   }
 }
 
-// Form peminjaman: stok/ruang yang tampil mengikuti tanggal dan jam yang dipilih (memperhitungkan pengajuan yang sudah disetujui).
+// Form peminjaman: tab Barang/Sarana, katalog barang (jumlah per kartu), dan stok yang mengikuti tanggal pilihan
+// (memperhitungkan pengajuan yang sudah disetujui).
 function pasangKetersediaan() {
   var form = document.querySelector('[data-ketersediaan-url]');
   if (!form) return;
-  var url = form.dataset.ketersediaanUrl, timer = null;
-  var tgl = form.querySelector('#tanggal'), kmb = form.querySelector('#tanggal_kembali'), jm = form.querySelector('#jam_mulai'), js = form.querySelector('#jam_selesai');
-  var tandaJam = [].slice.call(form.querySelectorAll('[data-wajib-jam]')), hintJam = form.querySelector('[data-hint-jam]');
-  var baris = [].slice.call(form.querySelectorAll('select[name^="item["]'));
+  var url = form.dataset.ketersediaanUrl, timer = null, MAKS = 5;
+  var tgl = form.querySelector('#tanggal'), kmb = form.querySelector('#tanggal_kembali');
+  var jam = form.querySelector('[data-jam]'), jm = form.querySelector('#jam_mulai'), js = form.querySelector('#jam_selesai');
+  var radioJenis = [].slice.call(form.querySelectorAll('input[name="jenis"]'));
+  var panel = { barang: form.querySelector('[data-panel="barang"]'), sarana: form.querySelector('[data-panel="sarana"]') };
+  var kartu = [].slice.call(form.querySelectorAll('[data-kartu]'));
 
-  function terapkan(data) {
-    baris.forEach(function (sel) {
-      var info = sel.closest('.field').querySelector('[data-sisa-info]');
-      var jumlah = sel.closest('.grid-2-sm').querySelector('[data-jumlah]');
-      [].slice.call(sel.options).forEach(function (o) {
-        if (!o.value) return;
-        var d = data[o.value], ruang = o.dataset.kat === 'ruang';
-        if (ruang) { o.textContent = o.dataset.dasar; o.disabled = false; if (sel.value === o.value && jumlah) { jumlah.value = 1; jumlah.max = 1; } return; }
-        if (!d) { o.textContent = o.dataset.dasar + ' (stok ' + o.dataset.stok + ')'; o.disabled = false; return; }
-        var tersisa = d.tersisa;
-        o.disabled = tersisa <= 0;
-        o.textContent = o.dataset.dasar + (tersisa <= 0 ? ' - habis pada tanggal itu' : ' (tersisa ' + tersisa + ' dari ' + d.stok + ')');
-        if (sel.value === o.value) {
-          if (tersisa <= 0) sel.value = '';
-          if (jumlah) { jumlah.max = Math.max(tersisa, 1); if (+jumlah.value > tersisa && tersisa > 0) jumlah.value = tersisa; }
-        }
-      });
-      var dipilih = sel.options[sel.selectedIndex];
-      if (info) {
-        var d2 = dipilih && dipilih.value ? data[dipilih.value] : null;
-        info.textContent = !dipilih || !dipilih.value ? '' : (dipilih.dataset.kat === 'ruang' ? 'Jadwal ruang dicek oleh operator.' : (d2 ? 'Tersisa ' + d2.tersisa + ' dari ' + d2.stok + ' pada tanggal ini.' : ''));
-      }
+  function jenisAktif() { var r = radioJenis.filter(function (x) { return x.checked; })[0]; return r ? r.value : 'barang'; }
+
+  // Hanya panel yang aktif yang dikirim; jam hanya muncul (dan wajib) pada sarana.
+  function aturJenis() {
+    var j = jenisAktif();
+    Object.keys(panel).forEach(function (k) {
+      if (!panel[k]) return;
+      panel[k].hidden = k !== j;
+      [].slice.call(panel[k].querySelectorAll('input')).forEach(function (el) { el.disabled = k !== j; });
+    });
+    if (jam) jam.hidden = j !== 'sarana';
+    [jm, js].forEach(function (el) { if (el) { el.required = j === 'sarana'; el.disabled = j !== 'sarana'; } });
+    radioJenis.forEach(function (r) { r.closest('.tab-jenis-opsi').classList.toggle('aktif', r.checked); });
+  }
+
+  function jumlahDipilih() { return kartu.filter(function (k) { return +k.querySelector('[data-jml]').value > 0; }).length; }
+
+  function segarkanKartu() {
+    var penuh = jumlahDipilih() >= MAKS;
+    kartu.forEach(function (k) {
+      var inp = k.querySelector('[data-jml]'), v = +inp.value || 0, habis = k.dataset.habis === '1';
+      k.classList.toggle('dipilih', v > 0);
+      k.classList.toggle('habis', habis);
+      k.querySelector('[data-tambah]').disabled = habis || v >= +inp.max || (penuh && v === 0);
+      k.querySelector('[data-kurang]').disabled = v <= 0;
+      inp.disabled = habis && v === 0 || panel.barang.hidden;
     });
   }
+
+  function terapkan(data) {
+    kartu.forEach(function (k) {
+      var inp = k.querySelector('[data-jml]'), id = inp.name.match(/\[(\d+)\]/)[1], d = data[id], info = k.querySelector('[data-info]');
+      var stok = +k.dataset.stok, sisa = d ? d.tersisa : stok;
+      k.dataset.habis = d && sisa <= 0 ? '1' : '0';
+      inp.max = Math.max(sisa, 0);
+      if (+inp.value > sisa) inp.value = Math.max(sisa, 0);
+      info.textContent = !d ? 'Stok ' + stok : (sisa <= 0 ? 'Habis pada tanggal itu' : 'Tersisa ' + sisa + ' dari ' + d.stok);
+    });
+    segarkanKartu();
+  }
+
   function muat() {
     if (!tgl || !tgl.value) { terapkan({}); return; }
     var q = new URLSearchParams({ tanggal: tgl.value, tanggal_kembali: (kmb && kmb.value) || tgl.value });
@@ -356,16 +376,18 @@ function pasangKetersediaan() {
       .then(function (r) { return r.ok ? r.json() : {}; }).then(terapkan).catch(function () {});
   }
   function tunda() { clearTimeout(timer); timer = setTimeout(muat, 250); }
-  // Jam pemakaian wajib bila salah satu sarana yang dipilih bertanda "wajib jam" (diatur operator di data sarana).
-  function aturJam() {
-    var wajib = baris.some(function (sel) { var o = sel.options[sel.selectedIndex]; return o && o.dataset.butuhJam === '1'; });
-    [jm, js].forEach(function (el) { if (el) el.required = wajib; });
-    tandaJam.forEach(function (t) { t.hidden = !wajib; });
-    if (hintJam) hintJam.textContent = wajib ? 'Jam mulai dan jam selesai wajib diisi untuk ruang yang Anda pilih.' : 'Jam boleh dikosongkan. Wajib diisi bila Anda memilih ruang yang mengharuskan jam pemakaian.';
-  }
+
+  kartu.forEach(function (k) {
+    var inp = k.querySelector('[data-jml]');
+    k.querySelector('[data-tambah]').addEventListener('click', function () { if (+inp.value < +inp.max) inp.value = (+inp.value || 0) + 1; segarkanKartu(); });
+    k.querySelector('[data-kurang]').addEventListener('click', function () { if (+inp.value > 0) inp.value = +inp.value - 1; segarkanKartu(); });
+    inp.addEventListener('input', function () {
+      var v = Math.floor(+inp.value || 0); inp.value = Math.min(Math.max(v, 0), +inp.max); segarkanKartu();
+    });
+  });
+  radioJenis.forEach(function (r) { r.addEventListener('change', function () { aturJenis(); segarkanKartu(); }); });
   [tgl, kmb].forEach(function (el) { if (el) { el.addEventListener('change', tunda); el.addEventListener('input', tunda); } });
-  baris.forEach(function (sel) { sel.addEventListener('change', function () { tunda(); aturJam(); }); });
-  aturJam();
+  aturJenis();
   muat();
   // Stok ikut diperbarui otomatis bila admin menyetujui, membatalkan, atau menandai dikembalikan saat form ini terbuka.
   clearInterval(window.__ketTimer);

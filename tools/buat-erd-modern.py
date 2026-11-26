@@ -29,7 +29,7 @@ REL += [('ADM', '||..o{', k, 'mengelola') for k in ('PRF', 'GUR', 'PRS', 'GAL', 
 def tipe(a):
     if a.startswith(('tanggal', 'tampil_sampai', 'deadline')) or a in ('waktu',): return 'datetime' if a == 'waktu' else 'date'
     if a.startswith('jam') or a in ('dikembalikan_pada', 'diingatkan_pada'): return 'time' if a.startswith('jam') else 'datetime'
-    if a in ('aktif', 'setuju_data', 'sorotan', 'tampil_galeri', 'wajib_jam'): return 'boolean'
+    if a in ('aktif', 'setuju_data', 'sorotan', 'tampil_galeri'): return 'boolean'
     if a in ('kuota', 'kapasitas', 'tahun', 'urutan', 'jumlah', 'fokus_x', 'fokus_y'): return 'int'
     if a in ('isi', 'sejarah', 'visi', 'misi', 'sambutan', 'persyaratan', 'deskripsi', 'keperluan', 'struktur_organisasi'): return 'text'
     return 'string'

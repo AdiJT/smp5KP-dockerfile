@@ -56,36 +56,54 @@
           </div>
 
           <h2 style="font-size:20px" class="mt-32">Yang Dipinjam</h2>
-          <p class="small muted mt-8">Pilih sampai {{ $maksItem }} sarana atau barang. Kosongkan baris yang tidak dipakai.</p>
-          @if ($errors->has('item') || $errors->has('item.*'))
-            <div class="note-box note-danger" role="alert">{{ $errors->first('item') ?: collect($errors->get('item.*'))->flatten()->first() }}</div>
+          @php($jenisAwal = old('jenis', 'barang'))
+          <div class="tab-jenis" role="radiogroup" aria-label="Jenis peminjaman">
+            <label class="tab-jenis-opsi"><input type="radio" name="jenis" value="barang" @checked($jenisAwal === 'barang')><span>Barang</span></label>
+            <label class="tab-jenis-opsi"><input type="radio" name="jenis" value="sarana" @checked($jenisAwal === 'sarana')><span>Sarana (ruang / tempat)</span></label>
+          </div>
+          @if ($errors->has('jenis') || $errors->has('item') || $errors->has('item.*') || $errors->has('jumlah.*'))
+            <div class="note-box note-danger" role="alert">{{ $errors->first('jenis') ?: ($errors->first('item') ?: collect($errors->get('item.*'))->merge($errors->get('jumlah.*'))->flatten()->first()) }}</div>
           @endif
-          <div class="mt-16">
-            @for ($i = 0; $i < $maksItem; $i++)
-              <div class="grid-2-sm" style="grid-template-columns:minmax(0,1fr) 110px;align-items:end">
-                <div class="field {{ $errors->has("item.$i.sarana_id") ? 'invalid' : '' }}">
-                  <label for="item_{{ $i }}">{{ $i === 0 ? 'Sarana / Barang 1 *' : 'Sarana / Barang '.($i + 1) }}</label>
-                  <select id="item_{{ $i }}" name="item[{{ $i }}][sarana_id]" @required($i === 0) @disabled($sarana->isEmpty())>
-                    <option value="">{{ $sarana->isEmpty() ? 'Belum ada sarana atau barang yang bisa dipinjam' : ($i === 0 ? 'Pilih sarana / barang' : '(kosong)') }}</option>
-                    @foreach ($sarana as $kat => $daftar)
-                      <optgroup label="{{ $kat === 'ruang' ? 'Ruang / Tempat' : 'Barang' }}">
-                        @foreach ($daftar as $s)
-                          @php($dasar = $s->nama_sarana.($s->kategori === 'ruang' && $s->kapasitas ? ' (kapasitas '.$s->kapasitas.' orang)' : ''))
-                          <option value="{{ $s->id }}" data-dasar="{{ $dasar }}" data-kat="{{ $s->kategori }}" data-stok="{{ $s->jumlah }}" data-butuh-jam="{{ $s->wajib_jam ? 1 : 0 }}" @selected((string) old("item.$i.sarana_id") === (string) $s->id)>{{ $dasar }}{{ $s->kategori === 'ruang' ? '' : ' (stok '.$s->jumlah.')' }}</option>
-                        @endforeach
-                      </optgroup>
-                    @endforeach
-                  </select>
-                  <div class="hint" data-sisa-info aria-live="polite"></div>
-                  <div class="error-text">{{ $errors->first("item.$i.sarana_id") }}</div>
-                </div>
-                <div class="field {{ $errors->has("item.$i.jumlah") ? 'invalid' : '' }}">
-                  <label for="jumlah_{{ $i }}">Jumlah</label>
-                  <input id="jumlah_{{ $i }}" name="item[{{ $i }}][jumlah]" type="number" min="1" value="{{ old("item.$i.jumlah", 1) }}" data-jumlah>
-                  <div class="error-text">{{ $errors->first("item.$i.jumlah") }}</div>
-                </div>
+
+          <div data-panel="barang" @if ($jenisAwal !== 'barang') hidden @endif>
+            <p class="small muted mt-16">Isi jumlah pada barang yang dibutuhkan (maksimal {{ $maksItem }} jenis barang). Angka "tersisa" mengikuti tanggal yang Anda pilih di bawah.</p>
+            @if ($barang->isEmpty())
+              <p class="small muted mt-16">Belum ada barang yang bisa dipinjam.</p>
+            @else
+              <div class="katalog mt-16">
+                @foreach ($barang as $b)
+                  <div class="kartu-barang" data-kartu data-stok="{{ $b->jumlah }}">
+                    <div class="kartu-judul">{{ $b->nama_sarana }}</div>
+                    @if ($b->kode_barang)<div class="tiny muted">Kode {{ $b->kode_barang }}</div>@endif
+                    @if ($b->spesifikasi)<p class="small muted">{{ $b->spesifikasi }}</p>@endif
+                    <div class="kartu-stok small" data-info aria-live="polite">Stok {{ $b->jumlah }}</div>
+                    <div class="stepper-jumlah">
+                      <button class="btn btn-outline btn-sm" type="button" data-kurang aria-label="Kurangi {{ $b->nama_sarana }}">&minus;</button>
+                      <input type="number" min="0" max="{{ $b->jumlah }}" step="1" name="jumlah[{{ $b->id }}]" value="{{ old('jumlah.'.$b->id, 0) }}" data-jml aria-label="Jumlah {{ $b->nama_sarana }}">
+                      <button class="btn btn-outline btn-sm" type="button" data-tambah aria-label="Tambah {{ $b->nama_sarana }}">+</button>
+                    </div>
+                  </div>
+                @endforeach
               </div>
-            @endfor
+            @endif
+          </div>
+
+          <div data-panel="sarana" @if ($jenisAwal !== 'sarana') hidden @endif>
+            <p class="small muted mt-16">Pilih satu ruang atau tempat. Jadwal ruang diperiksa oleh operator sebelum disetujui, dan jam pemakaian wajib diisi.</p>
+            @if ($ruang->isEmpty())
+              <p class="small muted mt-16">Belum ada sarana yang bisa dipinjam.</p>
+            @else
+              <div class="katalog mt-16">
+                @foreach ($ruang as $r)
+                  <label class="kartu-barang kartu-ruang">
+                    <input type="radio" name="ruang_id" value="{{ $r->id }}" @checked((string) old('ruang_id') === (string) $r->id)>
+                    <span class="kartu-judul">{{ $r->nama_sarana }}</span>
+                    @if ($r->kapasitas)<span class="small muted">Kapasitas {{ $r->kapasitas }} orang</span>@endif
+                    @if ($r->spesifikasi)<span class="small muted">{{ $r->spesifikasi }}</span>@endif
+                  </label>
+                @endforeach
+              </div>
+            @endif
           </div>
 
           <h2 style="font-size:20px" class="mt-32">Waktu Peminjaman</h2>
@@ -103,19 +121,18 @@
                 <div class="error-text">{{ $errors->first('tanggal_kembali') }}</div>
               </div>
             </div>
-            <div class="grid-2-sm">
+            <div class="grid-2-sm" data-jam @if ($jenisAwal !== 'sarana') hidden @endif>
               <div class="field {{ $errors->has('jam_mulai') ? 'invalid' : '' }}">
-                <label for="jam_mulai">Jam Mulai <span class="req" data-wajib-jam hidden>*</span></label>
-                <input id="jam_mulai" name="jam_mulai" type="time" value="{{ old('jam_mulai') }}">
+                <label for="jam_mulai">Jam Mulai <span class="req">*</span></label>
+                <input id="jam_mulai" name="jam_mulai" type="time" value="{{ old('jam_mulai') }}" @required($jenisAwal === 'sarana')>
                 <div class="error-text">{{ $errors->first('jam_mulai') }}</div>
               </div>
               <div class="field {{ $errors->has('jam_selesai') ? 'invalid' : '' }}">
-                <label for="jam_selesai">Jam Selesai <span class="req" data-wajib-jam hidden>*</span></label>
-                <input id="jam_selesai" name="jam_selesai" type="time" value="{{ old('jam_selesai') }}">
+                <label for="jam_selesai">Jam Selesai <span class="req">*</span></label>
+                <input id="jam_selesai" name="jam_selesai" type="time" value="{{ old('jam_selesai') }}" @required($jenisAwal === 'sarana')>
                 <div class="error-text">{{ $errors->first('jam_selesai') }}</div>
               </div>
             </div>
-            <p class="hint" data-hint-jam>Jam boleh dikosongkan. Wajib diisi bila Anda memilih ruang yang mengharuskan jam pemakaian.</p>
             <div class="field {{ $errors->has('keperluan') ? 'invalid' : '' }}">
               <label for="keperluan">Keperluan <span class="req">*</span></label>
               <textarea id="keperluan" name="keperluan" maxlength="300" placeholder="Jelaskan kegiatan yang akan menggunakan sarana atau barang ini" required data-counter="hitungReservasi">{{ old('keperluan') }}</textarea>
@@ -139,7 +156,7 @@
           </div>
 
           <div class="form-actions">
-            <button class="btn btn-primary" type="submit" @disabled($sarana->isEmpty())>Kirim Pengajuan</button>
+            <button class="btn btn-primary" type="submit" @disabled($barang->isEmpty() && $ruang->isEmpty())>Kirim Pengajuan</button>
             <a class="btn btn-text" href="{{ route('beranda') }}">Batal</a>
           </div>
           <p class="form-note">Setelah dikirim, Anda mendapat kode untuk mengecek status dan surat peminjaman untuk dicetak.</p>

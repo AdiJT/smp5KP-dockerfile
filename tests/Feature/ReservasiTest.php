@@ -171,16 +171,16 @@ class ReservasiTest extends TestCase
 
     public function test_satu_pengajuan_beberapa_barang_dengan_jumlah_dan_stok(): void
     {
-        $aula = $this->sarana();
+        $kursi = $this->sarana(['nama_sarana' => 'Kursi', 'kategori' => 'alat', 'jumlah' => 10]);
         $proyektor = $this->sarana(['nama_sarana' => 'Proyektor', 'kategori' => 'alat', 'kode_barang' => 'INV-1', 'jumlah' => 3]);
 
-        $this->post('/reservasi', $this->data($aula, ['item' => [
-            ['sarana_id' => $aula->id, 'jumlah' => 1], ['sarana_id' => '', 'jumlah' => ''], ['sarana_id' => $proyektor->id, 'jumlah' => 2],
+        $this->post('/reservasi', $this->data($kursi, ['item' => [
+            ['sarana_id' => $kursi->id, 'jumlah' => 1], ['sarana_id' => '', 'jumlah' => ''], ['sarana_id' => $proyektor->id, 'jumlah' => 2],
         ]]))->assertSessionHasNoErrors()->assertRedirect('/pengajuan/sukses');
 
         $r = ReservasiSarana::firstOrFail();
         $this->assertCount(2, $r->item); // baris kosong dibuang
-        $this->assertSame('Aula Serbaguna, Proyektor (2)', $r->namaSarana());
+        $this->assertSame('Kursi, Proyektor (2)', $r->namaSarana());
         $this->assertSame('Ketua Komite', $r->jabatan);
         $this->post('/cek-status', ['kode' => $r->kode_unik])->assertSee('Proyektor (2)');
 
@@ -343,23 +343,52 @@ class ReservasiTest extends TestCase
         $this->ajukan($laptop, 3, ['tanggal' => $d(10), 'tanggal_kembali' => $d(10)])->assertSessionHasNoErrors();
     }
 
-    public function test_ruang_tidak_dicek_bentrok_oleh_sistem_dan_jam_wajib_hanya_bila_ditandai(): void
+    public function test_ruang_tidak_dicek_bentrok_oleh_sistem_dan_jam_wajib_untuk_sarana(): void
     {
-        $aula = $this->sarana(['wajib_jam' => false]);
+        $aula = $this->sarana();
         $hari = now()->addDays(8)->toDateString();
         $this->reservasi($aula, 'disetujui', ['tanggal' => $hari, 'tanggal_kembali' => $hari, 'jam_mulai' => '08:00', 'jam_selesai' => '10:00']);
         $coba = fn (array $u) => $this->ajukan($aula, 1, ['tanggal' => $hari, 'tanggal_kembali' => $hari] + $u);
 
-        // Jadwal beririsan tetap diterima sistem (operator yang memeriksa); jam boleh kosong.
+        // Jadwal beririsan tetap diterima sistem (operator yang memeriksa).
         $coba(['jam_mulai' => '09:00', 'jam_selesai' => '11:00'])->assertSessionHasNoErrors();
-        $coba(['jam_mulai' => '', 'jam_selesai' => ''])->assertSessionHasNoErrors();
 
-        // Sarana bertanda "wajib jam": jam wajib diisi.
-        $aula->update(['wajib_jam' => true]);
+        // Jam pemakaian wajib untuk setiap sarana (ruang).
         $this->flushSession();
         $coba(['jam_mulai' => '', 'jam_selesai' => ''])->assertSessionHasErrors(['jam_mulai', 'jam_selesai']);
+    }
+
+    public function test_formulir_katalog_barang_dan_tab_sarana_mengirim_jenis_yang_benar(): void
+    {
+        $laptop = $this->sarana(['nama_sarana' => 'Laptop', 'kategori' => 'alat', 'jumlah' => 5]);
+        $kursi = $this->sarana(['nama_sarana' => 'Kursi', 'kategori' => 'alat', 'jumlah' => 20]);
+        $aula = $this->sarana();
+        $dasar = $this->data($laptop);
+        unset($dasar['item']);
+
+        // Tab Barang: jumlah per kartu; yang 0 dibuang; jam diabaikan dan tidak disimpan.
+        $this->post('/reservasi', $dasar + ['jenis' => 'barang', 'jumlah' => [$laptop->id => 2, $kursi->id => 0], 'ruang_id' => $aula->id])->assertSessionHasNoErrors();
+        $b = ReservasiSarana::latest('id')->first();
+        $this->assertSame('Laptop (2)', $b->namaSarana());
+        $this->assertNull($b->jam_mulai);
+
+        // Tab Barang tanpa jumlah sama sekali: ditolak.
         $this->flushSession();
-        $coba(['jam_mulai' => '13:00', 'jam_selesai' => '15:00'])->assertSessionHasNoErrors();
+        $this->post('/reservasi', $dasar + ['jenis' => 'barang', 'jumlah' => [$laptop->id => 0]])->assertSessionHasErrors('item');
+
+        // Tab Sarana: satu ruang, jam wajib.
+        $this->flushSession();
+        $this->post('/reservasi', array_merge($dasar, ['jenis' => 'sarana', 'ruang_id' => $aula->id, 'jam_mulai' => '', 'jam_selesai' => '']))->assertSessionHasErrors('jam_mulai');
+        $this->flushSession();
+        $this->post('/reservasi', $dasar + ['jenis' => 'sarana', 'ruang_id' => $aula->id])->assertSessionHasNoErrors();
+        $this->assertSame('Aula Serbaguna', ReservasiSarana::latest('id')->first()->namaSarana());
+        $this->assertSame('08.00–12.00 WITA', ReservasiSarana::latest('id')->first()->waktu());
+
+        // Barang dan ruang tidak boleh dicampur dalam satu pengajuan (bentuk lama), dan jenis harus cocok dengan isinya.
+        $this->flushSession();
+        $this->post('/reservasi', $this->data($laptop, ['item' => [['sarana_id' => $laptop->id, 'jumlah' => 1], ['sarana_id' => $aula->id, 'jumlah' => 1]]]))->assertSessionHasErrors('item');
+        $this->flushSession();
+        $this->post('/reservasi', $dasar + ['jenis' => 'sarana', 'ruang_id' => $laptop->id])->assertSessionHasErrors('item');
     }
 
     public function test_lama_pinjam_dibatasi_per_kategori(): void
@@ -471,6 +500,6 @@ class ReservasiTest extends TestCase
         $this->getJson('/reservasi/ketersediaan')->assertOk()->assertJsonPath($laptop->id.'.tersisa', 3);
         $this->getJson('/reservasi/ketersediaan?tanggal=bukan-tanggal')->assertOk()->assertJsonPath($laptop->id.'.tersisa', 3);
         // Form memuat alamat endpoint untuk pembaruan langsung.
-        $this->get('/reservasi')->assertOk()->assertSee('data-ketersediaan-url', false)->assertSee('data-sisa-info', false);
+        $this->get('/reservasi')->assertOk()->assertSee('data-ketersediaan-url', false)->assertSee('data-kartu', false)->assertSee('Laptop');
     }
 }

@@ -30,8 +30,8 @@ class SuratPeminjamanTest extends TestCase
     {
         if ($barang === null) {
             $p = Sarana::create(['nama_sarana' => 'Proyektor', 'kode_barang' => 'INV-PRJ-01', 'spesifikasi' => 'Epson 3300 lumen', 'kategori' => 'alat', 'jumlah' => 3, 'status' => 'tersedia']);
-            $aula = Sarana::create(['nama_sarana' => 'Aula Serbaguna', 'kategori' => 'ruang', 'kapasitas' => 200, 'jumlah' => 1, 'status' => 'tersedia']);
-            $barang = [['sarana_id' => $p->id, 'jumlah' => 2], ['sarana_id' => $aula->id, 'jumlah' => 1]];
+            $laptop = Sarana::create(['nama_sarana' => 'Laptop Guru', 'kategori' => 'alat', 'jumlah' => 5, 'status' => 'tersedia']);
+            $barang = [['sarana_id' => $p->id, 'jumlah' => 2], ['sarana_id' => $laptop->id, 'jumlah' => 1]];
         }
 
         $this->post('/reservasi', array_merge(['item' => $barang,
@@ -81,12 +81,22 @@ class SuratPeminjamanTest extends TestCase
 
         $teks = $this->teksDocx($respons->getContent());
         foreach (['BUKTI PEMINJAMAN BARANG', 'Kode Pengajuan: '.$r->kode_unik, 'Maria Goreti', 'Ketua OSIS, OSIS SMPN 5', 'Pentas seni akhir semester',
-            'INV-PRJ-01', 'Epson 3300 lumen', 'Proyektor', 'Aula Serbaguna', 'Menyatakan', 'Selanjutnya', 'Kepala Tata Usaha',
-            now()->addDays(4)->translatedFormat('j F Y'), '08.00–12.00 WITA'] as $diharapkan) {
+            'INV-PRJ-01', 'Epson 3300 lumen', 'Proyektor', 'Laptop Guru', 'Menyatakan', 'Selanjutnya', 'Kepala Tata Usaha',
+            now()->addDays(4)->translatedFormat('j F Y')] as $diharapkan) {
             $this->assertStringContainsString($diharapkan, $teks);
         }
         $this->assertStringNotContainsString('{{', $teks, 'ada penanda yang belum terisi');
         $this->assertSame(1, preg_match('/Kupang, '.preg_quote($r->created_at->translatedFormat('j F Y'), '/').'/', $teks));
+    }
+
+    public function test_surat_sarana_memuat_ruang_dan_jam_pemakaian(): void
+    {
+        $aula = Sarana::create(['nama_sarana' => 'Aula Serbaguna', 'kategori' => 'ruang', 'kapasitas' => 200, 'jumlah' => 1, 'status' => 'tersedia']);
+        $r = $this->ajukan([['sarana_id' => $aula->id, 'jumlah' => 1]]);
+        $isi = $this->teksDocx($this->post('/reservasi/surat', ['kode' => $r->kode_unik, 'hp4' => '7890', 'unduh' => '1'])->getContent());
+
+        $this->assertStringContainsString('Aula Serbaguna', $isi);
+        $this->assertStringContainsString('08.00–12.00 WITA', $isi);
     }
 
     public function test_kop_dan_logo_dari_berkas_sekolah_tetap_ada(): void

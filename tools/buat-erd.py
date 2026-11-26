@@ -20,7 +20,7 @@ ENT = [
     ('JSP', 'Jadwal SPMB', 'kanan', ['id_jadwal', 'tahap', 'tanggal_mulai', 'tanggal_selesai', 'keterangan']),
     ('LMB', 'Lomba', 'kiri', ['id_lomba', 'nama_lomba', 'kategori', 'deskripsi', 'tanggal_buka', 'deadline', 'kuota']),
     ('KGT', 'Kegiatan', 'kiri', ['id_kegiatan', 'nama_kegiatan', 'deskripsi', 'tanggal', 'jam_mulai', 'jam_selesai', 'lokasi', 'kuota']),
-    ('SAR', 'Sarana & Barang', 'kiri', ['id_sarana', 'nama_sarana', 'kode_barang', 'kategori', 'spesifikasi', 'kapasitas', 'jumlah', 'wajib_jam', 'status']),
+    ('SAR', 'Sarana & Barang', 'kiri', ['id_sarana', 'nama_sarana', 'kode_barang', 'kategori', 'spesifikasi', 'kapasitas', 'jumlah', 'status']),
     ('DLM', 'Pendaftaran Lomba', 'kiri', ['id_daftar_lomba', 'kode_unik', 'nama', 'asal_instansi', 'kelas', 'no_hp', 'judul_karya', 'file_karya', 'nama_file_asli', 'setuju_data', 'status', 'catatan_panitia', 'juara']),
     ('DKG', 'Pendaftaran Kegiatan', 'kiri', ['id_daftar_kegiatan', 'kode_unik', 'nama', 'asal_instansi', 'no_hp', 'setuju_data', 'status', 'catatan_admin']),
     ('RSV', 'Reservasi Sarana', 'kiri', ['id_reservasi', 'kode_unik', 'nama', 'jabatan', 'unit', 'no_hp', 'email', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data', 'status', 'catatan_admin', 'dikembalikan_pada', 'diingatkan_pada']),
