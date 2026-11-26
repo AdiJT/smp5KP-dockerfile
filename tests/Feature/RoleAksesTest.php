@@ -85,4 +85,27 @@ class RoleAksesTest extends TestCase
         $this->actingAs($u)->get('/admin')->assertOk()->assertSee('belum memiliki role');
         $this->actingAs($u)->get('/admin/berita')->assertForbidden();
     }
+
+    public function test_sidebar_memisahkan_tiap_layanan_dan_memberi_warna_per_kelompok(): void
+    {
+        // Operator: setiap layanan punya kelompok sendiri (bukan satu kelompok "Layanan"), masing-masing berkelas warna.
+        $html = $this->actingAs(User::factory()->peran('operator')->create())->get('/admin')->assertOk()->getContent();
+        foreach (['Kunjungan Tamu' => 'kunjungan', 'Kegiatan Sekolah' => 'kegiatan', 'Lomba' => 'lomba', 'Peminjaman' => 'reservasi', 'Konten' => 'konten', 'Sistem' => 'sistem'] as $grup => $warna) {
+            $this->assertStringContainsString('side-group warna-'.$warna.'"', $html, "kelompok $grup tidak berwarna $warna");
+            $this->assertStringContainsString('side-label">'.$grup.'<', $html);
+        }
+        $this->assertStringNotContainsString('side-label">Layanan<', $html);
+
+        // Pengelola satu layanan hanya melihat kelompok layanannya.
+        $kunjungan = $this->actingAs(User::factory()->peran('kunjungan')->create())->get('/admin')->assertOk()->getContent();
+        $this->assertStringContainsString('side-label">Kunjungan Tamu<', $kunjungan);
+        foreach (['Peminjaman', 'Lomba', 'Kegiatan Sekolah', 'Sistem'] as $lain) {
+            $this->assertStringNotContainsString('side-label">'.$lain.'<', $kunjungan);
+        }
+
+        // Bilah atas mengikuti warna layanan yang sedang dibuka; dashboard memakai warna utama.
+        $this->actingAs(User::factory()->peran('reservasi')->create())->get('/admin/reservasi')->assertOk()->assertSee('<body class="warna-reservasi">', false);
+        $this->get('/admin/riwayat-peminjaman')->assertOk()->assertSee('<body class="warna-reservasi">', false);
+        $this->get('/admin')->assertOk()->assertSee('<body class="warna-utama">', false)->assertSee('kartu-aksen', false);
+    }
 }

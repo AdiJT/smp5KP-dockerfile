@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Reservasi Sarana')
-@section('judul', 'Reservasi Sarana')
+@section('title', 'Pengajuan Peminjaman')
+@section('judul', 'Pengajuan Peminjaman')
 @section('subjudul', 'Periksa ketersediaan secara manual sebelum menyetujui.')
 
 @section('content')

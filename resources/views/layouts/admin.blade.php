@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="{{ asset('assets/img/logo.png') }}">
   <link rel="stylesheet" href="{{ asset('assets/style.css') }}">
 </head>
-<body>
+<body class="warna-{{ \App\Support\MenuAdmin::warnaAktif() }}">
   @php($menu = fn ($nama) => request()->routeIs($nama) ? 'side-link active' : 'side-link')
   <div class="admin-shell">
     <aside class="sidebar" id="sidebar">
@@ -21,7 +21,7 @@
       </div>
       {{-- Menu sesuai role akun (App\Support\MenuAdmin). Operator melihat semua. --}}
       @foreach (\App\Support\MenuAdmin::untuk(auth()->user()) as $grup => $daftar)
-        <div class="side-group">
+        <div class="side-group warna-{{ \App\Support\MenuAdmin::warna($grup) }}">
           <div class="side-label">{{ $grup }}</div>
           @foreach ($daftar as [$label, $route, $pola])
             <a class="{{ $menu($pola) }}" href="{{ route($route) }}">{{ $label }}</a>

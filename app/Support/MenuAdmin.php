@@ -23,11 +23,17 @@ class MenuAdmin
             ['Pengumuman & SPMB', 'admin.spmb', ['admin.spmb*'], 'spmb'],
             ['Dokumen & Tautan', 'admin.dokumen.index', ['admin.dokumen.*'], 'akademik'],
         ],
-        'Layanan' => [
-            ['Kunjungan', 'admin.kunjungan.index', ['admin.kunjungan.*'], 'kunjungan'],
-            ['Kegiatan', 'admin.kegiatan.index', ['admin.kegiatan.*', 'admin.pendaftaran-kegiatan.*'], 'kegiatan'],
-            ['Lomba', 'admin.lomba.index', ['admin.lomba.*', 'admin.pendaftaran-lomba.*'], 'lomba'],
-            ['Reservasi', 'admin.reservasi.index', ['admin.reservasi.*'], 'reservasi'],
+        'Kunjungan Tamu' => [
+            ['Pengajuan Kunjungan', 'admin.kunjungan.index', ['admin.kunjungan.*'], 'kunjungan'],
+        ],
+        'Kegiatan Sekolah' => [
+            ['Kegiatan & Peserta', 'admin.kegiatan.index', ['admin.kegiatan.*', 'admin.pendaftaran-kegiatan.*'], 'kegiatan'],
+        ],
+        'Lomba' => [
+            ['Lomba & Pendaftar', 'admin.lomba.index', ['admin.lomba.*', 'admin.pendaftaran-lomba.*'], 'lomba'],
+        ],
+        'Peminjaman' => [
+            ['Pengajuan Peminjaman', 'admin.reservasi.index', ['admin.reservasi.*'], 'reservasi'],
             ['Riwayat Peminjaman', 'admin.riwayat.index', ['admin.riwayat.*'], 'reservasi'],
             ['Sarana & Barang', 'admin.sarana.index', ['admin.sarana.*'], 'reservasi'],
             ['Pengaturan Surat', 'admin.pengaturan-surat', ['admin.pengaturan-surat*'], 'reservasi'],
@@ -37,6 +43,34 @@ class MenuAdmin
             ['Log History', 'admin.log.index', ['admin.log.*'], 'operator'],
         ],
     ];
+
+    /**
+     * Kunci warna per kelompok (kelas CSS `warna-...`). Empat layanan memakai warna yang sama dengan Grafik Layanan
+     * di dashboard operator, jadi satu layanan = satu warna di seluruh panel.
+     */
+    public const WARNA = [
+        'Konten' => 'konten', 'Kunjungan Tamu' => 'kunjungan', 'Kegiatan Sekolah' => 'kegiatan',
+        'Lomba' => 'lomba', 'Peminjaman' => 'reservasi', 'Sistem' => 'sistem',
+    ];
+
+    public static function warna(string $grup): string
+    {
+        return self::WARNA[$grup] ?? 'konten';
+    }
+
+    /** Kunci warna kelompok menu yang sedang dibuka (untuk aksen bilah atas); dashboard dan lainnya = 'utama'. */
+    public static function warnaAktif(): string
+    {
+        foreach (self::DAFTAR as $grup => $menu) {
+            foreach ($menu as $m) {
+                if (request()->routeIs(...$m[2])) {
+                    return self::warna($grup);
+                }
+            }
+        }
+
+        return 'utama';
+    }
 
     /** Menu yang boleh dilihat akun ini, per grup; grup kosong dibuang. */
     public static function untuk(User $user): array

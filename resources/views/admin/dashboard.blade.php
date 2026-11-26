@@ -26,12 +26,14 @@
         @endisset
 
         @forelse (\App\Support\MenuAdmin::untuk($akun) as $grup => $daftar)
-          <h3 class="mt-32">{{ $grup }}</h3>
-          <div class="grid grid-4 mt-16">
-            @foreach ($daftar as [$label, $route])
-              <a class="card link-card" href="{{ route($route) }}"><h3>{{ $label }}</h3><span class="card-link">Buka &rarr;</span></a>
-            @endforeach
-          </div>
+          <section class="warna-{{ \App\Support\MenuAdmin::warna($grup) }}">
+            <h3 class="grup-judul mt-32">{{ $grup }}</h3>
+            <div class="grid grid-4 mt-16">
+              @foreach ($daftar as [$label, $route])
+                <a class="card link-card kartu-aksen" href="{{ route($route) }}"><h3>{{ $label }}</h3><span class="card-link">Buka &rarr;</span></a>
+              @endforeach
+            </div>
+          </section>
         @empty
           <div class="note-box note-warning">Akun Anda belum memiliki role. Hubungi operator sekolah.</div>
         @endforelse

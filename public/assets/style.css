@@ -914,3 +914,23 @@ dd, dt { min-width: 0; overflow-wrap: anywhere; } /* email/telepon panjang di da
 .stepper-jumlah { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 .stepper-jumlah input { width: 64px; text-align: center; padding: 8px 4px; }
 .stepper-jumlah .btn { min-width: 40px; }
+
+/* Panel admin berwarna: tiap kelompok menu punya warna aksen. Empat layanan memakai warna yang sama dengan Grafik Layanan. */
+.warna-utama { --aksen: var(--primary); --aksen-lembut: var(--primary-soft); }
+.warna-konten { --aksen: #1B3A7A; --aksen-lembut: #E9EEF8; }
+.warna-kunjungan { --aksen: #2a78d6; --aksen-lembut: #E6F0FC; }
+.warna-kegiatan { --aksen: #1baf7a; --aksen-lembut: #E3F6EE; }
+.warna-lomba { --aksen: #eb6834; --aksen-lembut: #FDEBE3; }
+.warna-reservasi { --aksen: #eda100; --aksen-lembut: #FFF3D6; }
+.warna-sistem { --aksen: #5B6B75; --aksen-lembut: #EDF0F5; }
+.topbar { border-bottom: 3px solid var(--aksen, var(--primary)); }
+.tab.active { border-bottom-color: var(--aksen, var(--primary)); }
+.tab.active .tab-count { background: var(--aksen-lembut, var(--primary-soft)); }
+.side-group[class*="warna-"] { border-left: 3px solid var(--aksen); padding: 4px 0 6px 8px; margin: 0 0 14px 4px; border-radius: 2px; }
+.side-group[class*="warna-"] .side-label { color: var(--text); padding-left: 4px; }
+.side-group[class*="warna-"] .side-link:hover { background: var(--aksen-lembut); }
+.side-group[class*="warna-"] .side-link.active { background: var(--aksen-lembut); box-shadow: inset 3px 0 0 var(--aksen); }
+.grup-judul { display: flex; align-items: center; gap: 10px; }
+.grup-judul::before { content: ""; width: 12px; height: 12px; border-radius: 4px; background: var(--aksen); flex: none; }
+.kartu-aksen { border-top: 4px solid var(--aksen); background: linear-gradient(180deg, var(--aksen-lembut), var(--surface) 60%); }
+.kartu-aksen:hover { box-shadow: 0 6px 18px rgba(20, 44, 94, .12); transform: translateY(-1px); }
