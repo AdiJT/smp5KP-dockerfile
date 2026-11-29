@@ -35,7 +35,7 @@ class SuratPeminjamanTest extends TestCase
         }
 
         $this->post('/reservasi', array_merge(['item' => $barang,
-            'nama' => 'Maria Goreti', 'jabatan' => 'Ketua OSIS', 'unit' => 'OSIS SMPN 5', 'no_hp' => '0812 3456 7890', 'email' => 'maria@contoh.com',
+            'nama' => 'Maria Goreti', 'jabatan' => 'Ketua OSIS', 'unit' => 'OSIS SMPN 5', 'no_hp' => '0812 3456 7890',
             'tanggal' => now()->addDays(3)->toDateString(), 'tanggal_kembali' => now()->addDays(4)->toDateString(),
             'jam_mulai' => '08:00', 'jam_selesai' => '12:00', 'keperluan' => 'Pentas seni akhir semester', 'setuju' => '1', 'setuju_data' => '1'], $ubah))
             ->assertSessionHasNoErrors();

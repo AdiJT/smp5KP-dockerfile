@@ -47,12 +47,6 @@
               <div class="hint">Hanya dilihat admin. 4 digit terakhirnya dipakai untuk membuka kembali surat peminjaman lewat Cek Status.</div>
               <div class="error-text">{{ $errors->first('no_hp') }}</div>
             </div>
-            <div class="field {{ $errors->has('email') ? 'invalid' : '' }}">
-              <label for="email">Email <span class="req">*</span></label>
-              <input id="email" name="email" type="email" inputmode="email" maxlength="150" value="{{ old('email') }}" placeholder="nama@contoh.com" required autocomplete="email">
-              <div class="hint">Pengingat pengembalian dikirim ke email ini 3 hari sebelum jatuh tempo. Hanya dilihat admin.</div>
-              <div class="error-text">{{ $errors->first('email') }}</div>
-            </div>
           </div>
 
           <h2 style="font-size:20px" class="mt-32">Yang Dipinjam</h2>

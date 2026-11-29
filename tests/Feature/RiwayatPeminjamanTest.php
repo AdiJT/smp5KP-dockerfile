@@ -29,7 +29,7 @@ class RiwayatPeminjamanTest extends TestCase
     private function pengajuan(string $nama = 'Maria Goreti', string $barang = 'Laptop', int $jumlah = 2): ReservasiSarana
     {
         $s = Sarana::firstOrCreate(['nama_sarana' => $barang], ['kategori' => 'alat', 'jumlah' => 10, 'status' => 'tersedia', 'kode_barang' => 'INV-'.strtoupper(substr($barang, 0, 3))]);
-        $r = ReservasiSarana::create(['nama' => $nama, 'jabatan' => 'Ketua OSIS', 'unit' => 'OSIS SMPN 5', 'no_hp' => '081234567890', 'email' => 'maria@contoh.com',
+        $r = ReservasiSarana::create(['nama' => $nama, 'jabatan' => 'Ketua OSIS', 'unit' => 'OSIS SMPN 5', 'no_hp' => '081234567890',
             'tanggal' => now()->addDays(3), 'tanggal_kembali' => now()->addDays(5), 'keperluan' => 'Pentas seni & "perpisahan" <akhir>', 'setuju_data' => true]);
         $r->item()->create(['sarana_id' => $s->id, 'jumlah' => $jumlah]);
 
@@ -87,7 +87,7 @@ class RiwayatPeminjamanTest extends TestCase
         }
         // Karakter khusus pada keperluan aman di XML.
         $this->assertStringContainsString('Pentas seni &amp; &quot;perpisahan&quot; &lt;akhir&gt;', $lembar);
-        $this->assertStringContainsString('<autoFilter ref="A1:T2"/>', $lembar);
+        $this->assertStringContainsString('<autoFilter ref="A1:S2"/>', $lembar);
     }
 
     public function test_pengajuan_menunggu_dan_ditolak_tidak_masuk_riwayat(): void

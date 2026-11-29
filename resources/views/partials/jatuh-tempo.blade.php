@@ -2,7 +2,7 @@
 @if ($jatuhTempo->isNotEmpty())
   <section class="note-box note-warning" role="status" style="margin:0 0 20px">
     <strong>{{ $jatuhTempo->count() }} peminjaman hampir/sudah jatuh tempo</strong>
-    <p class="small mt-8">Pengingat dikirim otomatis lewat email sekolah ke peminjam 3 hari sebelum jatuh tempo. Tandai &quot;Sudah Dikembalikan&quot; setelah barang diterima.</p>
+    <p class="small mt-8">Daftar peminjaman yang jatuh tempo dalam 3 hari atau terlambat. Tandai &quot;Sudah Dikembalikan&quot; setelah barang diterima.</p>
     <div class="stack-24 mt-16" style="gap:12px">
       @foreach ($jatuhTempo as $r)
         @php($selisih = today()->diffInDays($r->tanggalJatuhTempo(), false))

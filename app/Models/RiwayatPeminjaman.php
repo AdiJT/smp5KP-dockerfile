@@ -16,7 +16,7 @@ class RiwayatPeminjaman extends Model
 
     public const STATUS = ['disetujui' => 'Disetujui', 'dikembalikan' => 'Sudah dikembalikan', 'dibatalkan' => 'Dibatalkan'];
 
-    public const KOLOM = ['No', 'Kode', 'Disetujui pada', 'Disetujui oleh', 'Status', 'Dikembalikan pada', 'Peminjam', 'Jabatan', 'Instansi / Unit', 'No. WhatsApp', 'Email',
+    public const KOLOM = ['No', 'Kode', 'Disetujui pada', 'Disetujui oleh', 'Status', 'Dikembalikan pada', 'Peminjam', 'Jabatan', 'Instansi / Unit', 'No. WhatsApp',
         'Jenis', 'Sarana / Barang', 'Tanggal pinjam', 'Tanggal kembali', 'Jam pemakaian', 'Keperluan', 'Pemberi pinjaman', 'Jabatan pemberi', 'Kepala Tata Usaha'];
 
     protected $table = 'riwayat_peminjaman';
@@ -57,7 +57,7 @@ class RiwayatPeminjaman extends Model
         $r->loadMissing('item.sarana');
 
         return [
-            'kode_unik' => $r->kode_unik, 'nama' => $r->nama, 'jabatan' => $r->jabatan, 'unit' => $r->unit, 'no_hp' => $r->no_hp, 'email' => $r->email,
+            'kode_unik' => $r->kode_unik, 'nama' => $r->nama, 'jabatan' => $r->jabatan, 'unit' => $r->unit, 'no_hp' => $r->no_hp,
             'jenis' => $r->item->first()?->sarana?->kategori === 'ruang' ? 'Sarana' : 'Barang', 'rincian' => $r->namaSarana(),
             'tanggal_pinjam' => $r->tanggal, 'tanggal_kembali' => $r->tanggal_kembali ?? $r->tanggal, 'jam_mulai' => $r->jam_mulai, 'jam_selesai' => $r->jam_selesai,
             'keperluan' => $r->keperluan, 'nama_pemberi' => $r->nama_pemberi, 'jabatan_pemberi' => $r->jabatan_pemberi, 'nama_kepala_tu' => $r->nama_kepala_tu,
@@ -78,7 +78,7 @@ class RiwayatPeminjaman extends Model
     public function baris(int $no): array
     {
         return [$no, $this->kode_unik, $this->disetujui_pada->translatedFormat('j F Y H.i'), (string) $this->disetujui_oleh, self::STATUS[$this->status] ?? $this->status,
-            $this->dikembalikan_pada?->translatedFormat('j F Y H.i') ?? '', $this->nama, (string) $this->jabatan, (string) $this->unit, (string) $this->no_hp, (string) $this->email,
+            $this->dikembalikan_pada?->translatedFormat('j F Y H.i') ?? '', $this->nama, (string) $this->jabatan, (string) $this->unit, (string) $this->no_hp,
             $this->jenis, $this->rincian, $this->tanggal_pinjam->translatedFormat('j F Y'), $this->tanggal_kembali->translatedFormat('j F Y'), $this->jam(),
             (string) $this->keperluan, (string) $this->nama_pemberi, (string) $this->jabatan_pemberi, (string) $this->nama_kepala_tu];
     }
@@ -88,7 +88,7 @@ class RiwayatPeminjaman extends Model
     {
         $baris = static::orderByDesc('disetujui_pada')->orderByDesc('id')->get()->map(fn ($b, $i) => $b->baris($i + 1))->all();
         Storage::disk('local')->put(self::BERKAS, Xlsx::buat(self::KOLOM, $baris, 'Riwayat Peminjaman',
-            [5, 16, 20, 20, 18, 20, 24, 20, 24, 16, 26, 9, 36, 17, 17, 16, 40, 24, 22, 24]));
+            [5, 16, 20, 20, 18, 20, 24, 20, 24, 16, 9, 36, 17, 17, 16, 40, 24, 22, 24]));
     }
 
     public static function pastikanBerkas(): void

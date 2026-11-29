@@ -30,8 +30,6 @@
                 <div><dt>Jabatan</dt><dd>{{ $reservasi->jabatan ?: '-' }}</dd></div>
                 <div><dt>Instansi / Unit</dt><dd>{{ $reservasi->unit ?: '-' }}</dd></div>
                 <div><dt>No. WhatsApp</dt><dd>{{ $reservasi->no_hp }}</dd></div>
-                <div><dt>Email</dt><dd>{{ $reservasi->email ?? '-' }}</dd></div>
-                @if ($reservasi->diingatkan_pada)<div><dt>Pengingat email</dt><dd>Terkirim {{ $reservasi->diingatkan_pada->translatedFormat('j F Y, H.i') }}</dd></div>@endif
                 <div><dt>Keperluan</dt><dd>{{ $reservasi->keperluan }}</dd></div>
                 <div><dt>Dikirim</dt><dd>{{ $reservasi->created_at->translatedFormat('j F Y, H.i') }} WITA</dd></div>
                 @if ($reservasi->verifikator)
@@ -103,7 +101,7 @@
                 <p class="small mt-8">Sudah dikembalikan pada {{ $reservasi->dikembalikan_pada->translatedFormat('j F Y, H.i') }}.</p>
                 <button class="btn btn-outline mt-16" type="submit">Batalkan Tanda Dikembalikan</button>
               @else
-                <p class="small muted mt-8">Tandai bila sarana/barang sudah dikembalikan. Pengingat jatuh tempo berhenti dan stok kembali tersedia.</p>
+                <p class="small muted mt-8">Tandai bila sarana/barang sudah dikembalikan. Stok kembali tersedia.</p>
                 <button class="btn btn-primary mt-16" type="submit">Sudah Dikembalikan</button>
               @endif
             </form>

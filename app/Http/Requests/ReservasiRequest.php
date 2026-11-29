@@ -42,7 +42,6 @@ class ReservasiRequest extends FormRequest
         $this->merge([
             'no_hp' => preg_replace('/[\s\-]/', '', (string) $this->input('no_hp')),
             'item' => $item,
-            'email' => strtolower(trim((string) $this->input('email'))),
         ]);
     }
 
@@ -58,7 +57,6 @@ class ReservasiRequest extends FormRequest
             'jabatan' => ['required', 'string', 'max:100'],
             'unit' => ['nullable', 'string', 'max:150'],
             'no_hp' => ['required', 'regex:'.Teks::NOMOR_WA],
-            'email' => ['required', 'email:rfc', 'max:150'],
             'tanggal' => ['required', 'date', 'after:today', 'before:+1 year'],
             'tanggal_kembali' => ['required', 'date', 'after_or_equal:tanggal'],
             'jam_mulai' => ['nullable', 'required_with:jam_selesai', 'date_format:H:i'],
@@ -139,8 +137,6 @@ class ReservasiRequest extends FormRequest
             'item.max' => 'Maksimal '.self::MAKS_ITEM.' sarana/barang dalam satu pengajuan.',
             'item.*.sarana_id.exists' => 'Sarana/barang tidak tersedia untuk dipinjam.',
             'item.*.sarana_id.distinct' => 'Sarana/barang yang sama dipilih dua kali.',
-            'email.required' => 'Email wajib diisi untuk menerima pengingat pengembalian.',
-            'email.email' => 'Format email tidak valid.',
             'no_hp.regex' => Teks::PESAN_NOMOR_WA,
             'tanggal.after' => 'Tanggal pinjam paling cepat besok.',
             'tanggal_kembali.after_or_equal' => 'Tanggal pengembalian tidak boleh sebelum tanggal pinjam.',

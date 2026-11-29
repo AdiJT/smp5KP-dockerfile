@@ -17,9 +17,9 @@ class ReservasiSarana extends Model
     protected $table = 'reservasi_sarana';
 
     // Hanya kolom isian pemohon. status, kode_unik, catatan, diverifikasi_oleh diisi lewat kode.
-    protected $fillable = ['nama', 'jabatan', 'unit', 'no_hp', 'email', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data'];
+    protected $fillable = ['nama', 'jabatan', 'unit', 'no_hp', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data'];
 
-    protected $casts = ['tanggal' => 'date', 'tanggal_kembali' => 'date', 'dikembalikan_pada' => 'datetime', 'diingatkan_pada' => 'datetime', 'setuju_data' => 'boolean'];
+    protected $casts = ['tanggal' => 'date', 'tanggal_kembali' => 'date', 'dikembalikan_pada' => 'datetime', 'setuju_data' => 'boolean'];
 
     public function item()
     {
