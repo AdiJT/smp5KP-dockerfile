@@ -370,11 +370,43 @@ function pasangKetersediaan() {
   }
 
   function muat() {
-    if (!tgl || !tgl.value) { terapkan({}); return; }
+    if (!tgl || !tgl.value) { terapkan({}); return Promise.resolve(); }
     var q = new URLSearchParams({ tanggal: tgl.value, tanggal_kembali: (kmb && kmb.value) || tgl.value });
-    fetch(url + '?' + q.toString(), { headers: { 'Accept': 'application/json' } })
+    return fetch(url + '?' + q.toString(), { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : {}; }).then(terapkan).catch(function () {});
   }
+
+  // Stok bisa berubah (admin baru menyetujui pengajuan lain) setelah halaman terbuka. Sebelum dikirim, stok diambil ulang;
+  // bila ada jumlah yang kini melebihi sisa, jumlah disesuaikan dan pemohon diberi tahu, bukan langsung ditolak server.
+  function pesanStok(teks) {
+    var kotak = form.querySelector('[data-stok-berubah]');
+    if (!kotak) {
+      kotak = document.createElement('div');
+      kotak.className = 'note-box note-warning';
+      kotak.setAttribute('role', 'alert');
+      kotak.setAttribute('data-stok-berubah', '');
+      kotak.style.margin = '0 0 16px';
+      var kirim = form.querySelector('button[type="submit"]');
+      kirim.parentNode.insertBefore(kotak, kirim);
+    }
+    kotak.textContent = teks;
+    kotak.scrollIntoView({ block: 'center' });
+  }
+
+  form.addEventListener('submit', function (e) {
+    if (form.__lolos) { form.__lolos = false; return; }
+    if (jenisAktif() !== 'barang' || !tgl || !tgl.value) return;
+    e.preventDefault();
+    var dipilih = kartu.map(function (k) { return { k: k, v: +k.querySelector('[data-jml]').value || 0 }; }).filter(function (x) { return x.v > 0; });
+    muat().then(function () {
+      var turun = dipilih.filter(function (x) { return (+x.k.querySelector('[data-jml]').value || 0) < x.v; });
+      if (!turun.length) { form.__lolos = true; if (form.requestSubmit) form.requestSubmit(); else form.submit(); return; }
+      pesanStok('Stok baru saja berubah karena ada pengajuan lain yang disetujui: ' + turun.map(function (x) {
+        var n = x.k.querySelector('.kartu-judul').textContent.trim(), v = +x.k.querySelector('[data-jml]').value || 0;
+        return n + ' kini tersisa ' + v;
+      }).join('; ') + '. Jumlah sudah disesuaikan. Periksa kembali lalu kirim lagi.');
+    });
+  });
   function tunda() { clearTimeout(timer); timer = setTimeout(muat, 250); }
 
   kartu.forEach(function (k) {
