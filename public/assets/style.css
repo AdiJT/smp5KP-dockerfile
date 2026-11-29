@@ -975,3 +975,12 @@ dd, dt { min-width: 0; overflow-wrap: anywhere; } /* email/telepon panjang di da
 .admin-main { background: #E7EDF8; }
 .topbar { background: #E9EEF8; }
 .admin-content th { background: #E9EEF8; }
+
+/* Sidebar admin: judul kelompok (Utama, Konten, Kunjungan Tamu, ...) dibuat kontras di atas biru tua: tebal, lebih besar, dan berwarna terang per kelompok. */
+.warna-utama { --aksen-terang: #FFC928; }
+.warna-konten { --aksen-terang: #B4CBFF; }
+.warna-sistem { --aksen-terang: #E1E8F0; }
+.sidebar .side-label { font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #FFFFFF; }
+.sidebar .side-group[class*="warna-"] .side-label { color: var(--aksen-terang); }
+.sidebar .side-group:not([class*="warna-"]) .side-label { color: #FFC928; }
+.sidebar .side-link { color: #FFFFFF; }
