@@ -72,7 +72,7 @@
               <div class="error-text">{{ $errors->first('nama_pemberi') }}</div>
             </div>
             <div class="field {{ $errors->has('jabatan_pemberi') ? 'invalid' : '' }}">
-              <label for="jabatan_pemberi">Jabatan Pemberi Pinjaman <span class="small muted">(boleh kosong)</span></label>
+              <label for="jabatan_pemberi">Jabatan Pemberi Pinjaman</label>
               <input id="jabatan_pemberi" name="jabatan_pemberi" type="text" maxlength="100" value="{{ old('jabatan_pemberi', $reservasi->jabatan_pemberi) }}" placeholder="Contoh: Pengelola Sarana dan Prasarana">
               <div class="error-text">{{ $errors->first('jabatan_pemberi') }}</div>
             </div>

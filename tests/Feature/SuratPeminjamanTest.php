@@ -183,7 +183,7 @@ class SuratPeminjamanTest extends TestCase
         $this->assertStringContainsString('. . . . . . . . . . . . . . . . . . . . . . . .', $teks());
 
         // Menyetujui tanpa nama penandatangan ditolak.
-        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1'])->assertSessionHasErrors(['nama_pemberi', 'nama_kepala_tu']);
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1'])->assertSessionHasErrors(['nama_pemberi', 'jabatan_pemberi', 'nama_kepala_tu']);
         $this->assertSame('menunggu', $r->fresh()->status);
 
         $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", [

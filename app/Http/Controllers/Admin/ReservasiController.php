@@ -55,12 +55,13 @@ class ReservasiController extends Controller
             'catatan_admin' => ['nullable', 'required_if:aksi,tolak', 'string', 'max:500'],
             // Penandatangan surat: diisi tiap kali menyetujui.
             'nama_pemberi' => ['exclude_unless:aksi,setujui', 'required', 'string', 'max:100'],
-            'jabatan_pemberi' => ['exclude_unless:aksi,setujui', 'nullable', 'string', 'max:100'],
+            'jabatan_pemberi' => ['exclude_unless:aksi,setujui', 'required', 'string', 'max:100'],
             'nama_kepala_tu' => ['exclude_unless:aksi,setujui', 'required', 'string', 'max:100'],
         ], [
             'sudah_cek.accepted' => 'Centang bahwa Anda sudah memeriksa ketersediaan sarana sebelum menyetujui.',
             'catatan_admin.required_if' => 'Tulis alasan penolakan agar pemohon tahu.',
             'nama_pemberi.required' => 'Isi nama pemberi pinjaman (yang bertanda tangan) sebelum menyetujui.',
+            'jabatan_pemberi.required' => 'Isi jabatan pemberi pinjaman sebelum menyetujui.',
             'nama_kepala_tu.required' => 'Isi nama Kepala Tata Usaha (yang mengetahui) sebelum menyetujui.',
         ]);
 

@@ -12,7 +12,7 @@ class ReservasiTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PENANDATANGAN = ['nama_pemberi' => 'Ibu Pemberi', 'nama_kepala_tu' => 'Bapak Kepala TU'];
+    private const PENANDATANGAN = ['nama_pemberi' => 'Ibu Pemberi', 'jabatan_pemberi' => 'Pengelola Sarpras', 'nama_kepala_tu' => 'Bapak Kepala TU'];
 
     private function sarana(array $ubah = []): Sarana
     {
