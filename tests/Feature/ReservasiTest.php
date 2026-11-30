@@ -504,4 +504,22 @@ class ReservasiTest extends TestCase
         $this->actingAs(User::factory()->peran('operator')->create())->get('/admin/sarana')->assertOk()->assertSee('Batas Lama Peminjaman');
         $this->actingAs(User::factory()->create(['peran' => ['reservasi']]))->get('/admin/sarana')->assertOk()->assertDontSee('Batas Lama Peminjaman');
     }
+
+    public function test_tombol_pengingat_whatsapp_untuk_peminjaman_jatuh_tempo(): void
+    {
+        $s = $this->sarana(['nama_sarana' => 'Laptop', 'kategori' => 'alat', 'jumlah' => 5, 'kode_barang' => 'LTP']);
+        $r = $this->reservasi($s, 'disetujui', ['nama' => 'Budi Dekat', 'no_hp' => '081234567890', 'tanggal' => today()->subDay()->toDateString(), 'tanggal_kembali' => today()->addDay()->toDateString()]);
+        $url = $r->urlPengingatWa();
+
+        $this->assertStringStartsWith('https://wa.me/6281234567890?text=', $url);
+        $this->assertStringContainsString(rawurlencode($r->kode_unik), $url);
+        $this->assertStringContainsString(rawurlencode('Budi Dekat'), $url);
+
+        $admin = User::factory()->create(['peran' => ['reservasi']]);
+        $this->actingAs($admin)->get(route('dashboard'))->assertSee('Ingatkan via WhatsApp')->assertSee(e($url), false);
+        $this->actingAs($admin)->get(route('admin.reservasi.show', $r))->assertSee(e($url), false);
+        // Pengunjung tidak pernah melihat tautan ini.
+        $this->app['auth']->guard()->logout();
+        $this->post('/cek-status', ['kode' => $r->kode_unik])->assertDontSee('wa.me/6281234567890');
+    }
 }

@@ -69,6 +69,19 @@ class ReservasiSarana extends Model
         return $this->tanggal_kembali ?? $this->tanggal;
     }
 
+    /**
+     * Tautan WhatsApp (wa.me) ke nomor yang didaftarkan pemohon, dengan pesan pengingat pengembalian siap kirim.
+     * Operator/pengelola yang menekan tombolnya dan mengirim sendiri; sistem tidak mengirim apa pun.
+     */
+    public function urlPengingatWa(): string
+    {
+        $nomor = '62'.substr(preg_replace('/\D/', '', (string) $this->no_hp), 1); // 08xx -> 628xx
+        $pesan = 'Halo '.$this->nama.', kami dari SMP Negeri 5 Kota Kupang mengingatkan bahwa peminjaman '.$this->kode_unik.' ('.$this->namaSarana().') jatuh tempo pada '
+            .$this->tanggalJatuhTempo()->translatedFormat('l, j F Y').'. Mohon dikembalikan tepat waktu. Terima kasih.';
+
+        return 'https://wa.me/'.$nomor.'?text='.rawurlencode($pesan);
+    }
+
     /** "07.30–10.00 WITA" (MySQL mengembalikan jam sebagai 07:30:00); null bila jam tidak diisi. */
     public function waktu(): ?string
     {

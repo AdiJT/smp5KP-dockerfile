@@ -103,6 +103,7 @@
               @else
                 <p class="small muted mt-8">Tandai bila sarana/barang sudah dikembalikan. Stok kembali tersedia.</p>
                 <button class="btn btn-primary mt-16" type="submit">Sudah Dikembalikan</button>
+                <a class="btn btn-outline mt-16" href="{{ $reservasi->urlPengingatWa() }}" target="_blank" rel="noopener">Ingatkan via WhatsApp</a>
               @endif
             </form>
           @endif
