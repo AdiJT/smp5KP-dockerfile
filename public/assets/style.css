@@ -984,3 +984,14 @@ dd, dt { min-width: 0; overflow-wrap: anywhere; } /* email/telepon panjang di da
 .sidebar .side-group[class*="warna-"] .side-label { color: var(--aksen-terang); }
 .sidebar .side-group:not([class*="warna-"]) .side-label { color: #FFC928; }
 .sidebar .side-link { color: #FFFFFF; }
+
+/* Footer publik gelap: biru tua dengan unsur kuning (garis atas, judul, tautan hover) supaya kontras dengan isi halaman. */
+.site-footer { background: #0F2554; border-top: 4px solid var(--accent); color: #fff; }
+.site-footer .brand-name { color: #fff; }
+.site-footer .brand-sub { color: rgba(255, 255, 255, .78); }
+.site-footer .crest { background: #fff; }
+.site-footer .muted, .site-footer p { color: rgba(255, 255, 255, .86); }
+.site-footer .footer-title { color: var(--accent); }
+.site-footer .footer-links a { color: #fff; }
+.site-footer .footer-links a:hover { color: var(--accent); text-decoration: underline; }
+.site-footer .footer-bottom { border-top: 1px solid rgba(255, 255, 255, .22); color: rgba(255, 255, 255, .82); }
