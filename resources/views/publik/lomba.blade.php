@@ -37,10 +37,54 @@
               </select>
               <div class="error-text">{{ $errors->first('lomba_id') }}</div>
             </div>
+            @php($tim = old('jenis_peserta') === 'tim')
+            <div class="field {{ $errors->has('jenis_peserta') ? 'invalid' : '' }}">
+              <label>Jenis Peserta <span class="req">*</span></label>
+              <div class="tab-jenis" role="radiogroup" aria-label="Jenis peserta" data-jenis-peserta>
+                <label class="tab-jenis-opsi {{ $tim ? '' : 'aktif' }}"><input type="radio" name="jenis_peserta" value="tunggal" @checked(! $tim)><span>Peserta tunggal</span></label>
+                <label class="tab-jenis-opsi {{ $tim ? 'aktif' : '' }}"><input type="radio" name="jenis_peserta" value="tim" @checked($tim)><span>Tim</span></label>
+              </div>
+              <div class="error-text">{{ $errors->first('jenis_peserta') }}</div>
+            </div>
             <div class="field {{ $errors->has('nama') ? 'invalid' : '' }}">
-              <label for="nama">Nama Peserta / Tim <span class="req">*</span></label>
+              <label for="nama"><span data-label-nama>{{ $tim ? 'Nama Ketua / Perwakilan Tim' : 'Nama Peserta' }}</span> <span class="req">*</span></label>
               <input id="nama" name="nama" type="text" maxlength="150" value="{{ old('nama') }}" placeholder="Contoh: Maria Goreti" required autocomplete="name">
               <div class="error-text">{{ $errors->first('nama') }}</div>
+            </div>
+            <div data-tim @if (! $tim) hidden @endif>
+              <div class="field {{ $errors->has('nama_tim') ? 'invalid' : '' }}">
+                <label for="nama_tim">Nama Tim <span class="req">*</span></label>
+                <input id="nama_tim" name="nama_tim" type="text" maxlength="150" value="{{ old('nama_tim') }}" placeholder="Contoh: Tim Garuda" @required($tim) @disabled(! $tim)>
+                <div class="error-text">{{ $errors->first('nama_tim') }}</div>
+              </div>
+              <div class="field {{ $errors->has('anggota') ? 'invalid' : '' }}">
+                <label>Anggota Tim <span class="req">*</span></label>
+                <div class="hint">Isi satu per satu, di luar ketua. Kelas setiap anggota boleh berbeda. Maksimal {{ \App\Http\Requests\PendaftaranLombaRequest::MAKS_ANGGOTA }} anggota.</div>
+                <div class="anggota-daftar" data-anggota-daftar>
+                  @foreach ((array) old('anggota', []) as $i => $a)
+                    <div class="anggota-baris" data-anggota-baris>
+                      <div>
+                        <input type="text" name="anggota[{{ $i }}][nama]" maxlength="150" value="{{ $a['nama'] ?? '' }}" placeholder="Nama anggota" aria-label="Nama anggota" required @disabled(! $tim)>
+                        <div class="error-text">{{ $errors->first("anggota.$i.nama") }}</div>
+                      </div>
+                      <div>
+                        <input type="text" name="anggota[{{ $i }}][kelas]" maxlength="20" value="{{ $a['kelas'] ?? '' }}" placeholder="Kelas, mis. VII B" aria-label="Kelas anggota" required @disabled(! $tim)>
+                        <div class="error-text">{{ $errors->first("anggota.$i.kelas") }}</div>
+                      </div>
+                      <button class="btn btn-outline btn-sm" type="button" data-anggota-hapus aria-label="Hapus anggota">Hapus</button>
+                    </div>
+                  @endforeach
+                </div>
+                <button class="btn btn-outline btn-sm mt-8" type="button" data-anggota-tambah data-maks="{{ \App\Http\Requests\PendaftaranLombaRequest::MAKS_ANGGOTA }}">+ Tambah Anggota</button>
+                <div class="error-text">{{ $errors->first('anggota') }}</div>
+                <template data-anggota-templat>
+                  <div class="anggota-baris" data-anggota-baris>
+                    <div><input type="text" name="anggota[__i__][nama]" maxlength="150" placeholder="Nama anggota" aria-label="Nama anggota" required></div>
+                    <div><input type="text" name="anggota[__i__][kelas]" maxlength="20" placeholder="Kelas, mis. VII B" aria-label="Kelas anggota" required></div>
+                    <button class="btn btn-outline btn-sm" type="button" data-anggota-hapus aria-label="Hapus anggota">Hapus</button>
+                  </div>
+                </template>
+              </div>
             </div>
             <div class="field {{ $errors->has('asal_instansi') ? 'invalid' : '' }}">
               <label for="asal_instansi">Asal Sekolah <span class="req">*</span></label>
@@ -48,7 +92,7 @@
               <div class="error-text">{{ $errors->first('asal_instansi') }}</div>
             </div>
             <div class="field {{ $errors->has('kelas') ? 'invalid' : '' }}">
-              <label for="kelas">Kelas <span class="req">*</span></label>
+              <label for="kelas"><span data-label-kelas>{{ $tim ? 'Kelas Ketua' : 'Kelas' }}</span> <span class="req">*</span></label>
               <input id="kelas" name="kelas" type="text" maxlength="20" value="{{ old('kelas') }}" placeholder="Contoh: VIII A" required>
               <div class="error-text">{{ $errors->first('kelas') }}</div>
             </div>

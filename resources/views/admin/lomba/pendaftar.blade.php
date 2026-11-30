@@ -25,7 +25,7 @@
                 @forelse ($pendaftar as $p)
                   <tr>
                     <td data-label="Kode"><span class="table-code">{{ $p->kode_unik }}</span></td>
-                    <td data-label="Peserta">{{ $p->nama }}</td>
+                    <td data-label="Peserta">{{ $p->labelPeserta() }}@if ($p->adalahTim())<div class="tiny muted">Ketua: {{ $p->nama }}</div>@endif</td>
                     <td data-label="Asal Sekolah">{{ $p->asal_instansi }}</td>
                     <td data-label="{{ config('smpn5.karya_lomba') ? 'Karya' : 'Kelas' }}">{{ config('smpn5.karya_lomba') ? $p->judul_karya : $p->kelas }}</td>
                     <td data-label="Status">@include('partials.status-badge', ['status' => $p->status]){{ $p->juara ? ' '.$p->juara : '' }}</td>

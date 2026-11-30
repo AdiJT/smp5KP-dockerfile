@@ -214,4 +214,58 @@ class LombaTest extends TestCase
         $this->actingAs($admin)->get("/admin/pendaftaran-lomba/{$d->id}/unduh")->assertNotFound();
         $this->post('/lomba/revisi', ['kode' => $d->kode_unik, 'hp4' => '7890', 'berkas' => $this->berkas('x.pdf')])->assertNotFound();
     }
+
+    public function test_pendaftaran_tim_dengan_anggota_beda_kelas(): void
+    {
+        $l = $this->lomba();
+        $this->get('/lomba')->assertOk()->assertSee('Peserta tunggal')->assertSee('Tambah Anggota');
+
+        $this->post('/lomba', $this->daftar($l, ['jenis_peserta' => 'tim', 'nama_tim' => 'Tim Garuda', 'nama' => 'Ketua Budi', 'kelas' => 'VIII A',
+            'anggota' => [['nama' => 'Siti', 'kelas' => 'VII B'], ['nama' => 'Andi', 'kelas' => 'IX C'], ['nama' => '', 'kelas' => '']]]))->assertRedirect('/pengajuan/sukses');
+
+        $p = PendaftaranLomba::with('anggota')->firstOrFail();
+        $this->assertTrue($p->adalahTim());
+        $this->assertSame('Tim Garuda', $p->nama_tim);
+        $this->assertSame(['Siti', 'Andi'], $p->anggota->pluck('nama')->all()); // baris kosong dibuang
+        $this->assertSame(['VII B', 'IX C'], $p->anggota->pluck('kelas')->all()); // kelas boleh berbeda
+        $this->assertSame('Tim Garuda (3 orang)', $p->labelPeserta());
+
+        // Cek Status menampilkan tim dan jumlah anggota, bukan nama anggota.
+        $this->post('/cek-status', ['kode' => $p->kode_unik])->assertSee('Tim Garuda (3 orang)')->assertDontSee('Siti')->assertDontSee('Andi');
+
+        // Admin melihat setiap anggota dengan kelasnya.
+        $admin = User::factory()->create(['peran' => ['lomba']]);
+        $this->actingAs($admin)->get(route('admin.lomba.pendaftar', $l))->assertSee('Tim Garuda (3 orang)')->assertSee('Ketua: Ketua Budi');
+        $this->actingAs($admin)->get(route('admin.pendaftaran-lomba.show', $p))->assertSee('Anggota Tim (2)')->assertSee('Siti')->assertSee('VII B')->assertSee('IX C');
+    }
+
+    public function test_validasi_tim_nama_tim_dan_anggota_wajib_dan_tunggal_mengabaikan_anggota(): void
+    {
+        $l = $this->lomba();
+        $tim = fn (array $u) => $this->daftar($l, ['jenis_peserta' => 'tim'] + $u);
+
+        $this->post('/lomba', $tim(['anggota' => [['nama' => 'Siti', 'kelas' => 'VII B']]]))->assertSessionHasErrors('nama_tim');
+        $this->post('/lomba', $tim(['nama_tim' => 'Tim A']))->assertSessionHasErrors('anggota');
+        $this->post('/lomba', $tim(['nama_tim' => 'Tim A', 'anggota' => [['nama' => 'Siti', 'kelas' => '']]]))->assertSessionHasErrors('anggota.0.kelas');
+        $this->post('/lomba', $tim(['nama_tim' => 'Tim A', 'anggota' => array_fill(0, 11, ['nama' => 'X', 'kelas' => 'VII A'])]))->assertSessionHasErrors('anggota');
+        $this->assertDatabaseCount('pendaftaran_lomba', 0);
+
+        // Peserta tunggal: isian tim dan anggota yang ikut terkirim diabaikan.
+        $this->post('/lomba', $this->daftar($l, ['nama_tim' => 'Sisa', 'anggota' => [['nama' => 'Siti', 'kelas' => 'VII B']]]))->assertSessionHasNoErrors();
+        $p = PendaftaranLomba::firstOrFail();
+        $this->assertSame('tunggal', $p->jenis_peserta);
+        $this->assertNull($p->nama_tim);
+        $this->assertSame(0, $p->anggota()->count());
+    }
+
+    public function test_menghapus_pendaftaran_tim_ikut_menghapus_anggotanya(): void
+    {
+        $l = $this->lomba();
+        $this->post('/lomba', $this->daftar($l, ['jenis_peserta' => 'tim', 'nama_tim' => 'Tim A', 'anggota' => [['nama' => 'Siti', 'kelas' => 'VII B']]]));
+        $p = PendaftaranLomba::firstOrFail();
+        $this->assertDatabaseCount('anggota_lomba', 1);
+
+        $p->delete();
+        $this->assertDatabaseCount('anggota_lomba', 0);
+    }
 }

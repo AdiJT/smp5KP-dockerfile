@@ -14,16 +14,27 @@
           <section class="card">
             <div class="row"><span class="mono small">{{ $pendaftaran->kode_unik }}</span>@include('partials.status-badge', ['status' => $pendaftaran->status])</div>
             <dl class="inline mt-16">
-              <div><dt>Peserta</dt><dd>{{ $pendaftaran->nama }}</dd></div>
+              <div><dt>Jenis</dt><dd>{{ $pendaftaran->adalahTim() ? 'Tim' : 'Peserta tunggal' }}</dd></div>
+              @if ($pendaftaran->adalahTim())<div><dt>Nama tim</dt><dd>{{ $pendaftaran->nama_tim }}</dd></div>@endif
+              <div><dt>{{ $pendaftaran->adalahTim() ? 'Ketua / perwakilan' : 'Peserta' }}</dt><dd>{{ $pendaftaran->nama }}</dd></div>
               <div><dt>Asal sekolah</dt><dd>{{ $pendaftaran->asal_instansi }}</dd></div>
               <div><dt>No. WhatsApp</dt><dd>{{ $pendaftaran->no_hp }}</dd></div>
-              <div><dt>Kelas</dt><dd>{{ $pendaftaran->kelas ?: '-' }}</dd></div>
+              <div><dt>{{ $pendaftaran->adalahTim() ? 'Kelas ketua' : 'Kelas' }}</dt><dd>{{ $pendaftaran->kelas ?: '-' }}</dd></div>
               @if ($pendaftaran->judul_karya)<div><dt>Judul karya</dt><dd>{{ $pendaftaran->judul_karya }}</dd></div>@endif
               <div><dt>Dikirim</dt><dd>{{ $pendaftaran->created_at->translatedFormat('j F Y, H.i') }} WITA</dd></div>
               @if ($pendaftaran->verifikator)
                 <div><dt>Diverifikasi oleh</dt><dd>{{ $pendaftaran->verifikator->name }}</dd></div>
               @endif
             </dl>
+            @if ($pendaftaran->adalahTim())
+              <h4 class="mt-24" style="font-size:15px">Anggota Tim ({{ $pendaftaran->anggota->count() }})</h4>
+              <div class="table-wrap mt-8">
+                <table>
+                  <thead><tr><th>No</th><th>Nama</th><th>Kelas</th></tr></thead>
+                  <tbody>@foreach ($pendaftaran->anggota as $a)<tr><td data-label="No">{{ $loop->iteration }}</td><td data-label="Nama">{{ $a->nama }}</td><td data-label="Kelas">{{ $a->kelas }}</td></tr>@endforeach</tbody>
+                </table>
+              </div>
+            @endif
             @if ($pendaftaran->file_karya)
             <a class="btn btn-outline mt-16" href="{{ route('admin.pendaftaran-lomba.unduh', $pendaftaran) }}">Unduh karya ({{ $pendaftaran->nama_file_asli }})</a>
             @endif

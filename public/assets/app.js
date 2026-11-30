@@ -480,6 +480,46 @@ function pasangKetersediaan() {
   document.addEventListener('visibilitychange', window.__ketFokus);
 }
 
+// Pendaftaran lomba: pilihan peserta tunggal atau tim; anggota tim ditambah satu per satu (nama dan kelas masing-masing).
+function pasangTimLomba() {
+  var grup = document.querySelector('[data-jenis-peserta]');
+  if (!grup) return;
+  var form = grup.closest('form'), radios = [].slice.call(grup.querySelectorAll('input[name="jenis_peserta"]'));
+  var panel = form.querySelector('[data-tim]'), daftar = form.querySelector('[data-anggota-daftar]'), templat = form.querySelector('[data-anggota-templat]');
+  var tambah = form.querySelector('[data-anggota-tambah]'), maks = +tambah.dataset.maks, namaTim = form.querySelector('#nama_tim');
+  var lNama = form.querySelector('[data-label-nama]'), lKelas = form.querySelector('[data-label-kelas]');
+  var nomor = daftar.children.length + 100;
+
+  function tim() { return radios.filter(function (r) { return r.checked; })[0].value === 'tim'; }
+  function baris() { return [].slice.call(daftar.querySelectorAll('[data-anggota-baris]')); }
+  function segarkan() {
+    var t = tim();
+    panel.hidden = !t;
+    radios.forEach(function (r) { r.closest('.tab-jenis-opsi').classList.toggle('aktif', r.checked); });
+    namaTim.disabled = !t; namaTim.required = t;
+    baris().forEach(function (b) { [].slice.call(b.querySelectorAll('input')).forEach(function (i) { i.disabled = !t; }); });
+    lNama.textContent = t ? 'Nama Ketua / Perwakilan Tim' : 'Nama Peserta';
+    lKelas.textContent = t ? 'Kelas Ketua' : 'Kelas';
+    tambah.disabled = baris().length >= maks;
+    if (t && !baris().length) tambahBaris();
+  }
+  function tambahBaris() {
+    if (baris().length >= maks) return;
+    var kosong = document.createElement('div');
+    kosong.innerHTML = templat.innerHTML.replace(/__i__/g, nomor++);
+    var el = kosong.firstElementChild; daftar.appendChild(el);
+    var f = el.querySelector('input'); if (f && tim()) f.focus();
+    tambah.disabled = baris().length >= maks;
+  }
+  radios.forEach(function (r) { r.addEventListener('change', segarkan); });
+  tambah.addEventListener('click', tambahBaris);
+  daftar.addEventListener('click', function (e) {
+    var h = e.target.closest('[data-anggota-hapus]'); if (!h) return;
+    h.closest('[data-anggota-baris]').remove(); tambah.disabled = baris().length >= maks;
+  });
+  segarkan();
+}
+
 // Grafik layanan (dashboard operator): tooltip di atas tiap kolom/batang (juga saat difokus keyboard), dan angka di dalam
 // segmen hanya ditampilkan bila muat (tidak pernah terpotong).
 function pasangGrafik() {
@@ -528,6 +568,7 @@ function mulai() {
   pasangMenuProfil();
   pasangSlide();
   pasangKetersediaan();
+  pasangTimLomba();
   pasangGrafik();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();

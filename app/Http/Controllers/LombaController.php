@@ -6,6 +6,7 @@ use App\Http\Requests\PendaftaranLombaRequest;
 use App\Models\Lomba;
 use App\Models\PendaftaranLomba;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class LombaController extends Controller
@@ -17,7 +18,7 @@ class LombaController extends Controller
 
     public function store(PendaftaranLombaRequest $request)
     {
-        $daftar = new PendaftaranLomba($request->safe()->except(['berkas', 'setuju', 'website']) + ['setuju_data' => true]);
+        $daftar = new PendaftaranLomba($request->safe()->except(['berkas', 'setuju', 'website', 'anggota']) + ['setuju_data' => true]);
         if ($berkas = $request->file('berkas')) {
             $daftar->forceFill([
                 // Nama acak di storage/app/private: tidak bisa ditebak atau dibuka lewat URL publik.
@@ -25,7 +26,10 @@ class LombaController extends Controller
                 'nama_file_asli' => mb_substr($berkas->getClientOriginalName(), 0, 200),
             ]);
         }
-        $daftar->save();
+        DB::transaction(function () use ($daftar, $request) {
+            $daftar->save();
+            $daftar->anggota()->createMany($request->validated('anggota', []));
+        });
 
         return redirect()->route('pengajuan.sukses')->with('kode', $daftar->kode_unik);
     }

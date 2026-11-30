@@ -1001,3 +1001,8 @@ dd, dt { min-width: 0; overflow-wrap: anywhere; } /* email/telepon panjang di da
 .jadwal-ruang ul { margin: 4px 0 0 16px; padding: 0; max-height: 96px; overflow: auto; }
 .jadwal-ruang li { margin: 2px 0; }
 [data-bentrok]:not([hidden]) { display: block; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--danger, #B42318); border-radius: 8px; background: #FEF3F2; color: #B42318; font-weight: 600; }
+
+/* Pendaftaran lomba tim: baris anggota (nama + kelas + tombol hapus). */
+.anggota-daftar { display: grid; gap: 12px; margin-top: 12px; }
+.anggota-baris { display: grid; grid-template-columns: 1fr 140px auto; gap: 8px; align-items: start; }
+@media (max-width: 560px) { .anggota-baris { grid-template-columns: 1fr; } }
