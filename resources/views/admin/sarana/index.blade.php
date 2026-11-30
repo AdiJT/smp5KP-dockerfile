@@ -20,6 +20,27 @@
           <a class="btn btn-primary" href="{{ route('admin.sarana.create') }}">+ Tambah</a>
         </div>
 
+        @if (auth()->user()->adalahOperator())
+          <form class="card" method="POST" action="{{ route('admin.sarana.batas') }}" style="margin-bottom:24px">
+            @csrf @method('PUT')
+            <h3 style="font-size:16px">Batas Lama Peminjaman <span class="small muted">(hanya Operator)</span></h3>
+            <p class="small muted mt-8">Lama pinjam dihitung dari tanggal pinjam sampai tanggal kembali. Pengajuan yang melebihi batas ditolak otomatis di formulir.</p>
+            <div class="grid grid-3 mt-16" style="align-items:end">
+              <div class="field {{ $errors->has('maks_hari_alat') ? 'invalid' : '' }}">
+                <label for="maks_hari_alat">Barang (hari)</label>
+                <input id="maks_hari_alat" name="maks_hari_alat" type="number" min="1" max="365" value="{{ old('maks_hari_alat', $maksHari['alat']) }}" required>
+                <div class="error-text">{{ $errors->first('maks_hari_alat') }}</div>
+              </div>
+              <div class="field {{ $errors->has('maks_hari_ruang') ? 'invalid' : '' }}">
+                <label for="maks_hari_ruang">Ruang / tempat (hari)</label>
+                <input id="maks_hari_ruang" name="maks_hari_ruang" type="number" min="1" max="365" value="{{ old('maks_hari_ruang', $maksHari['ruang']) }}" required>
+                <div class="error-text">{{ $errors->first('maks_hari_ruang') }}</div>
+              </div>
+              <div><button class="btn btn-primary" type="submit">Simpan Batas</button></div>
+            </div>
+          </form>
+        @endif
+
         <section class="card" style="padding:0">
           <div class="table-wrap">
             <table>

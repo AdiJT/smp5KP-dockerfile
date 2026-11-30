@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ReservasiRequest;
 use App\Models\ReservasiSarana;
+use App\Models\Pengaturan;
 use App\Models\Sarana;
 use App\Support\Ketersediaan;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ class ReservasiController extends Controller
         return view('publik.reservasi', [
             'barang' => Sarana::where('status', 'tersedia')->where('kategori', 'alat')->orderBy('nama_sarana')->get(),
             'ruang' => Sarana::where('status', 'tersedia')->where('kategori', 'ruang')->orderBy('nama_sarana')->get(),
-            'maksHari' => config('smpn5.maks_hari_pinjam'),
+            'maksHari' => Pengaturan::maksHariPinjam(),
             'maksItem' => ReservasiRequest::MAKS_ITEM,
             // shortcut: kalender menampilkan 100 jadwal terdekat; tambah filter bulan bila sekolah butuh melihat lebih jauh.
             'kalender' => ReservasiSarana::kalender()->with('item.sarana')->limit(100)->get(),

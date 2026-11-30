@@ -21,6 +21,17 @@ class Pengaturan extends Model
         return static::find($kunci)?->nilai ?? $bawaan;
     }
 
+    /** Batas lama peminjaman (hari) per jenis; diatur Operator, bawaan dari config smpn5.maks_hari_pinjam. */
+    public static function maksHariPinjam(): array
+    {
+        $bawaan = config('smpn5.maks_hari_pinjam');
+
+        return [
+            'alat' => max(1, (int) static::ambil('maks_hari_alat', $bawaan['alat'])),
+            'ruang' => max(1, (int) static::ambil('maks_hari_ruang', $bawaan['ruang'])),
+        ];
+    }
+
     public static function simpan(string $kunci, string|int $nilai): void
     {
         static::updateOrCreate(['kunci' => $kunci], ['nilai' => (string) $nilai]);

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Support\Teks;
+use App\Models\Pengaturan;
 use App\Models\Sarana;
 use App\Support\Ketersediaan;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,7 +15,7 @@ use Illuminate\Validation\Rule;
  * Jumlah BARANG yang diminta tidak boleh melebihi stok yang MASIH TERSEDIA pada tanggal itu: stok dikurangi
  * pengajuan yang sudah disetujui admin dan belum dikembalikan (lihat App\Support\Ketersediaan).
  * RUANG (sarana) tidak dicek bentrok oleh sistem (operator memeriksanya); jam pemakaian wajib untuk ruang dan diabaikan untuk barang.
- * Lama pinjam dibatasi (config smpn5.maks_hari_pinjam). Persetujuan tetap di tangan admin.
+ * Lama pinjam dibatasi (diatur Operator, bawaan config smpn5.maks_hari_pinjam). Persetujuan tetap di tangan admin.
  */
 class ReservasiRequest extends FormRequest
 {
@@ -78,7 +79,8 @@ class ReservasiRequest extends FormRequest
             $sarana = Sarana::whereIn('id', collect($this->input('item'))->pluck('sarana_id'))->get()->keyBy('id');
 
             // Lama pinjam: batas terkecil dari kategori yang dipilih.
-            $batas = $sarana->pluck('kategori')->unique()->map(fn ($k) => (int) config("smpn5.maks_hari_pinjam.$k", 14))->min();
+            $batasan = Pengaturan::maksHariPinjam();
+            $batas = $sarana->pluck('kategori')->unique()->map(fn ($k) => (int) ($batasan[$k] ?? 14))->min();
             $lama = Carbon::parse($this->input('tanggal'))->diffInDays(Carbon::parse($this->input('tanggal_kembali')));
             if ($batas && $lama > $batas) {
                 $validator->errors()->add('tanggal_kembali', "Lama peminjaman maksimal {$batas} hari untuk pilihan ini. Ajukan lagi bila perlu memperpanjang.");

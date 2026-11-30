@@ -479,4 +479,29 @@ class ReservasiTest extends TestCase
         // Form memuat alamat endpoint untuk pembaruan langsung.
         $this->get('/reservasi')->assertOk()->assertSee('data-ketersediaan-url', false)->assertSee('data-kartu', false)->assertSee('Laptop');
     }
+
+    public function test_operator_mengatur_batas_lama_pinjam_dan_form_mengikutinya(): void
+    {
+        $barang = $this->sarana(['nama_sarana' => 'Laptop', 'kategori' => 'alat', 'jumlah' => 5, 'kode_barang' => 'LTP']);
+        $mulai = now()->addDays(2);
+        $form = fn (int $hari) => $this->data($barang, ['tanggal' => $mulai->toDateString(), 'tanggal_kembali' => $mulai->copy()->addDays($hari)->toDateString(), 'item' => [['sarana_id' => $barang->id, 'jumlah' => 1]]]);
+
+        // Bawaan 14 hari untuk barang.
+        $this->post('/reservasi', $form(20))->assertSessionHasErrors('tanggal_kembali');
+
+        // Hanya Operator yang boleh mengubah.
+        $this->actingAs(User::factory()->create(['peran' => ['reservasi']]))->put('/admin/sarana-batas', ['maks_hari_alat' => 30, 'maks_hari_ruang' => 5])->assertForbidden();
+        $this->actingAs(User::factory()->peran('operator')->create())->put('/admin/sarana-batas', ['maks_hari_alat' => 30, 'maks_hari_ruang' => 5])->assertRedirect(route('admin.sarana.index'));
+        $this->assertSame(['alat' => 30, 'ruang' => 5], \App\Models\Pengaturan::maksHariPinjam());
+
+        $this->app['auth']->guard()->logout();
+        $this->post('/reservasi', $form(20))->assertSessionHasNoErrors();
+        $this->post('/reservasi', $form(31))->assertSessionHasErrors('tanggal_kembali');
+        $this->get('/reservasi')->assertSee('maksimal 30 hari untuk barang dan 5 hari untuk ruang');
+
+        // Nilai tidak masuk akal ditolak.
+        $this->actingAs(User::factory()->peran('operator')->create())->put('/admin/sarana-batas', ['maks_hari_alat' => 0, 'maks_hari_ruang' => 400])->assertSessionHasErrors(['maks_hari_alat', 'maks_hari_ruang']);
+        $this->actingAs(User::factory()->peran('operator')->create())->get('/admin/sarana')->assertOk()->assertSee('Batas Lama Peminjaman');
+        $this->actingAs(User::factory()->create(['peran' => ['reservasi']]))->get('/admin/sarana')->assertOk()->assertDontSee('Batas Lama Peminjaman');
+    }
 }

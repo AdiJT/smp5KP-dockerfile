@@ -83,6 +83,7 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
             Route::put('profil', [AdminProfilController::class, 'update'])->name('profil.update');
             Route::resource('guru', AdminGuruController::class)->except('show')->parameters(['guru' => 'guru']);
             Route::resource('akun', AdminAkunController::class)->except(['show'])->parameters(['akun' => 'akun']);
+            Route::put('sarana-batas', [AdminSaranaController::class, 'batas'])->name('sarana.batas');
             Route::get('log', [AdminLogController::class, 'index'])->name('log.index');
             Route::put('log/pengaturan', [AdminLogController::class, 'pengaturan'])->name('log.pengaturan');
             Route::delete('log', [AdminLogController::class, 'bersihkan'])->name('log.bersihkan');

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SaranaRequest;
+use App\Models\Pengaturan;
 use App\Models\Sarana;
+use Illuminate\Http\Request;
 use App\Support\Ketersediaan;
 
 class SaranaController extends Controller
@@ -15,7 +17,23 @@ class SaranaController extends Controller
         // Barang yang sedang dipinjam hari ini (disetujui, belum dikembalikan; yang terlambat tetap dihitung).
         $tersedia = Ketersediaan::hitung($sarana, today(), today());
 
-        return view('admin.sarana.index', compact('sarana', 'tersedia'));
+        return view('admin.sarana.index', ['sarana' => $sarana, 'tersedia' => $tersedia, 'maksHari' => Pengaturan::maksHariPinjam()]);
+    }
+
+    /** Batas lama peminjaman (hari) per jenis; hanya Operator. */
+    public function batas(Request $request)
+    {
+        $data = $request->validate([
+            'maks_hari_alat' => ['required', 'integer', 'min:1', 'max:365'],
+            'maks_hari_ruang' => ['required', 'integer', 'min:1', 'max:365'],
+        ], [
+            'maks_hari_alat.required' => 'Isi batas hari untuk barang.',
+            'maks_hari_ruang.required' => 'Isi batas hari untuk ruang.',
+        ]);
+        Pengaturan::simpan('maks_hari_alat', $data['maks_hari_alat']);
+        Pengaturan::simpan('maks_hari_ruang', $data['maks_hari_ruang']);
+
+        return redirect()->route('admin.sarana.index')->with('sukses', 'Batas lama peminjaman disimpan.');
     }
 
     public function create()
