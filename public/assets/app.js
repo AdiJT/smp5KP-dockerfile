@@ -393,8 +393,59 @@ function pasangKetersediaan() {
     kotak.scrollIntoView({ block: 'center' });
   }
 
+  // ----- Jadwal ruang: waktu yang sudah dipinjam (pengajuan disetujui) tampil di tiap ruang; memilih waktu yang bentrok langsung ditolak.
+  var jadwalUrl = form.dataset.jadwalUrl, radioRuang = [].slice.call(form.querySelectorAll('input[name="ruang_id"]')), kotakBentrok = form.querySelector('[data-bentrok]');
+  function slotRuang(r) { try { return JSON.parse(r.dataset.slot || '[]'); } catch (x) { return []; } }
+  function menit(t, b) { return t ? (+t.slice(0, 2)) * 60 + (+t.slice(3, 5)) : b; }
+  function cariBentrok() {
+    var r = radioRuang.filter(function (x) { return x.checked; })[0];
+    if (jenisAktif() !== 'sarana' || !r || !tgl || !tgl.value || !jm || !js || !jm.value || !js.value) return [];
+    var mulai = tgl.value, akhir = (kmb && kmb.value) || mulai;
+    return slotRuang(r).filter(function (sl) {
+      return sl.mulai <= akhir && sl.akhir >= mulai && menit(jm.value, 0) < menit(sl.jam_selesai, 1440) && menit(sl.jam_mulai, 0) < menit(js.value, 1440);
+    });
+  }
+  function periksaRuang() {
+    if (!jm || !kotakBentrok) return;
+    var b = cariBentrok();
+    if (b.length) {
+      var teks = 'Ruang tidak tersedia pada waktu itu (sudah dipinjam: ' + b.map(function (x) { return x.label; }).join('; ') + '). Pilih tanggal atau jam lain.';
+      kotakBentrok.textContent = teks; kotakBentrok.hidden = false; jm.setCustomValidity(teks);
+    } else { kotakBentrok.hidden = true; kotakBentrok.textContent = ''; jm.setCustomValidity(''); }
+  }
+  function muatJadwal() {
+    if (!jadwalUrl || !radioRuang.length) return Promise.resolve();
+    return fetch(jadwalUrl, { headers: { 'Accept': 'application/json' }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+      if (!data) return;
+      radioRuang.forEach(function (r) {
+        var daftar = data[r.value] || [], ul = r.closest('label').querySelector('[data-jadwal-daftar]');
+        r.dataset.slot = JSON.stringify(daftar);
+        if (ul) {
+          ul.textContent = '';
+          (daftar.length ? daftar : [{ label: 'Belum ada jadwal terpakai.', kosong: 1 }]).forEach(function (sl) {
+            var li = document.createElement('li'); li.textContent = sl.label; if (sl.kosong) li.className = 'muted'; ul.appendChild(li);
+          });
+        }
+      });
+      periksaRuang();
+    }).catch(function () {});
+  }
+  radioRuang.forEach(function (r) { r.addEventListener('change', periksaRuang); });
+  [tgl, kmb, jm, js].forEach(function (el) { if (el) { el.addEventListener('change', periksaRuang); el.addEventListener('input', periksaRuang); } });
+  radioJenis.forEach(function (r) { r.addEventListener('change', periksaRuang); });
+  periksaRuang();
+
   form.addEventListener('submit', function (e) {
     if (form.__lolos) { form.__lolos = false; return; }
+    if (jenisAktif() === 'sarana') {
+      e.preventDefault();
+      muatJadwal().then(function () {
+        periksaRuang();
+        if (cariBentrok().length) { kotakBentrok.scrollIntoView({ block: 'center' }); return; }
+        form.__lolos = true; if (form.requestSubmit) form.requestSubmit(); else form.submit();
+      });
+      return;
+    }
     if (jenisAktif() !== 'barang' || !tgl || !tgl.value) return;
     e.preventDefault();
     var dipilih = kartu.map(function (k) { return { k: k, v: +k.querySelector('[data-jml]').value || 0 }; }).filter(function (x) { return x.v > 0; });
@@ -423,9 +474,9 @@ function pasangKetersediaan() {
   muat();
   // Stok ikut diperbarui otomatis bila admin menyetujui, membatalkan, atau menandai dikembalikan saat form ini terbuka.
   clearInterval(window.__ketTimer);
-  window.__ketTimer = setInterval(function () { if (!document.hidden && document.body.contains(form)) muat(); }, 30000);
+  window.__ketTimer = setInterval(function () { if (!document.hidden && document.body.contains(form)) { muat(); muatJadwal(); } }, 30000);
   if (window.__ketFokus) document.removeEventListener('visibilitychange', window.__ketFokus);
-  window.__ketFokus = function () { if (!document.hidden && document.body.contains(form)) muat(); };
+  window.__ketFokus = function () { if (!document.hidden && document.body.contains(form)) { muat(); muatJadwal(); } };
   document.addEventListener('visibilitychange', window.__ketFokus);
 }
 

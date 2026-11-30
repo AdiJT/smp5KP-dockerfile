@@ -53,6 +53,7 @@ Route::get('/lomba', [LombaController::class, 'index'])->name('lomba.index');
 Route::post('/lomba', [LombaController::class, 'store'])->middleware('throttle:10,1,lomba')->name('lomba.store');
 Route::post('/lomba/revisi', [LombaController::class, 'revisi'])->middleware('throttle:5,1,revisi')->name('lomba.revisi');
 Route::get('/reservasi', [ReservasiController::class, 'index'])->name('reservasi.index');
+Route::get('/reservasi/jadwal-ruang', [ReservasiController::class, 'jadwalRuang'])->middleware('throttle:60,1,jadwalruang')->name('reservasi.jadwal-ruang');
 Route::get('/reservasi/ketersediaan', [ReservasiController::class, 'ketersediaan'])->middleware('throttle:60,1,ketersediaan')->name('reservasi.ketersediaan');
 Route::post('/reservasi', [ReservasiController::class, 'store'])->middleware('throttle:10,1,reservasi')->name('reservasi.store');
 Route::get('/reservasi/surat/{kode}/pratinjau', [SuratPeminjamanController::class, 'pratinjauBertanda'])->middleware(['signed', 'throttle:30,1,surat-pratinjau'])->name('reservasi.surat.pratinjau');

@@ -14,7 +14,7 @@
 
     <section class="section">
       <div class="container split-form">
-        <form class="card" method="POST" action="{{ route('reservasi.store') }}" data-ketersediaan-url="{{ route('reservasi.ketersediaan') }}">
+        <form class="card" method="POST" action="{{ route('reservasi.store') }}" data-ketersediaan-url="{{ route('reservasi.ketersediaan') }}" data-jadwal-url="{{ route('reservasi.jadwal-ruang') }}">
           @csrf
           @include('partials.honeypot')
           <h2 style="font-size:20px">Data Peminjam</h2>
@@ -83,17 +83,22 @@
           </div>
 
           <div data-panel="sarana" @if ($jenisAwal !== 'sarana') hidden @endif>
-            <p class="small muted mt-16">Pilih satu ruang atau tempat. Jadwal ruang diperiksa oleh operator sebelum disetujui, dan jam pemakaian wajib diisi.</p>
+            <p class="small muted mt-16">Pilih satu ruang atau tempat dan isi jam pemakaian. Waktu yang sudah dipinjam (pengajuan yang disetujui) tertera pada setiap ruang; memilih waktu itu langsung ditolak.</p>
             @if ($ruang->isEmpty())
               <p class="small muted mt-16">Belum ada sarana yang bisa dipinjam.</p>
             @else
               <div class="katalog mt-16">
                 @foreach ($ruang as $r)
                   <label class="kartu-barang kartu-ruang">
-                    <input type="radio" name="ruang_id" value="{{ $r->id }}" @checked((string) old('ruang_id') === (string) $r->id)>
+                    <input type="radio" name="ruang_id" value="{{ $r->id }}" data-slot="{{ json_encode($jadwalRuang[$r->id] ?? []) }}" @checked((string) old('ruang_id') === (string) $r->id)>
                     <span class="kartu-judul">{{ $r->nama_sarana }}</span>
                     @if ($r->kapasitas)<span class="small muted">Kapasitas {{ $r->kapasitas }} orang</span>@endif
                     @if ($r->spesifikasi)<span class="small muted">{{ $r->spesifikasi }}</span>@endif
+                    <span class="jadwal-ruang small" data-jadwal-ruang>
+                      @php($slot = $jadwalRuang[$r->id] ?? [])
+                      <strong>Waktu tidak tersedia:</strong>
+                      <ul data-jadwal-daftar>@forelse ($slot as $j)<li>{{ $j['label'] }}</li>@empty<li class="muted">Belum ada jadwal terpakai.</li>@endforelse</ul>
+                    </span>
                   </label>
                 @endforeach
               </div>
@@ -115,6 +120,7 @@
                 <div class="error-text">{{ $errors->first('tanggal_kembali') }}</div>
               </div>
             </div>
+            <div class="error-text" role="alert" data-bentrok hidden></div>
             <div class="grid-2-sm" data-jam @if ($jenisAwal !== 'sarana') hidden @endif>
               <div class="field {{ $errors->has('jam_mulai') ? 'invalid' : '' }}">
                 <label for="jam_mulai">Jam Mulai <span class="req">*</span></label>
@@ -136,7 +142,7 @@
             <div class="field {{ $errors->has('setuju') ? 'invalid' : '' }}">
               <div class="check">
                 <input id="setuju" name="setuju" type="checkbox" value="1" @checked(old('setuju')) required>
-                <label for="setuju">Saya memahami pengajuan baru berlaku setelah disetujui admin, dan stok barang yang tampil sudah memperhitungkan pengajuan yang disetujui. Jadwal ruang dicek oleh operator.</label>
+                <label for="setuju">Saya memahami pengajuan baru berlaku setelah disetujui admin, dan stok barang yang tampil sudah memperhitungkan pengajuan yang disetujui. Jadwal ruang yang bentrok dengan pengajuan yang disetujui ditolak otomatis.</label>
               </div>
               <div class="error-text">{{ $errors->first('setuju') }}</div>
             </div>

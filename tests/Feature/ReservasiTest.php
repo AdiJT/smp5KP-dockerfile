@@ -63,9 +63,9 @@ class ReservasiTest extends TestCase
         $this->assertDatabaseCount('reservasi_sarana', 0);
     }
 
-    public function test_tidak_ada_blokir_bentrok_otomatis(): void
+    public function test_pengajuan_menunggu_tidak_memblokir_pengajuan_lain(): void
     {
-        // Sesuai batasan sistem: dua pengajuan di jam yang sama tetap diterima; admin yang memutuskan.
+        // Hanya pengajuan yang DISETUJUI yang memblokir jadwal; dua yang masih menunggu boleh sama.
         $s = $this->sarana();
         $this->post('/reservasi', $this->data($s));
         $this->post('/reservasi', $this->data($s));
@@ -102,7 +102,12 @@ class ReservasiTest extends TestCase
             ->assertRedirect("/admin/reservasi/{$r->id}");
         $this->assertSame('ditolak', $r->fresh()->status);
 
-        // Ruang tidak dicek bentrok oleh sistem: operator yang memutuskan, jadi persetujuan tidak diblokir.
+        // Ruang yang jamnya bentrok dengan peminjaman yang sudah disetujui tidak bisa disetujui (09.00-11.00 sama dengan 08.00-12.00).
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1', ...self::PENANDATANGAN])->assertSessionHasErrors();
+        $this->assertSame('ditolak', $r->fresh()->status);
+
+        // Jam yang tidak beririsan boleh disetujui.
+        $r->forceFill(['status' => 'menunggu', 'jam_mulai' => '13:00', 'jam_selesai' => '15:00'])->save();
         $this->actingAs($admin)->put("/admin/reservasi/{$r->id}", ['aksi' => 'setujui', 'sudah_cek' => '1', ...self::PENANDATANGAN])->assertSessionHasNoErrors();
         $r->refresh();
         $this->assertSame('disetujui', $r->status);
@@ -311,15 +316,25 @@ class ReservasiTest extends TestCase
         $this->ajukan($laptop, 3, ['tanggal' => $d(10), 'tanggal_kembali' => $d(10)])->assertSessionHasNoErrors();
     }
 
-    public function test_ruang_tidak_dicek_bentrok_oleh_sistem_dan_jam_wajib_untuk_sarana(): void
+    public function test_ruang_bentrok_tanggal_dan_jam_ditolak_dan_jam_wajib_untuk_sarana(): void
     {
         $aula = $this->sarana();
         $hari = now()->addDays(8)->toDateString();
         $this->reservasi($aula, 'disetujui', ['tanggal' => $hari, 'tanggal_kembali' => $hari, 'jam_mulai' => '08:00', 'jam_selesai' => '10:00']);
         $coba = fn (array $u) => $this->ajukan($aula, 1, ['tanggal' => $hari, 'tanggal_kembali' => $hari] + $u);
 
-        // Jadwal beririsan tetap diterima sistem (operator yang memeriksa).
-        $coba(['jam_mulai' => '09:00', 'jam_selesai' => '11:00'])->assertSessionHasNoErrors();
+        // Jam beririsan dengan pengajuan yang sudah disetujui ditolak, dengan keterangan waktu yang terpakai.
+        $coba(['jam_mulai' => '09:00', 'jam_selesai' => '11:00'])->assertSessionHasErrors('jam_mulai');
+        $this->assertStringContainsString('08.00–10.00 WITA', session('errors')->first('jam_mulai'));
+        $this->assertDatabaseCount('reservasi_sarana', 1);
+
+        // Bersinggungan tepat di batas (10.00) atau jam lain di hari yang sama tidak bentrok.
+        $this->flushSession();
+        $coba(['jam_mulai' => '10:00', 'jam_selesai' => '12:00'])->assertSessionHasNoErrors();
+        $this->flushSession();
+        // Hari lain tidak bentrok.
+        $this->ajukan($aula, 1, ['tanggal' => now()->addDays(9)->toDateString(), 'tanggal_kembali' => now()->addDays(9)->toDateString(), 'jam_mulai' => '08:00', 'jam_selesai' => '10:00'])->assertSessionHasNoErrors();
+        $this->flushSession();
 
         // Jam pemakaian wajib untuk setiap sarana (ruang).
         $this->flushSession();
@@ -522,4 +537,23 @@ class ReservasiTest extends TestCase
         $this->app['auth']->guard()->logout();
         $this->post('/cek-status', ['kode' => $r->kode_unik])->assertDontSee('wa.me/6281234567890');
     }
+
+    public function test_jadwal_ruang_tampil_di_form_dan_pengajuan_menunggu_atau_dikembalikan_tidak_memblokir(): void
+    {
+        $aula = $this->sarana();
+        $hari = now()->addDays(8)->toDateString();
+        $disetujui = $this->reservasi($aula, 'disetujui', ['tanggal' => $hari, 'tanggal_kembali' => $hari, 'jam_mulai' => '08:00', 'jam_selesai' => '10:00', 'nama' => 'Rahasia Peminjam']);
+        $this->reservasi($aula, 'menunggu', ['tanggal' => $hari, 'tanggal_kembali' => $hari, 'jam_mulai' => '13:00', 'jam_selesai' => '14:00']);
+
+        // Form menampilkan waktu yang tidak tersedia (tanggal dan jam saja), bukan identitas pemohon.
+        $this->get('/reservasi')->assertSee('Waktu tidak tersedia')->assertSee('08.00–10.00 WITA')->assertDontSee('13.00–14.00 WITA')->assertDontSee('Rahasia Peminjam');
+        $this->getJson('/reservasi/jadwal-ruang')->assertOk()->assertJsonPath($aula->id.'.0.jam_mulai', '08:00')->assertJsonMissing(['nama' => 'Rahasia Peminjam']);
+
+        // Setelah ditandai dikembalikan, jadwalnya bebas lagi.
+        $disetujui->forceFill(['dikembalikan_pada' => now()])->save();
+        $this->get('/reservasi')->assertSee('Belum ada jadwal terpakai.');
+        $this->getJson('/reservasi/jadwal-ruang')->assertJsonPath((string) $aula->id, []);
+        $this->ajukan($aula, 1, ['tanggal' => $hari, 'tanggal_kembali' => $hari, 'jam_mulai' => '08:00', 'jam_selesai' => '10:00'])->assertSessionHasNoErrors();
+    }
 }
+

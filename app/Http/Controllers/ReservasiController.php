@@ -6,6 +6,7 @@ use App\Http\Requests\ReservasiRequest;
 use App\Models\ReservasiSarana;
 use App\Models\Pengaturan;
 use App\Models\Sarana;
+use App\Support\JadwalRuang;
 use App\Support\Ketersediaan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,7 @@ class ReservasiController extends Controller
             'ruang' => Sarana::where('status', 'tersedia')->where('kategori', 'ruang')->orderBy('nama_sarana')->get(),
             'maksHari' => Pengaturan::maksHariPinjam(),
             'maksItem' => ReservasiRequest::MAKS_ITEM,
+            'jadwalRuang' => $this->jadwalRuangSemua(),
             // shortcut: kalender menampilkan 100 jadwal terdekat; tambah filter bulan bila sekolah butuh melihat lebih jauh.
             'kalender' => ReservasiSarana::kalender()->with('item.sarana')->limit(100)->get(),
         ]);
@@ -28,6 +30,18 @@ class ReservasiController extends Controller
      * Stok barang yang masih tersedia untuk tanggal yang dipilih (dipakai form untuk memperbarui pilihan secara langsung).
      * Tanpa tanggal yang valid: kembalikan stok total. Tidak memuat data pemohon.
      */
+    /** Waktu yang sudah terpakai (disetujui) per ruang: hanya tanggal dan jam, tanpa data pemohon. */
+    private function jadwalRuangSemua()
+    {
+        return Sarana::where('status', 'tersedia')->where('kategori', 'ruang')->get()
+            ->mapWithKeys(fn ($r) => [$r->id => JadwalRuang::mendatang($r->id)->all()]);
+    }
+
+    public function jadwalRuang()
+    {
+        return response()->json($this->jadwalRuangSemua());
+    }
+
     public function ketersediaan(Request $request)
     {
         $sarana = Sarana::where('status', 'tersedia')->get();

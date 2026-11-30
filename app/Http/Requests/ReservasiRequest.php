@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Support\Teks;
 use App\Models\Pengaturan;
 use App\Models\Sarana;
+use App\Support\JadwalRuang;
 use App\Support\Ketersediaan;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
@@ -14,7 +15,7 @@ use Illuminate\Validation\Rule;
  * Form publik peminjaman (pemohon tidak login): satu pengajuan = barang (katalog, maks 5 jenis) ATAU satu ruang/sarana.
  * Jumlah BARANG yang diminta tidak boleh melebihi stok yang MASIH TERSEDIA pada tanggal itu: stok dikurangi
  * pengajuan yang sudah disetujui admin dan belum dikembalikan (lihat App\Support\Ketersediaan).
- * RUANG (sarana) tidak dicek bentrok oleh sistem (operator memeriksanya); jam pemakaian wajib untuk ruang dan diabaikan untuk barang.
+ * RUANG (sarana): tanggal dan jam tidak boleh bentrok dengan pengajuan yang sudah disetujui (lihat App\Support\JadwalRuang); jam pemakaian wajib untuk ruang dan diabaikan untuk barang.
  * Lama pinjam dibatasi (diatur Operator, bawaan config smpn5.maks_hari_pinjam). Persetujuan tetap di tangan admin.
  */
 class ReservasiRequest extends FormRequest
@@ -109,7 +110,18 @@ class ReservasiRequest extends FormRequest
                 }
             }
 
-            // Stok barang (ruang tidak dicek otomatis).
+            // Ruang: tanggal dan jam tidak boleh bentrok dengan pengajuan yang sudah disetujui.
+            foreach ((array) $this->input('item') as $baris) {
+                $s = $sarana[$baris['sarana_id']] ?? null;
+                if ($s && $s->kategori === 'ruang' && filled($this->input('jam_mulai')) && filled($this->input('jam_selesai'))) {
+                    $bentrok = JadwalRuang::bentrok($s->id, $this->input('tanggal'), $this->input('tanggal_kembali'), $this->input('jam_mulai'), $this->input('jam_selesai'));
+                    if ($bentrok->isNotEmpty()) {
+                        $validator->errors()->add('jam_mulai', "{$s->nama_sarana} tidak tersedia pada waktu tersebut (sudah dipinjam: ".$bentrok->map(fn ($r) => JadwalRuang::label($r))->implode('; ').'). Pilih tanggal atau jam lain.');
+                    }
+                }
+            }
+
+            // Stok barang.
             $tersedia = Ketersediaan::hitung($sarana, $this->input('tanggal'), $this->input('tanggal_kembali'));
             foreach ((array) $this->input('item') as $i => $baris) {
                 $s = $sarana[$baris['sarana_id']] ?? null;
