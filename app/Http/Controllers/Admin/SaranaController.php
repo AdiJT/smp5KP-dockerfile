@@ -7,6 +7,7 @@ use App\Http\Requests\SaranaRequest;
 use App\Models\Pengaturan;
 use App\Models\Sarana;
 use Illuminate\Http\Request;
+use App\Support\JadwalRuang;
 use App\Support\Ketersediaan;
 
 class SaranaController extends Controller
@@ -17,7 +18,9 @@ class SaranaController extends Controller
         // Barang yang sedang dipinjam hari ini (disetujui, belum dikembalikan; yang terlambat tetap dihitung).
         $tersedia = Ketersediaan::hitung($sarana, today(), today());
 
-        return view('admin.sarana.index', ['sarana' => $sarana, 'tersedia' => $tersedia, 'maksHari' => Pengaturan::maksHariPinjam()]);
+        $ruangDipakai = $sarana->where('kategori', 'ruang')->mapWithKeys(fn ($s) => [$s->id => JadwalRuang::bentrok($s->id, today(), today(), null, null)->isNotEmpty()]);
+
+        return view('admin.sarana.index', ['sarana' => $sarana, 'tersedia' => $tersedia, 'ruangDipakai' => $ruangDipakai, 'maksHari' => Pengaturan::maksHariPinjam()]);
     }
 
     /** Batas lama peminjaman (hari) per jenis; hanya Operator. */

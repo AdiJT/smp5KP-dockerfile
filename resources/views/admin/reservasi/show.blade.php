@@ -2,7 +2,7 @@
 
 @section('title', 'Verifikasi Reservasi')
 @section('judul', 'Verifikasi Peminjaman')
-@section('subjudul', 'Sistem menolak persetujuan bila stok barang sudah terpakai pengajuan lain yang disetujui. Bentrok jadwal ruang Anda periksa sendiri sebelum menyetujui.')
+@section('subjudul', 'Sistem menolak persetujuan bila stok barang sudah terpakai pengajuan lain yang disetujui atau jadwal ruang (tanggal dan jam) bentrok dengan peminjaman yang sudah disetujui.')
 
 @section('content')
         @if (session('sukses'))
@@ -45,7 +45,7 @@
               @empty
                 <p class="small muted mt-8">Belum ada peminjaman lain yang disetujui pada rentang itu.</p>
               @endforelse
-              <p class="small muted mt-16">Daftar ini hanya bantuan. Untuk ruang, bandingkan tanggal dan jam sendiri sebelum menyetujui.</p>
+              <p class="small muted mt-16">Daftar ini hanya bahan pertimbangan; stok barang dan bentrok jam ruang diperiksa otomatis saat menyetujui.</p>
             </section>
           </div>
 

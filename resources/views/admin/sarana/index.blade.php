@@ -52,7 +52,7 @@
                     <td data-label="Kode"><span class="table-code">{{ $s->kode_barang ?: '-' }}</span></td>
                     <td data-label="Kategori">{{ \App\Models\Sarana::KATEGORI[$s->kategori] ?? $s->kategori }}</td>
                     <td data-label="Stok">{{ $s->kategori === 'ruang' ? ($s->kapasitas ? $s->kapasitas.' orang' : '-') : $s->jumlah }}</td>
-                    <td data-label="Tersedia hari ini">{{ $s->kategori === 'ruang' ? 'Dicek operator' : $tersedia[$s->id]['tersisa'].' dari '.$s->jumlah }}</td>
+                    <td data-label="Tersedia hari ini">{{ $s->kategori === 'ruang' ? ($ruangDipakai[$s->id] ? 'Dipakai hari ini' : 'Kosong hari ini') : $tersedia[$s->id]['tersisa'].' dari '.$s->jumlah }}</td>
                     <td data-label="Status"><span class="badge {{ $s->status === 'tersedia' ? 'badge-success' : 'badge-warning' }}">{{ \App\Models\Sarana::STATUS[$s->status] ?? $s->status }}</span></td>
                     <td data-label="Peminjaman">{{ $s->item_count }}</td>
                     <td data-label="Aksi">
