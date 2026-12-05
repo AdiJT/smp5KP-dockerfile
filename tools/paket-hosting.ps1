@@ -21,10 +21,17 @@ if ($LASTEXITCODE -ne 0) { throw 'Ekspor database gagal. Pastikan MySQL Laragon 
 & $MysqlDump @umum --no-data "--result-file=$Keluaran\2-tabel-sementara.sql" $Database @sementara
 if ($LASTEXITCODE -ne 0) { throw 'Ekspor struktur tabel gagal.' }
 
-Compress-Archive -Path "$proyek\storage\app\public\*" -DestinationPath "$Keluaran\3-berkas-publik.zip" -Force
+# Pakai tar bawaan Windows (bukan Compress-Archive) supaya pemisah folder di zip "/" dan terbaca di server Linux.
+function New-Zip($folder, $hasil) {
+    if (Test-Path $hasil) { Remove-Item $hasil }
+    $isi = @(Get-ChildItem $folder -Exclude .gitignore | ForEach-Object Name)
+    if (-not $isi) { return }
+    & "$env:SystemRoot\System32\tar.exe" -a -c -f $hasil -C $folder @isi
+    if ($LASTEXITCODE -ne 0) { throw "Gagal membuat $hasil" }
+}
+New-Zip "$proyek\storage\app\public" "$Keluaran\3-berkas-publik.zip"
 # Berkas privat: surat unggahan, karya lomba, riwayat peminjaman, template surat pengganti.
-$privat = Get-ChildItem "$proyek\storage\app\private" -Exclude .gitignore
-if ($privat) { Compress-Archive -Path $privat.FullName -DestinationPath "$Keluaran\4-berkas-privat.zip" -Force }
+New-Zip "$proyek\storage\app\private" "$Keluaran\4-berkas-privat.zip"
 
 Write-Host "Selesai. Isi paket di $Keluaran :"
 Get-ChildItem $Keluaran | Select-Object Name, Length
