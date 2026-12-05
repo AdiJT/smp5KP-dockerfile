@@ -177,7 +177,7 @@
             <h3>Alur Peminjaman</h3>
             <div class="stepper mt-16">
               <div class="step active"><span class="step-num">1</span><div><strong>Isi form peminjaman</strong><span>Pilih sarana/barang dan tanggal.</span></div></div>
-              <div class="step"><span class="step-num">2</span><div><strong>Cetak surat dan minta paraf</strong><span>Surat terisi otomatis dengan kode Anda. Paraf dikonfirmasi pengelola paling lambat H+1 dari tanggal pinjam, jika tidak peminjaman batal otomatis.</span></div></div>
+              <div class="step"><span class="step-num">2</span><div><strong>Cetak surat dan minta paraf</strong><span>Surat terisi otomatis dengan kode Anda. Paraf dikonfirmasi pengelola paling lambat pada tanggal pinjam, jika tidak peminjaman batal otomatis.</span></div></div>
               <div class="step"><span class="step-num">3</span><div><strong>Verifikasi admin</strong><span>Cek status: disetujui atau ditolak.</span></div></div>
             </div>
           </div>

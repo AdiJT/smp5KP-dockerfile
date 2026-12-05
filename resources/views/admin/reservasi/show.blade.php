@@ -102,7 +102,7 @@
                 <p class="small mt-8">Dikonfirmasi pada {{ $reservasi->surat_diparaf_pada->translatedFormat('j F Y, H.i') }}.</p>
                 @unless ($reservasi->lewatBatasParaf())<button class="btn btn-outline mt-16" type="submit">Batalkan Konfirmasi Paraf</button>@endunless
               @elseif (! $reservasi->dikembalikan_pada)
-                <p class="note-box note-warning mt-8">Konfirmasi paling lambat <strong>{{ $reservasi->batasParaf()->translatedFormat('l, j F Y') }}</strong> (H+1). Lewat itu peminjaman batal otomatis.</p>
+                <p class="note-box note-warning mt-8">Konfirmasi paling lambat <strong>{{ $reservasi->batasParaf()->translatedFormat('l, j F Y') }}</strong> (hari peminjaman). Lewat itu peminjaman batal otomatis.</p>
                 <button class="btn btn-primary mt-16" type="submit">Surat Sudah Diparaf</button>
               @else
                 <p class="small muted mt-8">Tidak dikonfirmasi.</p>

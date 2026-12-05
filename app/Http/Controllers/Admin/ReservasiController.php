@@ -75,7 +75,7 @@ class ReservasiController extends Controller
             $kurang = [];
 
             if ($data['aksi'] === 'setujui' && ! $reservasi->surat_diparaf_pada && $reservasi->lewatBatasParaf()) {
-                $kurang[] = 'Batas konfirmasi paraf (H+1, '.$reservasi->batasParaf()->translatedFormat('j F Y').') sudah lewat; minta pemohon mengajukan ulang';
+                $kurang[] = 'Batas konfirmasi paraf ('.$reservasi->batasParaf()->translatedFormat('j F Y').') sudah lewat; minta pemohon mengajukan ulang';
             }
 
             if ($data['aksi'] === 'setujui') {
@@ -125,11 +125,11 @@ class ReservasiController extends Controller
         return redirect()->route('admin.reservasi.show', $reservasi)->with('sukses', 'Verifikasi disimpan.');
     }
 
-    // Konfirmasi surat peminjaman sudah diparaf; tekan lagi untuk membatalkan (hanya selama batas H+1 belum lewat).
+    // Konfirmasi surat peminjaman sudah diparaf; tekan lagi untuk membatalkan (hanya selama tanggal pinjam belum lewat).
     public function paraf(ReservasiSarana $reservasi)
     {
         abort_unless($reservasi->status === 'disetujui', 403, 'Hanya peminjaman yang disetujui yang bisa dikonfirmasi parafnya.');
-        abort_if($reservasi->surat_diparaf_pada && $reservasi->lewatBatasParaf(), 403, 'Batas H+1 sudah lewat; konfirmasi tidak bisa dibatalkan.');
+        abort_if($reservasi->surat_diparaf_pada && $reservasi->lewatBatasParaf(), 403, 'Batas konfirmasi sudah lewat; konfirmasi tidak bisa dibatalkan.');
         $reservasi->forceFill(['surat_diparaf_pada' => $reservasi->surat_diparaf_pada ? null : now()])->save();
 
         return back()->with('sukses', $reservasi->surat_diparaf_pada ? 'Paraf surat dikonfirmasi.' : 'Konfirmasi paraf dibatalkan.');

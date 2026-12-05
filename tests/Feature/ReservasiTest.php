@@ -557,7 +557,7 @@ class ReservasiTest extends TestCase
         $this->ajukan($aula, 1, ['tanggal' => $hari, 'tanggal_kembali' => $hari, 'jam_mulai' => '08:00', 'jam_selesai' => '10:00'])->assertSessionHasNoErrors();
     }
 
-    public function test_tanpa_konfirmasi_paraf_peminjaman_batal_otomatis_setelah_h_plus_1(): void
+    public function test_tanpa_konfirmasi_paraf_peminjaman_batal_otomatis_pada_h_plus_1(): void
     {
         $s = $this->sarana();
         $besok = now()->addDay()->toDateString();
@@ -566,11 +566,11 @@ class ReservasiTest extends TestCase
         $diparaf = $this->reservasi($s, 'disetujui', ['tanggal' => $besok, 'tanggal_kembali' => $besok]);
         $admin = User::factory()->create(['peran' => ['reservasi']]);
 
-        $this->travel(2)->days(); // H+1: masih boleh
+        $this->travelTo(now()->addDay()->setTime(23, 59)); // H pukul 23.59: masih boleh
         $this->get('/reservasi')->assertOk();
         $this->assertSame('disetujui', $lupa->fresh()->status);
 
-        $this->travel(1)->days(); // H+2: batal
+        $this->travel(2)->minutes(); // H+1: batal
         $this->get('/reservasi')->assertOk();
         $this->assertSame('ditolak', $lupa->fresh()->status);
         $this->assertStringContainsString('Dibatalkan otomatis', $lupa->fresh()->catatan_admin);

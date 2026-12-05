@@ -42,10 +42,10 @@ class ReservasiSarana extends Model
         return $this->status === 'ditolak' || ($this->status === 'disetujui' && $this->dikembalikan_pada !== null);
     }
 
-    /** Hari terakhir paraf surat boleh dikonfirmasi: H+1 dari tanggal pinjam. */
+    /** Hari terakhir paraf surat boleh dikonfirmasi: tanggal pinjam (H). Mulai H+1 batal otomatis. */
     public function batasParaf(): \Illuminate\Support\Carbon
     {
-        return $this->tanggal->copy()->addDay();
+        return $this->tanggal->copy();
     }
 
     public function lewatBatasParaf(): bool
@@ -54,14 +54,14 @@ class ReservasiSarana extends Model
     }
 
     /**
-     * Batalkan peminjaman disetujui yang parafnya tidak dikonfirmasi sampai akhir H+1: statusnya jadi ditolak
+     * Batalkan peminjaman disetujui yang parafnya tidak dikonfirmasi sampai akhir tanggal pinjam: mulai H+1 statusnya jadi ditolak
      * sehingga stok dan jadwal ruang kembali. Dipanggil dari middleware web (tanpa cron).
      * shortcut: baru berjalan saat ada yang membuka situs; pakai scheduler bila status harus berubah tepat tengah malam.
      */
     public static function batalkanTanpaParaf(): void
     {
         $lewat = static::where('status', 'disetujui')->whereNull('surat_diparaf_pada')->whereNull('dikembalikan_pada')
-            ->whereDate('tanggal', '<', today()->subDay()->toDateString())->get();
+            ->whereDate('tanggal', '<', today()->toDateString())->get();
 
         foreach ($lewat as $r) {
             $catatan = 'Dibatalkan otomatis: paraf surat peminjaman tidak dikonfirmasi sampai '.$r->batasParaf()->translatedFormat('j F Y').'.';
@@ -82,7 +82,7 @@ class ReservasiSarana extends Model
         }
 
         return 'Cetak surat peminjaman, minta paraf, lalu tunjukkan ke pengelola paling lambat '.$this->batasParaf()->translatedFormat('l, j F Y')
-            .' (H+1). Tanpa konfirmasi paraf, peminjaman yang disetujui batal otomatis.';
+            .' (hari peminjaman). Tanpa konfirmasi paraf, peminjaman yang disetujui batal otomatis.';
     }
 
     /** Verifikasi pemilik untuk membuka surat: 4 digit terakhir nomor WhatsApp yang didaftarkan. */
