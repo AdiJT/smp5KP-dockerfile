@@ -27,6 +27,7 @@
                 <div><dt>Tanggal kembali</dt><dd>{{ $reservasi->tanggal_kembali?->translatedFormat('l, j F Y') ?? '-' }}</dd></div>
                 @if ($reservasi->waktu())<div><dt>Waktu</dt><dd>{{ $reservasi->waktu() }}</dd></div>@endif
                 <div><dt>Peminjam</dt><dd>{{ $reservasi->nama }}</dd></div>
+                <div><dt>Asal peminjam</dt><dd><strong>{{ \App\Models\ReservasiSarana::ASAL[$reservasi->asal_peminjam] ?? '-' }}</strong></dd></div>
                 <div><dt>Jabatan</dt><dd>{{ $reservasi->jabatan ?: '-' }}</dd></div>
                 <div><dt>Instansi / Unit</dt><dd>{{ $reservasi->unit ?: '-' }}</dd></div>
                 <div><dt>No. WhatsApp</dt><dd>{{ $reservasi->no_hp }}</dd></div>
@@ -94,6 +95,19 @@
             </div>
           </form>
           @if ($reservasi->status === 'disetujui')
+            <form class="card" method="POST" action="{{ route('admin.reservasi.paraf', $reservasi) }}">
+              @csrf @method('PUT')
+              <h3>Paraf Surat</h3>
+              @if ($reservasi->surat_diparaf_pada)
+                <p class="small mt-8">Dikonfirmasi pada {{ $reservasi->surat_diparaf_pada->translatedFormat('j F Y, H.i') }}.</p>
+                @unless ($reservasi->lewatBatasParaf())<button class="btn btn-outline mt-16" type="submit">Batalkan Konfirmasi Paraf</button>@endunless
+              @elseif (! $reservasi->dikembalikan_pada)
+                <p class="note-box note-warning mt-8">Konfirmasi paling lambat <strong>{{ $reservasi->batasParaf()->translatedFormat('l, j F Y') }}</strong> (H+1). Lewat itu peminjaman batal otomatis.</p>
+                <button class="btn btn-primary mt-16" type="submit">Surat Sudah Diparaf</button>
+              @else
+                <p class="small muted mt-8">Tidak dikonfirmasi.</p>
+              @endif
+            </form>
             <form class="card" method="POST" action="{{ route('admin.reservasi.kembali', $reservasi) }}">
               @csrf @method('PUT')
               <h3>Pengembalian</h3>

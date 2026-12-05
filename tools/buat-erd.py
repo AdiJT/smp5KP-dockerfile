@@ -23,7 +23,7 @@ ENT = [
     ('SAR', 'Sarana & Barang', 'kiri', ['id_sarana', 'nama_sarana', 'kode_barang', 'kategori', 'spesifikasi', 'kapasitas', 'jumlah', 'status']),
     ('DLM', 'Pendaftaran Lomba', 'kiri', ['id_daftar_lomba', 'kode_unik', 'jenis_peserta', 'nama_tim', 'nama', 'asal_instansi', 'kelas', 'no_hp', 'judul_karya', 'file_karya', 'nama_file_asli', 'setuju_data', 'status', 'catatan_panitia', 'juara']),
     ('DKG', 'Pendaftaran Kegiatan', 'kiri', ['id_daftar_kegiatan', 'kode_unik', 'nama', 'asal_instansi', 'no_hp', 'setuju_data', 'status', 'catatan_admin']),
-    ('RSV', 'Reservasi Sarana', 'kiri', ['id_reservasi', 'kode_unik', 'nama', 'jabatan', 'unit', 'no_hp', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data', 'status', 'catatan_admin', 'dikembalikan_pada', 'nama_pemberi', 'jabatan_pemberi', 'nama_kepala_tu']),
+    ('RSV', 'Reservasi Sarana', 'kiri', ['id_reservasi', 'kode_unik', 'nama', 'asal_peminjam', 'jabatan', 'unit', 'no_hp', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data', 'status', 'catatan_admin', 'surat_diparaf_pada', 'dikembalikan_pada', 'nama_pemberi', 'jabatan_pemberi', 'nama_kepala_tu']),
     ('ITM', 'Item Peminjaman', 'kiri', ['id_item', 'jumlah']),
     ('ALM', 'Anggota Lomba', 'kiri', ['id_anggota', 'nama', 'kelas']),
     ('RWY', 'Riwayat Peminjaman', 'kiri', ['id_riwayat', 'kode_unik', 'disetujui_pada', 'disetujui_oleh', 'status', 'dikembalikan_pada', 'nama', 'jabatan', 'unit', 'no_hp', 'jenis', 'rincian', 'tanggal_pinjam', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'nama_pemberi', 'jabatan_pemberi', 'nama_kepala_tu']),

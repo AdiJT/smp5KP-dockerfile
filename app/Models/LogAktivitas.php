@@ -98,7 +98,7 @@ class LogAktivitas extends Model
         $user = auth()->user();
 
         static::create([
-            'user_id' => $user?->id,
+            'user_id' => $peran === 'sistem' ? null : $user?->id,
             'nama_akun' => $namaAkun ?? $user?->username ?? 'Pengunjung',
             'peran' => $peran,
             'aksi' => $aksi,
@@ -138,7 +138,7 @@ class LogAktivitas extends Model
     public function namaPeran(): string
     {
         return collect(explode(',', (string) $this->peran))->filter()
-            ->map(fn ($p) => User::PERAN[$p] ?? ($p === 'pengunjung' ? 'Pengunjung' : $p))->implode(', ') ?: '-';
+            ->map(fn ($p) => User::PERAN[$p] ?? (['pengunjung' => 'Pengunjung', 'sistem' => 'Sistem'][$p] ?? $p))->implode(', ') ?: '-';
     }
 
     private static function labelData(Model $model): ?string

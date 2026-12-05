@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Support\Teks;
 use App\Models\Pengaturan;
+use App\Models\ReservasiSarana;
 use App\Models\Sarana;
 use App\Support\JadwalRuang;
 use App\Support\Ketersediaan;
@@ -56,6 +57,7 @@ class ReservasiRequest extends FormRequest
             'item.*.sarana_id' => ['required', 'distinct', Rule::exists('sarana', 'id')->where('status', 'tersedia')],
             'item.*.jumlah' => ['required', 'integer', 'min:1', 'max:100000'],
             'nama' => ['required', 'string', 'max:150'],
+            'asal_peminjam' => ['required', Rule::in(array_keys(ReservasiSarana::ASAL))],
             'jabatan' => ['required', 'string', 'max:100'],
             'unit' => ['nullable', 'string', 'max:150'],
             'no_hp' => ['required', 'regex:'.Teks::NOMOR_WA],
@@ -148,6 +150,7 @@ class ReservasiRequest extends FormRequest
     {
         return [
             'item.required' => 'Pilih minimal satu barang (isi jumlahnya) atau satu ruang yang ingin dipinjam.',
+            'asal_peminjam.required' => 'Pilih asal peminjam: internal sekolah atau umum / eksternal.',
             'item.max' => 'Maksimal '.self::MAKS_ITEM.' sarana/barang dalam satu pengajuan.',
             'item.*.sarana_id.exists' => 'Sarana/barang tidak tersedia untuk dipinjam.',
             'item.*.sarana_id.distinct' => 'Sarana/barang yang sama dipilih dua kali.',

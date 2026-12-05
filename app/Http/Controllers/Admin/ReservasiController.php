@@ -74,6 +74,10 @@ class ReservasiController extends Controller
             $reservasi->load('item.sarana');
             $kurang = [];
 
+            if ($data['aksi'] === 'setujui' && ! $reservasi->surat_diparaf_pada && $reservasi->lewatBatasParaf()) {
+                $kurang[] = 'Batas konfirmasi paraf (H+1, '.$reservasi->batasParaf()->translatedFormat('j F Y').') sudah lewat; minta pemohon mengajukan ulang';
+            }
+
             if ($data['aksi'] === 'setujui') {
                 $sarana = Sarana::whereIn('id', $reservasi->item->pluck('sarana_id'))->lockForUpdate()->get();
                 $tersedia = Ketersediaan::hitung($sarana, $reservasi->tanggal, $reservasi->tanggal_kembali ?? $reservasi->tanggal, $reservasi->id);
@@ -97,6 +101,7 @@ class ReservasiController extends Controller
                     'nama_pemberi' => $data['nama_pemberi'] ?? null,
                     'jabatan_pemberi' => $data['jabatan_pemberi'] ?? null,
                     'nama_kepala_tu' => $data['nama_kepala_tu'] ?? null,
+                    'surat_diparaf_pada' => $data['aksi'] === 'setujui' ? $reservasi->surat_diparaf_pada : null,
                     'diverifikasi_oleh' => $request->user()->id,
                 ])->save();
             }
@@ -118,6 +123,16 @@ class ReservasiController extends Controller
         }
 
         return redirect()->route('admin.reservasi.show', $reservasi)->with('sukses', 'Verifikasi disimpan.');
+    }
+
+    // Konfirmasi surat peminjaman sudah diparaf; tekan lagi untuk membatalkan (hanya selama batas H+1 belum lewat).
+    public function paraf(ReservasiSarana $reservasi)
+    {
+        abort_unless($reservasi->status === 'disetujui', 403, 'Hanya peminjaman yang disetujui yang bisa dikonfirmasi parafnya.');
+        abort_if($reservasi->surat_diparaf_pada && $reservasi->lewatBatasParaf(), 403, 'Batas H+1 sudah lewat; konfirmasi tidak bisa dibatalkan.');
+        $reservasi->forceFill(['surat_diparaf_pada' => $reservasi->surat_diparaf_pada ? null : now()])->save();
+
+        return back()->with('sukses', $reservasi->surat_diparaf_pada ? 'Paraf surat dikonfirmasi.' : 'Konfirmasi paraf dibatalkan.');
     }
 
     // Tandai sudah dikembalikan; tekan lagi untuk membatalkan tanda (salah pencet).

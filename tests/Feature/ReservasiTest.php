@@ -21,7 +21,7 @@ class ReservasiTest extends TestCase
 
     private function data(Sarana $s, array $ubah = []): array
     {
-        return array_merge(['item' => [['sarana_id' => $s->id, 'jumlah' => 1]], 'nama' => 'Budi Pemohon Rahasia', 'jabatan' => 'Ketua Komite', 'unit' => 'Komite Sekolah',
+        return array_merge(['item' => [['sarana_id' => $s->id, 'jumlah' => 1]], 'nama' => 'Budi Pemohon Rahasia', 'asal_peminjam' => 'internal', 'jabatan' => 'Ketua Komite', 'unit' => 'Komite Sekolah',
             'no_hp' => '081234567890', 'tanggal' => now()->addDays(5)->toDateString(), 'tanggal_kembali' => now()->addDays(5)->toDateString(),
             'jam_mulai' => '08:00', 'jam_selesai' => '12:00',
             'keperluan' => 'Rapat komite membahas data rahasia', 'setuju' => '1', 'setuju_data' => '1'], $ubah);
@@ -33,7 +33,8 @@ class ReservasiTest extends TestCase
         $d = $this->data($s, $ubah);
         $r = ReservasiSarana::create(collect($d)->except(['item', 'setuju'])->all() + ['setuju_data' => true]);
         $r->item()->create(['sarana_id' => $s->id, 'jumlah' => $jumlah]);
-        $r->forceFill(['status' => $status])->save();
+        // Yang disetujui dianggap sudah diparaf, kecuali tes paraf mengosongkannya.
+        $r->forceFill(['status' => $status, 'surat_diparaf_pada' => $status === 'disetujui' ? now() : null])->save();
 
         return $r;
     }
@@ -555,5 +556,43 @@ class ReservasiTest extends TestCase
         $this->getJson('/reservasi/jadwal-ruang')->assertJsonPath((string) $aula->id, []);
         $this->ajukan($aula, 1, ['tanggal' => $hari, 'tanggal_kembali' => $hari, 'jam_mulai' => '08:00', 'jam_selesai' => '10:00'])->assertSessionHasNoErrors();
     }
-}
 
+    public function test_tanpa_konfirmasi_paraf_peminjaman_batal_otomatis_setelah_h_plus_1(): void
+    {
+        $s = $this->sarana();
+        $besok = now()->addDay()->toDateString();
+        $lupa = $this->reservasi($s, 'disetujui', ['tanggal' => $besok, 'tanggal_kembali' => $besok]);
+        $lupa->forceFill(['surat_diparaf_pada' => null])->save();
+        $diparaf = $this->reservasi($s, 'disetujui', ['tanggal' => $besok, 'tanggal_kembali' => $besok]);
+        $admin = User::factory()->create(['peran' => ['reservasi']]);
+
+        $this->travel(2)->days(); // H+1: masih boleh
+        $this->get('/reservasi')->assertOk();
+        $this->assertSame('disetujui', $lupa->fresh()->status);
+
+        $this->travel(1)->days(); // H+2: batal
+        $this->get('/reservasi')->assertOk();
+        $this->assertSame('ditolak', $lupa->fresh()->status);
+        $this->assertStringContainsString('Dibatalkan otomatis', $lupa->fresh()->catatan_admin);
+        $this->assertSame('disetujui', $diparaf->fresh()->status);
+        $this->assertDatabaseHas('log_aktivitas', ['objek' => $lupa->kode_unik, 'nama_akun' => 'Sistem', 'user_id' => null]);
+
+        // Tidak bisa disetujui ulang, dan konfirmasi yang sudah lewat batas tidak bisa dicabut.
+        $this->actingAs($admin)->put("/admin/reservasi/{$lupa->id}", ['aksi' => 'setujui', 'sudah_cek' => '1'] + self::PENANDATANGAN)->assertSessionHasErrors('stok');
+        $this->actingAs($admin)->put("/admin/reservasi/{$diparaf->id}/paraf")->assertForbidden();
+    }
+
+    public function test_asal_peminjam_wajib_dan_admin_mengonfirmasi_paraf(): void
+    {
+        $s = $this->sarana();
+        $this->post('/reservasi', $this->data($s, ['asal_peminjam' => '']))->assertSessionHasErrors('asal_peminjam');
+
+        $r = $this->reservasi($s, 'disetujui', ['asal_peminjam' => 'eksternal']);
+        $r->forceFill(['surat_diparaf_pada' => null])->save();
+        $admin = User::factory()->create(['peran' => ['reservasi']]);
+
+        $this->actingAs($admin)->get("/admin/reservasi/{$r->id}")->assertSee('Umum / eksternal')->assertSee('Surat Sudah Diparaf');
+        $this->actingAs($admin)->put("/admin/reservasi/{$r->id}/paraf")->assertRedirect();
+        $this->assertNotNull($r->fresh()->surat_diparaf_pada);
+    }
+}

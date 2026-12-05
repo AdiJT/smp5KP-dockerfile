@@ -30,6 +30,16 @@
               <input id="nama" name="nama" type="text" maxlength="150" value="{{ old('nama') }}" placeholder="Contoh: Paulus Neno" required autocomplete="name">
               <div class="error-text">{{ $errors->first('nama') }}</div>
             </div>
+            <fieldset class="field {{ $errors->has('asal_peminjam') ? 'invalid' : '' }}" style="border:0;padding:0;margin-inline:0">
+              <legend class="small"><strong>Asal Peminjam <span class="req">*</span></strong></legend>
+              @foreach (\App\Models\ReservasiSarana::ASAL as $nilai => $label)
+                <div class="check mt-8">
+                  <input id="asal_{{ $nilai }}" name="asal_peminjam" type="radio" value="{{ $nilai }}" @checked(old('asal_peminjam') === $nilai) required>
+                  <label for="asal_{{ $nilai }}">{{ $label }}</label>
+                </div>
+              @endforeach
+              <div class="error-text">{{ $errors->first('asal_peminjam') }}</div>
+            </fieldset>
             <div class="field {{ $errors->has('jabatan') ? 'invalid' : '' }}">
               <label for="jabatan">Jabatan <span class="req">*</span></label>
               <input id="jabatan" name="jabatan" type="text" maxlength="100" value="{{ old('jabatan') }}" placeholder="Contoh: Ketua Komite / Guru / Ketua OSIS" required>
@@ -167,7 +177,7 @@
             <h3>Alur Peminjaman</h3>
             <div class="stepper mt-16">
               <div class="step active"><span class="step-num">1</span><div><strong>Isi form peminjaman</strong><span>Pilih sarana/barang dan tanggal.</span></div></div>
-              <div class="step"><span class="step-num">2</span><div><strong>Cetak surat dan minta paraf</strong><span>Surat terisi otomatis dengan kode Anda.</span></div></div>
+              <div class="step"><span class="step-num">2</span><div><strong>Cetak surat dan minta paraf</strong><span>Surat terisi otomatis dengan kode Anda. Paraf dikonfirmasi pengelola paling lambat H+1 dari tanggal pinjam, jika tidak peminjaman batal otomatis.</span></div></div>
               <div class="step"><span class="step-num">3</span><div><strong>Verifikasi admin</strong><span>Cek status: disetujui atau ditolak.</span></div></div>
             </div>
           </div>

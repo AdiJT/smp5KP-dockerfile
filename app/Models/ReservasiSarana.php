@@ -14,12 +14,14 @@ class ReservasiSarana extends Model
 
     public const NAMA_LAYANAN = 'Peminjaman Sarana & Barang';
 
+    public const ASAL = ['internal' => 'Internal sekolah', 'eksternal' => 'Umum / eksternal'];
+
     protected $table = 'reservasi_sarana';
 
     // Hanya kolom isian pemohon. status, kode_unik, catatan, diverifikasi_oleh diisi lewat kode.
-    protected $fillable = ['nama', 'jabatan', 'unit', 'no_hp', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data'];
+    protected $fillable = ['nama', 'asal_peminjam', 'jabatan', 'unit', 'no_hp', 'tanggal', 'tanggal_kembali', 'jam_mulai', 'jam_selesai', 'keperluan', 'setuju_data'];
 
-    protected $casts = ['tanggal' => 'date', 'tanggal_kembali' => 'date', 'dikembalikan_pada' => 'datetime', 'setuju_data' => 'boolean'];
+    protected $casts = ['tanggal' => 'date', 'tanggal_kembali' => 'date', 'dikembalikan_pada' => 'datetime', 'surat_diparaf_pada' => 'datetime', 'setuju_data' => 'boolean'];
 
     public function item()
     {
@@ -38,6 +40,49 @@ class ReservasiSarana extends Model
     public function bisaDihapusOleh($user): bool
     {
         return $this->status === 'ditolak' || ($this->status === 'disetujui' && $this->dikembalikan_pada !== null);
+    }
+
+    /** Hari terakhir paraf surat boleh dikonfirmasi: H+1 dari tanggal pinjam. */
+    public function batasParaf(): \Illuminate\Support\Carbon
+    {
+        return $this->tanggal->copy()->addDay();
+    }
+
+    public function lewatBatasParaf(): bool
+    {
+        return today()->gt($this->batasParaf());
+    }
+
+    /**
+     * Batalkan peminjaman disetujui yang parafnya tidak dikonfirmasi sampai akhir H+1: statusnya jadi ditolak
+     * sehingga stok dan jadwal ruang kembali. Dipanggil dari middleware web (tanpa cron).
+     * shortcut: baru berjalan saat ada yang membuka situs; pakai scheduler bila status harus berubah tepat tengah malam.
+     */
+    public static function batalkanTanpaParaf(): void
+    {
+        $lewat = static::where('status', 'disetujui')->whereNull('surat_diparaf_pada')->whereNull('dikembalikan_pada')
+            ->whereDate('tanggal', '<', today()->subDay()->toDateString())->get();
+
+        foreach ($lewat as $r) {
+            $catatan = 'Dibatalkan otomatis: paraf surat peminjaman tidak dikonfirmasi sampai '.$r->batasParaf()->translatedFormat('j F Y').'.';
+            // Syarat diulang di UPDATE supaya dua permintaan bersamaan tidak membatalkan (dan mencatat) dua kali.
+            $berubah = static::whereKey($r->id)->where('status', 'disetujui')->whereNull('surat_diparaf_pada')
+                ->update(['status' => 'ditolak', 'catatan_admin' => $catatan]);
+            if ($berubah) {
+                RiwayatPeminjaman::perbarui($r->refresh(), 'dibatalkan');
+                LogAktivitas::catat('verifikasi', 'Reservasi', $r->kode_unik, 'status', peran: 'sistem', namaAkun: 'Sistem');
+            }
+        }
+    }
+
+    public function pengingat(): ?string
+    {
+        if ($this->status === 'ditolak' || $this->surat_diparaf_pada || $this->dikembalikan_pada) {
+            return null;
+        }
+
+        return 'Cetak surat peminjaman, minta paraf, lalu tunjukkan ke pengelola paling lambat '.$this->batasParaf()->translatedFormat('l, j F Y')
+            .' (H+1). Tanpa konfirmasi paraf, peminjaman yang disetujui batal otomatis.';
     }
 
     /** Verifikasi pemilik untuk membuka surat: 4 digit terakhir nomor WhatsApp yang didaftarkan. */
