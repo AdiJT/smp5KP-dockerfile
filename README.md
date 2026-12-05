@@ -1,58 +1,88 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Web Profil dan Layanan SMPN 5 Kota Kupang
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem informasi berbasis web untuk profil sekolah, publikasi, dan layanan administrasi SMP Negeri 5 Kota Kupang. Dibuat sebagai proyek Kerja Praktek, Program Studi Ilmu Komputer, Universitas Nusa Cendana.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Halaman publik** (pengunjung tidak perlu login)
+- Profil sekolah, guru dan staf, fasilitas dan galeri, berita, prestasi, pengumuman, informasi SPMB, serta dokumen dan tautan.
+- Empat layanan daring. Setiap pengajuan mendapat kode unik untuk Cek Status.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Layanan | Keterangan |
+|---|---|
+| Kunjungan Tamu | Pengajuan kunjungan, surat resmi opsional |
+| Kegiatan Sekolah | Pendaftaran dengan kuota |
+| Lomba | Pendaftaran tunggal atau tim, hasil juara dicatat panitia |
+| Peminjaman Sarana dan Barang | Cek stok dan bentrok jadwal, surat peminjaman berformat Word |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Panel admin** (`/admin`)
+- Pengelolaan seluruh konten dan verifikasi pengajuan.
+- Akses per role: Operator, Berita, Galeri, SPMB, Akademik, Kunjungan, Kegiatan, Lomba, Reservasi. Satu akun boleh memiliki beberapa role; role Operator hanya dimiliki satu akun.
+- Kelola Akun (hanya Operator), log aktivitas, grafik layanan, dan riwayat peminjaman yang dapat diunduh sebagai spreadsheet.
 
-## Learning Laravel
+## Teknologi
+- PHP 8.4.1 atau lebih baru, Laravel 13
+- MySQL 8 (database pengembangan: MySQL 8.4)
+- Blade, CSS, dan JavaScript biasa (`public/assets`), tanpa npm atau Vite
+- PHPUnit untuk pengujian otomatis
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Menjalankan di komputer lokal (Windows, Laragon, PowerShell)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Kebutuhan: Laragon (MySQL menyala), PHP 8.4.1+, Composer, Git.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+git clone https://github.com/alfanRamadan/smp5KP.git web-smpn5
+cd web-smpn5
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Buat database kosong bernama `smpn5_db`. Lalu ubah isi `.env`:
+```
+APP_ENV=local
+APP_DEBUG=true
+ADMIN_PASSWORD=isi_kata_sandi_awal
+```
+Sesuaikan juga `DB_USERNAME` dan `DB_PASSWORD` bila berbeda. Kemudian:
+```powershell
+php artisan migrate
+php artisan db:seed
+php artisan storage:link
+php artisan serve
+```
+Buka `http://localhost:8000`. Login admin memakai username `operator` dan kata sandi dari `ADMIN_PASSWORD`. Setelah berhasil, kosongkan lagi nilai `ADMIN_PASSWORD`.
 
-## Contributing
+## Pengujian
+```powershell
+php artisan test
+```
+Pengujian memakai database SQLite sementara di memori (ekstensi `pdo_sqlite`), sehingga data asli tidak tersentuh.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Hosting
+Langkah pemasangan di server, termasuk berkas yang tidak ikut di GitHub (`.env`, data, dan unggahan), ada di [DEPLOY.md](DEPLOY.md).
 
-## Code of Conduct
+## Susunan folder
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Folder | Isi |
+|---|---|
+| `app/` | Controller, model, validasi (Form Request), dan kelas pendukung |
+| `database/` | Migrasi dan seeder |
+| `resources/views/` | Tampilan Blade (publik dan admin) |
+| `resources/templates/` | Template surat peminjaman |
+| `public/assets/` | CSS, JavaScript, dan gambar bawaan |
+| `routes/web.php` | Daftar alamat halaman beserta pembatasan akses |
+| `tests/` | Pengujian otomatis |
+| `tools/` | Skrip bantu (diagram, template surat, paket hosting) |
 
-## Security Vulnerabilities
+## Keamanan dan data pribadi
+- Registrasi publik tidak ada. Akun dibuat oleh Operator.
+- Kode unik acak, formulir publik dibatasi (*throttle*) dan memakai *honeypot*.
+- Unggahan dibatasi PDF, JPG, atau PNG dan disimpan di penyimpanan privat bila memuat data pribadi.
+- Data pemohon hanya dapat dilihat pengelola yang berwenang, mengacu pada UU PDP No. 27 Tahun 2022.
+- Berkas `.env`, ekspor database, dan isi `storage/` tidak boleh dimasukkan ke repositori.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Batasan
+- Tidak ada notifikasi otomatis (email atau WhatsApp). Pengingat jatuh tempo dikirim manual oleh pengelola.
+- Persetujuan pengajuan tetap dilakukan oleh admin.
+- SPMB hanya publikasi informasi dan tautan ke portal resmi Dinas, bukan pendaftaran.
