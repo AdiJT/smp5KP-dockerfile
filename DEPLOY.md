@@ -10,11 +10,10 @@ Sebagian berkas sengaja tidak masuk GitHub (`.gitignore`). Berikut cara melengka
 |---|---|---|
 | `.env` (kata sandi, kunci aplikasi) | Ya | Dibuat baru di server dari `.env.example` |
 | `vendor/` (pustaka PHP) | Ya | `composer install` di server |
-| `storage/app/public/` (foto berita, guru, galeri, slide, dokumen, Mars) | Ya | Dikirim terpisah: `3-foto-dan-dokumen.zip` |
+| `storage/app/public/` (foto berita, guru, galeri, slide, dokumen, Mars) | Ya | Dikirim terpisah: `3-berkas-publik.zip` |
 | `public/storage` (pintasan ke folder di atas) | Ya | `php artisan storage:link` |
-| Isi database (profil, berita, akun, dan lain-lain) | Ya | Dikirim terpisah: `1-isi-konten.sql` dan `2-tabel-kosong.sql` |
-| `storage/app/private/` (surat unggahan, riwayat peminjaman) | Tidak, terisi sendiri | Tidak dipindahkan (memuat data pribadi) |
-| Template surat pengganti (bila pernah diunggah) | Bila ada | `4-template-surat-pengganti.docx` |
+| Isi database (konten, akun, pengajuan, riwayat, log) | Ya | Dikirim terpisah: `1-database.sql` dan `2-tabel-sementara.sql` |
+| `storage/app/private/` (surat unggahan, karya lomba, riwayat peminjaman, template surat pengganti) | Ya, agar data lama tetap utuh | Dikirim terpisah: `4-berkas-privat.zip` |
 | `docs/` (laporan, diagram, tangkapan layar) | **Tidak** | Tidak perlu. Web tidak membaca apa pun dari folder ini |
 | `public/build/`, `graphify-out/`, `.claude/` | Tidak | Abaikan |
 
@@ -46,14 +45,15 @@ powershell -ExecutionPolicy Bypass -File tools\paket-hosting.ps1
 explorer D:\paket-hosting-smpn5
 ```
 Hasilnya:
-- `1-isi-konten.sql`: profil, berita, galeri, guru, sarana, lomba, kegiatan, akun pengelola, dan pengaturan.
-- `2-tabel-kosong.sql`: tabel pengajuan dan log tanpa isi, sehingga data pemohon uji coba tidak ikut terbawa.
-- `3-foto-dan-dokumen.zip`: berkas unggahan.
+- `1-database.sql`: seluruh data, termasuk konten, akun pengelola, pengajuan layanan, riwayat peminjaman, dan log.
+- `2-tabel-sementara.sql`: struktur tabel sesi, cache, dan antrean (tanpa isi).
+- `3-berkas-publik.zip`: foto, dokumen, dan berkas unggahan yang tampil di web.
+- `4-berkas-privat.zip`: surat unggahan, karya lomba, riwayat peminjaman, dan template surat pengganti.
 
-Periksa dulu isi web di laptop: hapus berita, foto, atau akun percobaan yang tidak ingin tampil, lalu jalankan ulang skrip.
+Buat paket **tepat sebelum diserahkan**. Data yang masuk di laptop sesudahnya tidak ikut.
 
 ### 2.4 Kirim paket ke dosen
-Kirim secara pribadi (flashdisk atau tautan Google Drive yang hanya bisa dibuka dosen). Jangan lewat grup. Kata sandi Operator disampaikan terpisah.
+Paket berisi data pribadi pemohon (UU PDP), jadi kirim hanya ke pengelola hosting secara pribadi (flashdisk, atau tautan Google Drive yang hanya bisa dibuka dosen). Jangan lewat grup, dan hapus tautannya setelah dipakai. Login Operator memakai username `operator` atau email resmi sekolah; kata sandinya sama seperti di laptop dan disampaikan terpisah.
 
 ### 2.5 Tanyakan kepada dosen
 - Jenis hosting: VPS, cPanel, atau lainnya, dan apakah ada akses SSH/Terminal.
@@ -99,15 +99,15 @@ DB_PASSWORD=kata_sandi
 ### 3.4 Impor database
 Buat database kosong (`utf8mb4`), lalu impor **berurutan**:
 ```bash
-mysql -u nama_pengguna -p nama_database < 1-isi-konten.sql
-mysql -u nama_pengguna -p nama_database < 2-tabel-kosong.sql
+mysql -u nama_pengguna -p nama_database < 1-database.sql
+mysql -u nama_pengguna -p nama_database < 2-tabel-sementara.sql
 php artisan migrate --force
 ```
 Lewat phpMyAdmin: menu **Import**, pilih berkas 1 lalu berkas 2.
 
 Bila server memakai **MariaDB** dan muncul `Unknown collation: utf8mb4_0900_ai_ci`, jalankan dulu:
 ```bash
-sed -i 's/utf8mb4_0900_ai_ci/utf8mb4_unicode_ci/g' 1-isi-konten.sql 2-tabel-kosong.sql
+sed -i 's/utf8mb4_0900_ai_ci/utf8mb4_unicode_ci/g' 1-database.sql 2-tabel-sementara.sql
 ```
 
 **Alternatif tanpa membawa data** (web kosong): isi `ADMIN_PASSWORD` di `.env`, lalu
@@ -119,10 +119,11 @@ Login pertama memakai username `operator`. Setelah berhasil, hapus nilai `ADMIN_
 
 ### 3.5 Pasang foto dan berkas
 ```bash
-unzip 3-foto-dan-dokumen.zip -d storage/app/public/
+unzip 3-berkas-publik.zip -d storage/app/public/
+unzip 4-berkas-privat.zip -d storage/app/private/
 php artisan storage:link
 ```
-Bila ada `4-template-surat-pengganti.docx`, simpan sebagai `storage/app/private/surat/template-peminjaman.docx`.
+Berkas privat harus berada di `storage/app/private`, jangan di folder `public`.
 
 ### 3.6 Hak akses dan optimasi
 ```bash
@@ -142,7 +143,7 @@ Nama pengguna server web (`www-data`) dapat berbeda. Setiap kali `.env` diubah, 
 3. Arahkan document root domain ke folder `public` proyek (menu **Domains**).
 4. Buat `.env` lewat File Manager. `APP_KEY` dibuat di laptop dengan `php artisan key:generate --show`, lalu ditempel.
 5. Impor SQL lewat phpMyAdmin.
-6. Ekstrak zip foto ke `storage/app/public`.
+6. Ekstrak `3-berkas-publik.zip` ke `storage/app/public` dan `4-berkas-privat.zip` ke `storage/app/private`.
 7. Pintasan `public/storage`: buat lewat **Cron Jobs** sekali jalan (hapus setelahnya):
    `ln -s /home/akun/web-smpn5/storage/app/public /home/akun/web-smpn5/public/storage`
 
@@ -176,4 +177,5 @@ Jangan mengimpor ulang SQL pada web yang sudah berjalan, karena data di server a
 - [ ] Unggah satu foto berita, tampil di publik.
 - [ ] Ajukan satu peminjaman, dapat kode, surat terunduh, Cek Status bekerja.
 - [ ] Alamat `https://domain/.env` tidak bisa dibuka.
-- [ ] Hapus data percobaan.
+- [ ] Data lama (berita, guru, pengajuan, riwayat) tampil lengkap.
+- [ ] Hapus pengajuan percobaan yang dibuat saat memeriksa.
