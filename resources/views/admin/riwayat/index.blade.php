@@ -5,6 +5,9 @@
 @section('subjudul', 'Arsip peminjaman sarana dan barang yang pernah disetujui, tersimpan dalam berkas spreadsheet.')
 
 @section('content')
+        @if (session('sukses'))
+          <div class="note-box note-info" role="status" style="margin:0 0 20px">{{ session('sukses') }}</div>
+        @endif
         <div class="spread" style="margin-bottom:20px;gap:12px;flex-wrap:wrap">
           <p class="small muted" style="max-width:640px">Berkas spreadsheet diperbarui otomatis setiap ada persetujuan, pengembalian, atau pembatalan, dan tetap menyimpan riwayat walau pengajuannya sudah dihapus. Berisi data pribadi peminjam: simpan dan bagikan seperlunya.</p>
           <a class="btn btn-primary" href="{{ route('admin.riwayat.unduh') }}">Unduh Spreadsheet (.xlsx)</a>
@@ -51,4 +54,12 @@
         </section>
 
         {{ $riwayat->links('vendor.pagination.publik') }}
+
+        @if (auth()->user()->adalahOperator() && $jumlah->sum())
+          <form class="card mt-24" method="POST" action="{{ route('admin.riwayat.bersihkan') }}" onsubmit="return confirm('Hapus SEMUA {{ $jumlah->sum() }} baris riwayat secara permanen?')">
+            @csrf @method('DELETE')
+            <p class="small muted">Menghapus seluruh arsip riwayat dan mengosongkan berkas spreadsheet. Tidak bisa dikembalikan, jadi unduh spreadsheet dulu bila masih diperlukan. Data pengajuan dan stok tidak berubah.</p>
+            <button class="btn btn-danger mt-16" type="submit">Bersihkan Riwayat</button>
+          </form>
+        @endif
 @endsection

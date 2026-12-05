@@ -199,4 +199,24 @@ class RiwayatPeminjamanTest extends TestCase
         $this->assertStringContainsString('teksberbahaya &amp; &lt;b&gt;', $lembar); // kontrol dibuang, tanda khusus di-escape
         $this->assertStringContainsString('<autoFilter ref="A1:AD2"/>', $lembar);
     }
+
+    public function test_hanya_operator_yang_bisa_membersihkan_riwayat(): void
+    {
+        $r = $this->pengajuan();
+        $pengelola = $this->admin();
+        $this->setujui($r, $pengelola);
+
+        $this->actingAs($pengelola)->get('/admin/riwayat-peminjaman')->assertDontSee('Bersihkan Riwayat');
+        $this->actingAs($pengelola)->delete('/admin/riwayat-peminjaman')->assertForbidden();
+        $this->assertDatabaseCount('riwayat_peminjaman', 1);
+
+        $operator = User::factory()->peran('operator')->create();
+        $this->actingAs($operator)->get('/admin/riwayat-peminjaman')->assertSee('Bersihkan Riwayat');
+        $this->actingAs($operator)->delete('/admin/riwayat-peminjaman')->assertRedirect(route('admin.riwayat.index'));
+
+        $this->assertDatabaseCount('riwayat_peminjaman', 0);
+        $this->assertModelExists($r);
+        $this->assertDatabaseHas('log_aktivitas', ['modul' => 'Riwayat Peminjaman', 'aksi' => 'hapus', 'user_id' => $operator->id]);
+        Storage::disk('local')->assertExists(RiwayatPeminjaman::BERKAS);
+    }
 }

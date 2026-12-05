@@ -129,7 +129,7 @@ class LogAktivitas extends Model
     /** Nama modul untuk filter: semua modul pada PETA, ditambah Login. */
     public static function daftarModul(): array
     {
-        $daftar = array_unique([...array_column(self::PETA, 0), 'Login', 'Log History', 'Pengaturan Surat', 'Teks Berjalan']);
+        $daftar = array_unique([...array_column(self::PETA, 0), 'Login', 'Log History', 'Pengaturan Surat', 'Teks Berjalan', 'Riwayat Peminjaman']);
         sort($daftar);
 
         return $daftar;

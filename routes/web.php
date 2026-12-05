@@ -139,6 +139,7 @@ Route::middleware(['auth', 'aktif'])->prefix('admin')->group(function () {
             Route::post('pengaturan-surat/template', [PengaturanSuratController::class, 'unggah'])->name('pengaturan-surat.unggah');
             Route::delete('pengaturan-surat/template', [PengaturanSuratController::class, 'kembalikan'])->name('pengaturan-surat.reset');
             Route::get('riwayat-peminjaman', [AdminRiwayatPeminjamanController::class, 'index'])->name('riwayat.index');
+            Route::delete('riwayat-peminjaman', [AdminRiwayatPeminjamanController::class, 'bersihkan'])->middleware('peran:operator')->name('riwayat.bersihkan');
             Route::get('riwayat-peminjaman/unduh', [AdminRiwayatPeminjamanController::class, 'unduh'])->name('riwayat.unduh');
             Route::put('reservasi/{reservasi}/paraf', [AdminReservasiController::class, 'paraf'])->name('reservasi.paraf');
             Route::put('reservasi/{reservasi}/kembali', [AdminReservasiController::class, 'kembali'])->name('reservasi.kembali');
