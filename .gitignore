@@ -26,10 +26,9 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /docs/
+/tools/
 
 
-/CLAUDE.md
-/AGENTS.md
 /.claude/
 
 /graphify-out/

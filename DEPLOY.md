@@ -2,6 +2,10 @@
 
 Aplikasi Laravel dengan MySQL. Tidak memakai npm/Vite, tidak butuh cron maupun queue worker.
 
+Repositori `https://github.com/alfanRamadan/smp5KP` bersifat **publik** dan **hanya berisi kode**.
+Data (isi database dan berkas unggahan) tidak pernah dimasukkan ke Git karena memuat data pribadi
+pemohon. Data dipindahkan **sekali** saat pemasangan awal memakai paket pada bagian 2.3.
+
 ## 1. Apa yang ada di GitHub dan apa yang tidak
 
 Sebagian berkas sengaja tidak masuk GitHub (`.gitignore`). Berikut cara melengkapinya.
@@ -19,7 +23,9 @@ Sebagian berkas sengaja tidak masuk GitHub (`.gitignore`). Berikut cara melengka
 
 Gambar yang tampil di web **tidak diambil dari `docs/`**. Gambar bawaan (logo) ada di `public/assets/img` dan sudah ikut GitHub. Gambar yang diunggah lewat panel admin ada di `storage/app/public`, sehingga cukup dipindahkan lewat zip pada tabel di atas.
 
-Jangan memaksa memasukkan `.env`, berkas `.sql`, atau isi `storage/` ke GitHub. Berkas itu memuat kata sandi dan data pribadi, dan akan tersimpan permanen di riwayat Git.
+Karena repo bersifat publik, jangan pernah memasukkan `.env`, berkas `.sql`, atau isi `storage/`
+ke GitHub. Berkas itu memuat kata sandi dan data pribadi, dan akan tersimpan permanen di riwayat
+Git yang bisa dibaca siapa saja — menghapusnya di commit berikutnya tidak menghilangkan jejaknya.
 
 ## 2. Yang disiapkan mahasiswa (di laptop, PowerShell)
 
@@ -32,10 +38,14 @@ git status -sb
 ```
 Baris pertama hasil perintah terakhir tidak boleh lagi memuat tulisan `ahead`.
 
-### 2.2 Beri akses repositori (repositori privat)
-1. Buka repositori di GitHub, lalu **Settings**, **Collaborators**, **Add people**.
-2. Masukkan username GitHub dosen.
-3. Dosen menerima undangan lewat email atau notifikasi GitHub.
+### 2.2 Tautan repositori (publik)
+Repositori `https://github.com/alfanRamadan/smp5KP` bersifat **publik**, jadi dosen tidak perlu
+akun GitHub maupun undangan. Cukup buka tautannya, atau `git clone` seperti pada 3.2. Kirim
+tautan ini bersama pesan penyerahan.
+
+Bila dosen juga akan **mengubah kode** (bukan hanya memasang), barulah tambahkan dia sebagai
+collaborator: **Settings**, **Collaborators**, **Add people**. Repo publik tidak mengizinkan
+orang lain melakukan push tanpa izin itu.
 
 ### 2.3 Buat paket database dan foto
 Nyalakan MySQL di Laragon, lalu:
@@ -53,7 +63,7 @@ Hasilnya:
 Buat paket **tepat sebelum diserahkan**. Data yang masuk di laptop sesudahnya tidak ikut.
 
 ### 2.4 Kirim paket ke dosen
-Paket berisi data pribadi pemohon (UU PDP), jadi kirim hanya ke pengelola hosting secara pribadi (flashdisk, atau tautan Google Drive yang hanya bisa dibuka dosen). Jangan lewat grup, dan hapus tautannya setelah dipakai. Login Operator memakai username `operator` atau email resmi sekolah; kata sandinya sama seperti di laptop dan disampaikan terpisah.
+Paket berisi data pribadi pemohon (UU PDP), jadi kirim hanya ke pengelola hosting secara pribadi (flashdisk, atau tautan Google Drive yang hanya bisa dibuka dosen). Jangan lewat grup, dan **jangan pernah** di-commit ke GitHub — repo publik bisa dibaca siapa saja dan riwayatnya tersimpan permanen. Hapus tautannya setelah dipakai. Login Operator memakai username `operator` atau email resmi sekolah; kata sandinya sama seperti di laptop dan disampaikan terpisah.
 
 ### 2.5 Tanyakan kepada dosen
 - Jenis hosting: VPS, cPanel, atau lainnya, dan apakah ada akses SSH/Terminal.
@@ -76,6 +86,7 @@ max_file_uploads = 20
 ```
 
 ### 3.2 Ambil kode dan pustaka
+Repo publik, tidak perlu akun GitHub:
 ```bash
 git clone https://github.com/alfanRamadan/smp5KP.git web-smpn5
 cd web-smpn5
@@ -83,6 +94,8 @@ composer install --no-dev --optimize-autoloader
 cp .env.example .env
 php artisan key:generate
 ```
+Hasil clone hanya berisi **kode**. Database masih kosong dan foto belum ada; keduanya menyusul
+pada 3.4 dan 3.5.
 
 ### 3.3 Isi `.env`
 ```
@@ -97,13 +110,19 @@ DB_PASSWORD=kata_sandi
 `APP_DEBUG` wajib `false` agar pesan error tidak membocorkan konfigurasi.
 
 ### 3.4 Impor database
+Berkas `1-database.sql` dan `2-tabel-sementara.sql` **tidak ada di GitHub** (repo publik, isinya
+data pribadi). Keduanya diterima dari mahasiswa lewat flashdisk atau Drive pribadi. Simpan di
+luar folder web, misalnya `/home/akun/paket`, lalu:
+
 Buat database kosong (`utf8mb4`), lalu impor **berurutan**:
 ```bash
 mysql -u nama_pengguna -p nama_database < 1-database.sql
 mysql -u nama_pengguna -p nama_database < 2-tabel-sementara.sql
 php artisan migrate --force
 ```
-Lewat phpMyAdmin: menu **Import**, pilih berkas 1 lalu berkas 2.
+Lewat phpMyAdmin: menu **Import**, pilih berkas 1 lalu berkas 2. Berkas `1-database.sql` berisi
+seluruh data (berita, guru, akun, pengajuan, riwayat, log), sedangkan `2-tabel-sementara.sql`
+hanya struktur tabel sesi, cache, dan antrean — supaya login lama dari laptop tidak ikut terbawa.
 
 Bila server memakai **MariaDB** dan muncul `Unknown collation: utf8mb4_0900_ai_ci`, jalankan dulu:
 ```bash
@@ -138,6 +157,9 @@ Nama pengguna server web (`www-data`) dapat berbeda. Setiap kali `.env` diubah, 
 - Operator login lalu mengganti kata sandi semua akun lewat Kelola Akun.
 
 ## 4. Bila hosting cPanel tanpa SSH
+
+> Untuk hosting gratis **InfinityFree**, document root selalu `htdocs`, symlink tidak didukung, dan berkas dibatasi 10 MB. Langkah khususnya ada di [`HOSTING-INFINITYFREE.md`](HOSTING-INFINITYFREE.md), termasuk skrip `tools/paket-infinityfree.ps1`.
+
 1. Di laptop, salin proyek ke folder lain, jalankan `composer install --no-dev --optimize-autoloader` di salinan itu, lalu zip (termasuk `vendor/`, **tanpa** `.env`).
 2. Unggah lewat File Manager di luar `public_html`, lalu ekstrak.
 3. Arahkan document root domain ke folder `public` proyek (menu **Domains**).
@@ -157,6 +179,7 @@ composer install --no-dev --optimize-autoloader
 php artisan migrate --force
 php artisan optimize
 ```
+`git pull` hanya memperbarui kode. Database dan berkas unggahan di server tidak tersentuh.
 Jangan mengimpor ulang SQL pada web yang sudah berjalan, karena data di server akan tertimpa.
 
 ## 6. Masalah yang sering muncul
