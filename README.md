@@ -1,11 +1,18 @@
 # Web Profil dan Layanan SMPN 5 Kota Kupang
 
-Sistem informasi berbasis web untuk profil sekolah, publikasi, dan layanan administrasi SMP Negeri 5 Kota Kupang. Dibuat sebagai proyek Kerja Praktek, Program Studi Ilmu Komputer, Universitas Nusa Cendana.
+Sistem informasi berbasis web untuk profil sekolah, publikasi, dan layanan administrasi
+SMP Negeri 5 Kota Kupang. Dibuat sebagai proyek Kerja Praktek, Program Studi Ilmu Komputer,
+Universitas Nusa Cendana.
+
+Repositori ini **hanya berisi kode**. Data sekolah (isi database dan berkas unggahan) tidak
+disertakan karena memuat data pribadi pemohon. Cara memasang beserta datanya ada di
+[DEPLOY.md](DEPLOY.md).
 
 ## Fitur
 
 **Halaman publik** (pengunjung tidak perlu login)
-- Profil sekolah, guru dan staf, fasilitas dan galeri, berita, prestasi, pengumuman, informasi SPMB, serta dokumen dan tautan.
+- Profil sekolah, guru dan staf, fasilitas dan galeri, berita, prestasi, pengumuman, informasi
+  SPMB, serta dokumen dan tautan.
 - Empat layanan daring. Setiap pengajuan mendapat kode unik untuk Cek Status.
 
 | Layanan | Keterangan |
@@ -17,18 +24,31 @@ Sistem informasi berbasis web untuk profil sekolah, publikasi, dan layanan admin
 
 **Panel admin** (`/admin`)
 - Pengelolaan seluruh konten dan verifikasi pengajuan.
-- Akses per role: Operator, Berita, Galeri, SPMB, Akademik, Kunjungan, Kegiatan, Lomba, Reservasi. Satu akun boleh memiliki beberapa role; role Operator hanya dimiliki satu akun.
-- Kelola Akun (hanya Operator), log aktivitas, grafik layanan, dan riwayat peminjaman yang dapat diunduh sebagai spreadsheet.
+- Akses per role: Operator, Berita, Galeri, SPMB, Akademik, Kunjungan, Kegiatan, Lomba,
+  Reservasi. Satu akun boleh memiliki beberapa role; role Operator hanya dimiliki satu akun.
+- Kelola Akun (hanya Operator), log aktivitas, grafik layanan, dan riwayat peminjaman yang dapat
+  diunduh sebagai spreadsheet.
 
 ## Teknologi
 - PHP 8.4.1 atau lebih baru, Laravel 13
-- MySQL 8 (database pengembangan: MySQL 8.4)
+- MySQL 8 (database pengembangan: MySQL 8.4); MariaDB 10.4+ dapat dicoba
 - Blade, CSS, dan JavaScript biasa (`public/assets`), tanpa npm atau Vite
 - PHPUnit untuk pengujian otomatis
 
-## Menjalankan di komputer lokal (Windows, Laragon, PowerShell)
+## Persyaratan
 
-Kebutuhan: Laragon (MySQL menyala), PHP 8.4.1+, Composer, Git.
+| Kebutuhan | Keterangan |
+|---|---|
+| PHP | 8.4.1 atau lebih baru |
+| Ekstensi PHP | `pdo_mysql`, `mbstring`, `openssl`, `zip`, `fileinfo`, `dom`, `xml`, `ctype`, `tokenizer`, `curl`; `pdo_sqlite` untuk pengujian |
+| Composer | Versi 2 |
+| Database | MySQL 8 atau MariaDB 10.4+ |
+| Git | Untuk mengunduh repositori |
+
+Node.js dan npm **tidak diperlukan**. Aplikasi juga tidak memakai cron, queue worker, atau
+pengiriman email.
+
+## Menjalankan di komputer lokal (Windows, Laragon, PowerShell)
 
 ```powershell
 git clone https://github.com/alfanRamadan/smp5KP.git web-smpn5
@@ -38,29 +58,52 @@ Copy-Item .env.example .env
 php artisan key:generate
 ```
 
-Buat database kosong bernama `smpn5_db`. Lalu ubah isi `.env`:
-```
+Buat database kosong bernama `smpn5_db`, lalu sesuaikan isi `.env`:
+
+```dotenv
 APP_ENV=local
 APP_DEBUG=true
 ADMIN_PASSWORD=isi_kata_sandi_awal
 ```
+
 Sesuaikan juga `DB_USERNAME` dan `DB_PASSWORD` bila berbeda. Kemudian:
+
 ```powershell
 php artisan migrate
 php artisan db:seed
 php artisan storage:link
 php artisan serve
 ```
-Buka `http://localhost:8000`. Login admin memakai username `operator` dan kata sandi dari `ADMIN_PASSWORD`. Setelah berhasil, kosongkan lagi nilai `ADMIN_PASSWORD`.
+
+Buka `http://localhost:8000`. Login admin memakai username `operator` dan kata sandi dari
+`ADMIN_PASSWORD`. Setelah berhasil masuk, kosongkan lagi nilai `ADMIN_PASSWORD` di `.env`.
+
+Karena data sekolah tidak ikut di repositori, instalasi baru dimulai dari database kosong
+berisi akun Operator dan profil dasar. Isi konten lewat panel admin.
 
 ## Pengujian
+
 ```powershell
 php artisan test
 ```
-Pengujian memakai database SQLite sementara di memori (ekstensi `pdo_sqlite`), sehingga data asli tidak tersentuh.
+
+Pengujian memakai database SQLite sementara di memori (ekstensi `pdo_sqlite`), sehingga data
+asli tidak tersentuh.
 
 ## Hosting
-Langkah pemasangan di server, termasuk berkas yang tidak ikut di GitHub (`.env`, data, dan unggahan), ada di [DEPLOY.md](DEPLOY.md).
+
+Langkah pemasangan di server, termasuk berkas yang tidak ikut di GitHub (`.env`, data, dan
+unggahan), ada di [DEPLOY.md](DEPLOY.md).
+
+Ringkasnya ada dua jalur:
+
+| Jalur | Isi | Cara |
+|---|---|---|
+| GitHub | kode, `DEPLOY.md`, `.env.example` | `git clone` saat memasang, `git pull` saat ada perubahan |
+| Paket terpisah | `1-database.sql`, `2-tabel-sementara.sql`, `3-berkas-publik.zip`, `4-berkas-privat.zip` | Dikirim pribadi ke pengelola hosting, diimpor sekali saat pemasangan |
+
+Data hanya dipindahkan sekali. Setelah web berjalan, database di server menjadi sumber data dan
+`git pull` hanya memperbarui kode.
 
 ## Susunan folder
 
@@ -73,7 +116,9 @@ Langkah pemasangan di server, termasuk berkas yang tidak ikut di GitHub (`.env`,
 | `public/assets/` | CSS, JavaScript, dan gambar bawaan |
 | `routes/web.php` | Daftar alamat halaman beserta pembatasan akses |
 | `tests/` | Pengujian otomatis |
-| `tools/` | Skrip bantu (diagram, template surat, paket hosting) |
+
+Folder `docs/` (laporan dan catatan pengembangan) dan `tools/` (skrip bantu di komputer
+pengembang) tidak disertakan di repositori ini.
 
 ## Keamanan dan data pribadi
 - Registrasi publik tidak ada. Akun dibuat oleh Operator.
@@ -83,6 +128,16 @@ Langkah pemasangan di server, termasuk berkas yang tidak ikut di GitHub (`.env`,
 - Berkas `.env`, ekspor database, dan isi `storage/` tidak boleh dimasukkan ke repositori.
 
 ## Batasan
-- Tidak ada notifikasi otomatis (email atau WhatsApp). Pengingat jatuh tempo dikirim manual oleh pengelola.
+- Tidak ada notifikasi otomatis (email atau WhatsApp). Pengingat jatuh tempo dikirim manual oleh
+  pengelola.
 - Persetujuan pengajuan tetap dilakukan oleh admin.
 - SPMB hanya publikasi informasi dan tautan ke portal resmi Dinas, bukan pendaftaran.
+
+## Lisensi dan kredit
+
+Dibuat untuk keperluan Kerja Praktek di Program Studi Ilmu Komputer, Universitas Nusa Cendana,
+bekerja sama dengan SMP Negeri 5 Kota Kupang (2026).
+
+Repositori publik ini dimaksudkan sebagai dokumentasi dan bahan penilaian akademik. Belum ada
+lisensi penggunaan ulang; untuk keperluan di luar itu, silakan hubungi pemilik repositori.
+Saran dan laporan masalah dapat dikirim lewat menu **Issues**.
