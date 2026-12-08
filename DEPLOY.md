@@ -97,6 +97,9 @@ php artisan key:generate
 Hasil clone hanya berisi **kode**. Database masih kosong dan foto belum ada; keduanya menyusul
 pada 3.4 dan 3.5.
 
+Jangan menjalankan `git add` atau `git commit` di server. Repositori bersifat publik dan `.env`
+berisi kata sandi; biarkan `.env` hanya ada di server.
+
 ### 3.3 Isi `.env`
 ```
 APP_ENV=production
@@ -158,7 +161,9 @@ Nama pengguna server web (`www-data`) dapat berbeda. Setiap kali `.env` diubah, 
 
 ## 4. Bila hosting cPanel tanpa SSH
 
-> Untuk hosting gratis **InfinityFree**, document root selalu `htdocs`, symlink tidak didukung, dan berkas dibatasi 10 MB. Langkah khususnya ada di [`HOSTING-INFINITYFREE.md`](HOSTING-INFINITYFREE.md), termasuk skrip `tools/paket-infinityfree.ps1`.
+> Hosting gratis seperti **InfinityFree** membatasi berkas 10 MB dan tidak mendukung symlink,
+> sehingga langkah di bagian ini perlu penyesuaian: ekstrak ZIP di laptop lalu unggah isinya
+> lewat FTP, dan arahkan document root ke `public/`.
 
 1. Di laptop, salin proyek ke folder lain, jalankan `composer install --no-dev --optimize-autoloader` di salinan itu, lalu zip (termasuk `vendor/`, **tanpa** `.env`).
 2. Unggah lewat File Manager di luar `public_html`, lalu ekstrak.
@@ -181,6 +186,7 @@ php artisan optimize
 ```
 `git pull` hanya memperbarui kode. Database dan berkas unggahan di server tidak tersentuh.
 Jangan mengimpor ulang SQL pada web yang sudah berjalan, karena data di server akan tertimpa.
+Jangan pula meng-commit `.env` atau berkas lain di server: repo bersifat publik.
 
 ## 6. Masalah yang sering muncul
 
