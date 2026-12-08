@@ -2,15 +2,31 @@
 
 Sistem informasi berbasis web untuk profil sekolah, publikasi, dan layanan administrasi
 SMP Negeri 5 Kota Kupang. Dibuat sebagai proyek Kerja Praktek, Program Studi Ilmu Komputer,
-Universitas Nusa Cendana.
+Universitas Nusa Cendana (2026).
 
-Repositori ini **hanya berisi kode**. Data sekolah (isi database dan berkas unggahan) tidak
-disertakan karena memuat data pribadi pemohon. Cara memasang beserta datanya ada di
-[DEPLOY.md](DEPLOY.md).
+Dokumen ini untuk **pengembang** yang ingin menjalankan atau membaca kodenya. Panduan pemasangan
+di server, yang ditujukan kepada pengelola hosting, ada di [DEPLOY.md](DEPLOY.md).
+
+> **Repositori ini hanya berisi kode.** Data sekolah (isi database dan berkas unggahan) tidak
+> disertakan karena memuat data pribadi pemohon. Instalasi baru dimulai dari database kosong.
+
+## Daftar isi
+
+- [Fitur](#fitur)
+- [Teknologi](#teknologi)
+- [Persyaratan](#persyaratan)
+- [Menjalankan di komputer lokal](#menjalankan-di-komputer-lokal)
+- [Pengujian](#pengujian)
+- [Pemasangan di server](#pemasangan-di-server)
+- [Susunan folder](#susunan-folder)
+- [Keamanan dan data pribadi](#keamanan-dan-data-pribadi)
+- [Batasan](#batasan)
+- [Lisensi dan kredit](#lisensi-dan-kredit)
 
 ## Fitur
 
 **Halaman publik** (pengunjung tidak perlu login)
+
 - Profil sekolah, guru dan staf, fasilitas dan galeri, berita, prestasi, pengumuman, informasi
   SPMB, serta dokumen dan tautan.
 - Empat layanan daring. Setiap pengajuan mendapat kode unik untuk Cek Status.
@@ -23,6 +39,7 @@ disertakan karena memuat data pribadi pemohon. Cara memasang beserta datanya ada
 | Peminjaman Sarana dan Barang | Cek stok dan bentrok jadwal, surat peminjaman berformat Word |
 
 **Panel admin** (`/admin`)
+
 - Pengelolaan seluruh konten dan verifikasi pengajuan.
 - Akses per role: Operator, Berita, Galeri, SPMB, Akademik, Kunjungan, Kegiatan, Lomba,
   Reservasi. Satu akun boleh memiliki beberapa role; role Operator hanya dimiliki satu akun.
@@ -30,6 +47,7 @@ disertakan karena memuat data pribadi pemohon. Cara memasang beserta datanya ada
   diunduh sebagai spreadsheet.
 
 ## Teknologi
+
 - PHP 8.4.1 atau lebih baru, Laravel 13
 - MySQL 8 (database pengembangan: MySQL 8.4); MariaDB 10.4+ dapat dicoba
 - Blade, CSS, dan JavaScript biasa (`public/assets`), tanpa npm atau Vite
@@ -48,7 +66,9 @@ disertakan karena memuat data pribadi pemohon. Cara memasang beserta datanya ada
 Node.js dan npm **tidak diperlukan**. Aplikasi juga tidak memakai cron, queue worker, atau
 pengiriman email.
 
-## Menjalankan di komputer lokal (Windows, Laragon, PowerShell)
+## Menjalankan di komputer lokal
+
+Contoh di Windows dengan Laragon dan PowerShell.
 
 ```powershell
 git clone https://github.com/alfanRamadan/smp5KP.git web-smpn5
@@ -78,8 +98,8 @@ php artisan serve
 Buka `http://localhost:8000`. Login admin memakai username `operator` dan kata sandi dari
 `ADMIN_PASSWORD`. Setelah berhasil masuk, kosongkan lagi nilai `ADMIN_PASSWORD` di `.env`.
 
-Karena data sekolah tidak ikut di repositori, instalasi baru dimulai dari database kosong
-berisi akun Operator dan profil dasar. Isi konten lewat panel admin.
+Karena data sekolah tidak ikut di repositori, instalasi baru berisi akun Operator dan profil
+dasar saja. Isi konten lewat panel admin.
 
 ## Pengujian
 
@@ -90,16 +110,16 @@ php artisan test
 Pengujian memakai database SQLite sementara di memori (ekstensi `pdo_sqlite`), sehingga data
 asli tidak tersentuh.
 
-## Hosting
+## Pemasangan di server
 
-Langkah pemasangan di server, termasuk berkas yang tidak ikut di GitHub (`.env`, data, dan
-unggahan), ada di [DEPLOY.md](DEPLOY.md).
+Langkah lengkap untuk pengelola hosting ada di [DEPLOY.md](DEPLOY.md): kebutuhan server,
+pemasangan, impor data, sampai pemeriksaan setelah online.
 
-Ringkasnya ada dua jalur:
+Ada dua jalur yang perlu dipahami:
 
 | Jalur | Isi | Cara |
 |---|---|---|
-| GitHub | kode, `DEPLOY.md`, `.env.example` | `git clone` saat memasang, `git pull` saat ada perubahan |
+| GitHub (publik) | kode, `DEPLOY.md`, `.env.example` | `git clone` saat memasang, `git pull` saat ada perubahan |
 | Paket terpisah | `1-database.sql`, `2-tabel-sementara.sql`, `3-berkas-publik.zip`, `4-berkas-privat.zip` | Dikirim pribadi ke pengelola hosting, diimpor sekali saat pemasangan |
 
 Data hanya dipindahkan sekali. Setelah web berjalan, database di server menjadi sumber data dan
@@ -121,13 +141,17 @@ Folder `docs/` (laporan dan catatan pengembangan) dan `tools/` (skrip bantu di k
 pengembang) tidak disertakan di repositori ini.
 
 ## Keamanan dan data pribadi
+
 - Registrasi publik tidak ada. Akun dibuat oleh Operator.
 - Kode unik acak, formulir publik dibatasi (*throttle*) dan memakai *honeypot*.
-- Unggahan dibatasi PDF, JPG, atau PNG dan disimpan di penyimpanan privat bila memuat data pribadi.
-- Data pemohon hanya dapat dilihat pengelola yang berwenang, mengacu pada UU PDP No. 27 Tahun 2022.
+- Unggahan dibatasi PDF, JPG, atau PNG dan disimpan di penyimpanan privat bila memuat data
+  pribadi.
+- Data pemohon hanya dapat dilihat pengelola yang berwenang, mengacu pada UU PDP No. 27 Tahun
+  2022.
 - Berkas `.env`, ekspor database, dan isi `storage/` tidak boleh dimasukkan ke repositori.
 
 ## Batasan
+
 - Tidak ada notifikasi otomatis (email atau WhatsApp). Pengingat jatuh tempo dikirim manual oleh
   pengelola.
 - Persetujuan pengajuan tetap dilakukan oleh admin.
@@ -136,8 +160,8 @@ pengembang) tidak disertakan di repositori ini.
 ## Lisensi dan kredit
 
 Dibuat untuk keperluan Kerja Praktek di Program Studi Ilmu Komputer, Universitas Nusa Cendana,
-bekerja sama dengan SMP Negeri 5 Kota Kupang (2026).
+bekerja sama dengan SMP Negeri 5 Kota Kupang.
 
 Repositori publik ini dimaksudkan sebagai dokumentasi dan bahan penilaian akademik. Belum ada
-lisensi penggunaan ulang; untuk keperluan di luar itu, silakan hubungi pemilik repositori.
-Saran dan laporan masalah dapat dikirim lewat menu **Issues**.
+lisensi penggunaan ulang; untuk keperluan di luar itu, silakan hubungi pemilik repositori. Saran
+dan laporan masalah dapat dikirim lewat menu **Issues**.
