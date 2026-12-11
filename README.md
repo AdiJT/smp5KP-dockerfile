@@ -98,8 +98,8 @@ php artisan serve
 Buka `http://localhost:8000`. Login admin memakai username `operator` dan kata sandi dari
 `ADMIN_PASSWORD`. Setelah berhasil masuk, kosongkan lagi nilai `ADMIN_PASSWORD` di `.env`.
 
-Karena data sekolah tidak ikut di repositori, instalasi baru berisi akun Operator dan profil
-dasar saja. Isi konten lewat panel admin.
+`db:seed` juga mengisi konten publik (profil, guru tanpa NIP, berita, prestasi, slide, dan lainnya),
+sehingga web langsung tampil berisi. Akun lain, NIP guru, dan data pengajuan tidak ikut.
 
 ## Pengujian
 
@@ -112,18 +112,9 @@ asli tidak tersentuh.
 
 ## Pemasangan di server
 
-Langkah lengkap untuk pengelola hosting ada di [DEPLOY.md](DEPLOY.md): kebutuhan server,
-pemasangan, impor data, sampai pemeriksaan setelah online.
-
-Ada dua jalur yang perlu dipahami:
-
-| Jalur | Isi | Cara |
-|---|---|---|
-| GitHub (publik) | kode, `DEPLOY.md`, `.env.example` | `git clone` saat memasang, `git pull` saat ada perubahan |
-| Paket terpisah | `1-database.sql`, `2-tabel-sementara.sql`, `3-berkas-publik.zip`, `4-berkas-privat.zip` | Dikirim pribadi ke pengelola hosting, diimpor sekali saat pemasangan |
-
-Data hanya dipindahkan sekali. Setelah web berjalan, database di server menjadi sumber data dan
-`git pull` hanya memperbarui kode.
+Langkah lengkap untuk pengelola hosting ada di [DEPLOY.md](DEPLOY.md). Semua yang diperlukan sudah
+ada di repositori ini; database diisi dengan `php artisan migrate` lalu `php artisan db:seed`.
+Setelah web berjalan, database di server menjadi sumber data dan `git pull` hanya memperbarui kode.
 
 ## Susunan folder
 
