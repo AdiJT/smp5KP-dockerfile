@@ -9,20 +9,21 @@ setelah online, dan perawatan. Perkiraan waktu 30–60 menit bila server sudah s
 
 ## 1. Yang diterima dari mahasiswa
 
-| No | Berkas / akses | Bentuk | Keterangan |
-|---|---|---|---|
-| 1 | Kode aplikasi | Tautan `https://github.com/alfanRamadan/smp5KP` | Repo publik, bisa di-clone tanpa akun GitHub |
-| 2 | Seluruh data | `1-database.sql` | Dikirim pribadi (flashdisk atau Drive), bukan lewat GitHub |
-| 3 | Struktur tabel sementara | `2-tabel-sementara.sql` | Sesi, cache, dan antrean, tanpa isi |
-| 4 | Foto dan dokumen publik | Ikut di repo (`storage/app/public`) | Sudah ada setelah `git clone`, tidak perlu ZIP |
-| 5 | Berkas privat | `4-berkas-privat.zip` | Untuk `storage/app/private` |
-| 6 | Akun Operator | Username dan kata sandi | Dikirim terpisah dari berkas |
+**Cukup tautan repo:** `https://github.com/alfanRamadan/smp5KP` (publik, bisa di-clone tanpa akun
+GitHub). Isinya kode, foto dan dokumen publik, serta data awal konten. Pakai **cara A** pada 3.4.
 
-Repo berisi kode serta foto dan dokumen publik. Bila ada berkas yang belum diterima, minta dulu ke mahasiswa sebelum
-memulai.
+Berkas di bawah ini **hanya** bila mahasiswa ingin seluruh data ikut (akun, NIP, pengajuan, riwayat,
+log; **cara B**). Dikirim pribadi (flashdisk atau Drive), bukan lewat GitHub:
 
-> **Data pribadi.** Berkas SQL dan ZIP memuat data pemohon (UU PDP No. 27 Tahun 2022). Simpan
-> hanya selama pemasangan, lalu hapus dari server maupun perangkat Anda.
+| Berkas | Keterangan |
+|---|---|
+| `1-database.sql` | Seluruh data |
+| `2-tabel-sementara.sql` | Struktur tabel sesi, cache, dan antrean, tanpa isi |
+| `4-berkas-privat.zip` | Hanya bila ada berkas privat, untuk `storage/app/private` |
+| Akun Operator | Username dan kata sandi, terpisah dari berkas |
+
+> **Data pribadi.** Berkas cara B memuat data pribadi (UU PDP No. 27 Tahun 2022). Simpan hanya
+> selama pemasangan, lalu hapus dari server maupun perangkat Anda.
 
 ## 2. Kebutuhan server
 
@@ -136,11 +137,15 @@ Lalu ulangi impor.
 ### 3.5 Pasang foto dan berkas unggahan
 
 ```bash
-unzip -o /home/akun/paket/4-berkas-privat.zip -d storage/app/private/
 php artisan storage:link
 ```
 
-Foto dan dokumen publik sudah ada di `storage/app/public` dari `git clone`; cukup `storage:link`.
+Foto dan dokumen publik sudah ikut `git clone`. Bila menerima `4-berkas-privat.zip` (cara B):
+
+```bash
+unzip -o /home/akun/paket/4-berkas-privat.zip -d storage/app/private/
+```
+
 Berkas privat harus berada di `storage/app/private`, jangan di folder `public`.
 
 ### 3.6 Hak akses dan optimasi
@@ -166,8 +171,9 @@ HTTP ke HTTPS, lalu sesuaikan `APP_URL` dan jalankan `php artisan optimize`.
 3. Zip folder proyek **tanpa** `.env`, lalu unggah dan ekstrak di luar `public_html`.
 4. Arahkan document root domain ke folder `public` proyek (menu **Domains**).
 5. Buat `.env` lewat File Manager dan tempel `APP_KEY` tadi.
-6. Impor SQL lewat phpMyAdmin.
-7. Ekstrak `4-berkas-privat.zip` ke `storage/app/private`.
+6. Isi database. Cara A butuh perintah `artisan`, jadi tanpa SSH minta berkas SQL (cara B) lalu
+   impor lewat phpMyAdmin.
+7. Bila menerima `4-berkas-privat.zip`, ekstrak ke `storage/app/private`.
 8. Buat pintasan `public/storage`:
    - Lewat SSH atau **Cron Jobs** sekali jalan:
      `ln -s /home/akun/web-smpn5/storage/app/public /home/akun/web-smpn5/public/storage`
@@ -181,7 +187,7 @@ sehingga langkah di atas perlu penyesuaian: ekstrak ZIP di komputer lalu unggah 
 
 - [ ] Beranda tampil lengkap dengan foto.
 - [ ] Login Operator berhasil, lalu kata sandi diganti.
-- [ ] Data lama tampil: berita, guru, pengajuan, riwayat peminjaman.
+- [ ] Konten tampil: berita, guru, prestasi (cara B: juga pengajuan dan riwayat peminjaman).
 - [ ] Ajukan satu peminjaman: dapat kode, surat Word terunduh, Cek Status bekerja.
 - [ ] Unggah satu foto berita dan tampil di halaman publik.
 - [ ] `https://alamat-domain/.env` menghasilkan 404.
@@ -219,7 +225,7 @@ Jangan meng-commit `.env` atau berkas lain di server.
 
 Setelah web berjalan:
 
-1. Hapus berkas SQL, ZIP, dan folder paket dari server.
+1. Bila memakai cara B, hapus berkas SQL, ZIP, dan folder paket dari server.
 2. Ganti kata sandi semua akun lewat menu **Kelola Akun**, termasuk Operator.
 3. Pastikan `.env` tidak dapat diakses lewat browser dan tidak masuk repositori.
 4. Catat jadwal pencadangan database dari penyedia hosting, atau buat sendiri.
