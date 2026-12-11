@@ -24,6 +24,8 @@ class DatabaseSeeder extends Seeder
             }
         }
 
+        $this->call(KontenAwalSeeder::class);
+
         // Satu baris profil, diedit lewat CMS. Alamat dan email dari website sekolah saat ini.
         ProfilSekolah::firstOrCreate([], [
             'alamat' => 'Jl. Frans Seda, Kel. Kelapa Lima, Kec. Kelapa Lima, Kota Kupang, NTT 85228',

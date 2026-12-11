@@ -85,7 +85,25 @@ DB_PASSWORD=kata_sandi
 `APP_DEBUG` wajib `false` agar pesan error tidak membocorkan konfigurasi. `APP_URL` harus memakai
 `https` bila SSL sudah aktif.
 
-### 3.4 Impor database
+### 3.4 Isi database
+
+Ada dua cara. **Pilih salah satu.**
+
+**A. Data awal dari repo (tanpa berkas SQL).** Konten publik (profil, guru tanpa NIP, berita,
+prestasi, slide, dokumen, pengumuman, SPMB, kegiatan) dan fotonya sudah ada di repo. Buat database
+kosong, isi `ADMIN_EMAIL` dan `ADMIN_PASSWORD` di `.env`, lalu:
+
+```bash
+php artisan migrate --force
+php artisan db:seed --force
+php artisan storage:link
+```
+
+Login memakai username `operator`, kemudian kosongkan `ADMIN_PASSWORD`. Akun lain dibuat di
+Kelola Akun dan NIP guru diisi lewat panel admin. `db:seed` hanya mengisi tabel yang masih kosong.
+Dengan cara ini berkas SQL dan bagian 3.5 tidak diperlukan.
+
+**B. Seluruh data dari berkas SQL** (termasuk akun, NIP, pengajuan, riwayat, dan log):
 
 Berkas SQL tidak ada di GitHub karena memuat data pribadi. Simpan di luar folder web, misalnya
 `/home/akun/paket`.
