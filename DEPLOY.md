@@ -14,11 +14,11 @@ setelah online, dan perawatan. Perkiraan waktu 30–60 menit bila server sudah s
 | 1 | Kode aplikasi | Tautan `https://github.com/alfanRamadan/smp5KP` | Repo publik, bisa di-clone tanpa akun GitHub |
 | 2 | Seluruh data | `1-database.sql` | Dikirim pribadi (flashdisk atau Drive), bukan lewat GitHub |
 | 3 | Struktur tabel sementara | `2-tabel-sementara.sql` | Sesi, cache, dan antrean, tanpa isi |
-| 4 | Foto dan dokumen publik | `3-berkas-publik.zip` | Untuk `storage/app/public` |
+| 4 | Foto dan dokumen publik | Ikut di repo (`storage/app/public`) | Sudah ada setelah `git clone`, tidak perlu ZIP |
 | 5 | Berkas privat | `4-berkas-privat.zip` | Untuk `storage/app/private` |
 | 6 | Akun Operator | Username dan kata sandi | Dikirim terpisah dari berkas |
 
-Repo hanya berisi kode. Bila ada berkas yang belum diterima, minta dulu ke mahasiswa sebelum
+Repo berisi kode serta foto dan dokumen publik. Bila ada berkas yang belum diterima, minta dulu ke mahasiswa sebelum
 memulai.
 
 > **Data pribadi.** Berkas SQL dan ZIP memuat data pemohon (UU PDP No. 27 Tahun 2022). Simpan
@@ -118,11 +118,11 @@ Lalu ulangi impor.
 ### 3.5 Pasang foto dan berkas unggahan
 
 ```bash
-unzip -o /home/akun/paket/3-berkas-publik.zip -d storage/app/public/
 unzip -o /home/akun/paket/4-berkas-privat.zip -d storage/app/private/
 php artisan storage:link
 ```
 
+Foto dan dokumen publik sudah ada di `storage/app/public` dari `git clone`; cukup `storage:link`.
 Berkas privat harus berada di `storage/app/private`, jangan di folder `public`.
 
 ### 3.6 Hak akses dan optimasi
@@ -149,8 +149,7 @@ HTTP ke HTTPS, lalu sesuaikan `APP_URL` dan jalankan `php artisan optimize`.
 4. Arahkan document root domain ke folder `public` proyek (menu **Domains**).
 5. Buat `.env` lewat File Manager dan tempel `APP_KEY` tadi.
 6. Impor SQL lewat phpMyAdmin.
-7. Ekstrak `3-berkas-publik.zip` ke `storage/app/public` dan `4-berkas-privat.zip` ke
-   `storage/app/private`.
+7. Ekstrak `4-berkas-privat.zip` ke `storage/app/private`.
 8. Buat pintasan `public/storage`:
    - Lewat SSH atau **Cron Jobs** sekali jalan:
      `ln -s /home/akun/web-smpn5/storage/app/public /home/akun/web-smpn5/public/storage`
