@@ -13,6 +13,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends libonig-dev libzip-dev unzip \
     && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring zip opcache \
     && a2enmod rewrite \
+    && sed -i 's/^Listen 80$/Listen 34110/' /etc/apache2/ports.conf \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && rm -rf /var/lib/apt/lists/*
 
@@ -45,10 +46,10 @@ RUN mkdir -p /opt/app-public \
     && chmod 755 /var/www/html /usr/local/bin/app-entrypoint \
     && chown -R www-data:www-data storage bootstrap/cache
 
-EXPOSE 80
+EXPOSE 34110
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD curl --fail --silent --show-error http://127.0.0.1/up || exit 1
+    CMD curl --fail --silent --show-error http://127.0.0.1:34110/up || exit 1
 
 ENTRYPOINT ["app-entrypoint"]
 CMD ["apache2-foreground"]

@@ -195,7 +195,8 @@ membutuhkan minimal **8.4.1**. Dockerfile mengunci PHP ke **8.4.28** melalui ima
 Ekstensi standar lain yang diperlukan tersedia pada base image PHP.
 
 Composer hanya dipakai di tahap build untuk memasang dependensi produksi sesuai lockfile.
-Apache melayani `/var/www/html/public` pada port **80**, dengan `mod_rewrite` aktif.
+Apache melayani `/var/www/html/public` pada port internal **34110**, dengan `mod_rewrite` aktif.
+Port ini dipilih secara acak sekali dan tetap sama pada setiap deployment.
 Batas unggahan mengikuti bagian 2. `.env`, dependensi lokal, database lokal, dan data privat
 di `storage` dikecualikan dari build context. Aset publik bawaan tetap disertakan.
 
@@ -205,8 +206,8 @@ di `storage` dikecualikan dari build context. Aset publik bawaan tetap disertaka
    Gunakan database `utf8mb4` dan kredensial yang disediakan resource tersebut.
 2. Tambahkan aplikasi dari repositori Git ini, pilih **Dockerfile** sebagai Build Pack/Build strategy.
 3. Atur **Base Directory** ke `/`, **Dockerfile Location** ke `/Dockerfile`, dan **Ports Exposes**
-   ke `80`. Gunakan build target akhir/default (`production`), tanpa custom start command.
-4. Atur domain HTTPS aplikasi. Proxy Coolify meneruskan permintaan ke HTTP port 80 di container.
+   ke `34110`. Gunakan build target akhir/default (`production`), tanpa custom start command.
+4. Atur domain HTTPS aplikasi. Proxy Coolify meneruskan permintaan ke HTTP port 34110 di container.
    Tidak perlu memetakan port container langsung ke port publik server.
 5. Pastikan aplikasi dan database berada dalam jaringan Docker yang sama. Ambil hostname database
    dari **Internal URL** resource MySQL; jangan gunakan `localhost` atau `127.0.0.1` untuk `DB_HOST`.
@@ -294,7 +295,7 @@ perlu disalin secara terpisah bila ingin dimasukkan ke instalasi yang sudah berj
 Saat memindahkan instalasi lama, pulihkan database dan isi `storage` lama ke volume tersebut
 sebelum menjalankan aplikasi. Sertakan berkas privat juga.
 
-Atur health check Coolify ke **HTTP**, port **80**, path **`/up`**, status **200**,
+Atur health check Coolify ke **HTTP**, port **34110**, path **`/up`**, status **200**,
 dengan start period minimal **60 detik** (sesuaikan jika migrasi membutuhkan waktu lebih lama).
 Dockerfile juga menyediakan health check untuk endpoint yang sama. `/up` memeriksa bootstrap
 aplikasi; pemeriksaan halaman dan koneksi database tetap mengikuti bagian 5.
